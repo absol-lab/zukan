@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.111">
+<meta name="app-version" content="5.82.112">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2622,7 +2622,7 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actgalthumb .imgholder img{width:100%; height:100%; object-fit:contain;}
 .actressmainph{background:var(--bg2); border-radius:12px; overflow:hidden; margin:10px 0 4px;}
 .actressmainph .imgholder{display:block; width:100%;}
-.actressmainph .imgholder img{width:100%; height:auto; max-height:68vh; object-fit:contain; display:block; margin:0 auto;}
+.actressmainph .imgholder img{width:auto; max-width:76%; height:auto; max-height:40vh; object-fit:contain; display:block; margin:0 auto;}
 .actcard .ph{position:relative;}
 .actstar{position:absolute; top:6px; right:6px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(20,14,8,.55); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; padding:0;}
 .actstar.on{color:var(--accent);}
@@ -30079,7 +30079,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.111';
+const APP_VERSION = '5.82.112';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
