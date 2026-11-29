@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.114">
+<meta name="app-version" content="5.82.115">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -22969,7 +22969,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全831人中563人。残り268人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは19個（Secretを除く）。今回「芸術家の社交」を追加した（世間との関わり方の隣。ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全831人中563人。残り268人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは20個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題12件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -24081,7 +24081,8 @@ const CHARM_SECTIONS = [
   { key:'models', label:'ロールモデル', hasData: ()=> true, render: renderCharmModels },
   { key:'capital', label:'変えられない資本', hasData: ()=> true, render: renderCharmCapital },
   { key:'lie', label:'嘘のうまさ', hasData: ()=> true, render: renderCharmLie },
-  { key:'diag', label:'診断', hasData: ()=> true, render: renderCharmDiag }
+  { key:'diag', label:'診断', hasData: ()=> true, render: renderCharmDiag },
+  { key:'problems', label:'抱える問題', hasData: ()=> true, render: renderCharmProblems }
   ,{ key:'actress', label:'Secret', hasData: ()=> true, render: renderCharmActress }
 ];
 function setCharmTab(k){ charmTab = k; renderHumor(); window.scrollTo(0, 0); }
@@ -24176,6 +24177,18 @@ function renderCharmArtistSocial(){
   if(!ch) return { html: charmLoadingHTML(), wiring: [] };
   bizFigStore = [];
   return { html: charmChapterNavHTML(ch, 'artistsocial', null), wiring: [] };
+}
+/* v5.82.115: 「抱える問題」 tab (his call via Social Labo,
+   2026-11-30) — his own 12 problems, each with the breakdown
+   reached that night, as a shelf he can look back at instead of
+   carrying them all in his head. Sits right after 診断, whose
+   results it continues. Data: production.json charmChapters
+   guide-ch-problems, same render path as the other chapters. */
+function renderCharmProblems(){
+  const ch = charmChapterById('guide-ch-problems');
+  if(!ch) return { html: charmLoadingHTML(), wiring: [] };
+  bizFigStore = [];
+  return { html: charmChapterNavHTML(ch, 'problems', null), wiring: [] };
 }
 function renderCharmSelfProduce(){
   const ch = charmChapterById('guide-ch-self-produce');
@@ -24386,6 +24399,7 @@ function setActressPlaylist(i){
 }
 function actressAge(birth){
   if(!birth) return null;
+  if(/^\d{4}$/.test(birth)) return new Date().getFullYear() - parseInt(birth, 10);
   const b = new Date(birth + 'T00:00:00'); if(isNaN(b)) return null;
   const now = new Date();
   let age = now.getFullYear() - b.getFullYear();
@@ -30103,7 +30117,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.114';
+const APP_VERSION = '5.82.115';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
