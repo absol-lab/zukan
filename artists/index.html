@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.117">
+<meta name="app-version" content="5.82.118">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25836,7 +25836,7 @@ function renderCharmCulture(){
 }
 function renderHumor(){
   const v = $('viewHumor'); if(!v) return;
-  let html = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>人間的魅力</h2></div>';
+  let html = '<div style="display:flex;justify-content:space-between;align-items:center"><button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><button onclick="setCharmTab(\'actress\')" aria-label="Secret" style="width:38px;height:38px;border-radius:50%;border:1.5px solid ' + (charmTab === 'actress'? 'var(--accent)': 'var(--border)') + ';background:var(--surface);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">🔞</button></div><div class="tlhead"><h2>人間的魅力</h2></div>';
   const secs = CHARM_SECTIONS.filter(s=>{ try{ return s.hasData(); }catch(e){ return false; } });
   if(!secs.length){
     html += '<div class="empty" style="margin-top:26px">まだ集まっていません。<br>書籍の中身を吸収するたびに、ここに増えていきます。</div>';
@@ -25856,7 +25856,7 @@ function renderHumor(){
      the segment drags and the swipe-back arming by name — so the
      row scrolls sideways with the same right-edge fade (.more,
      wired by wireDTabs) as the artist page's tab bar. */
-  html += '<div class="dtabs">' + secs.map(s=> '<button class="'+(charmTab===s.key? 'on': '')+'" onclick="setCharmTab(\''+s.key+'\')">'+s.label+'</button>').join('') + '</div>';
+  html += '<div class="dtabs">' + secs.filter(s=> s.key !== 'actress').map(s=> '<button class="'+(charmTab===s.key? 'on': '')+'" onclick="setCharmTab(\''+s.key+'\')">'+s.label+'</button>').join('') + '</div>';
   const sec = secs.find(s=>s.key===charmTab);
   const out = sec.render();
   html += out.html;
@@ -30136,7 +30136,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.117';
+const APP_VERSION = '5.82.118';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
