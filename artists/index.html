@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.107">
+<meta name="app-version" content="5.82.108">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24318,7 +24318,9 @@ function toggleActressCheck(id, input){
   const c = actressChecksGet();
   c[id] = !!input.checked;
   try{ localStorage.setItem('actressChecks', JSON.stringify(c)); }catch(e){}
-  const card = input.closest('.actcard'); if(card) card.classList.toggle('on', !!input.checked);
+  /* v5.82.108: a check moves the card between tabs at once —
+     liked leaves 未登録 for the like list, unliked comes back. */
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
 let actressMode = storeGet('zukan.actressmode') || 'def';
 if(!MODES.includes(actressMode)) actressMode = 'def';
@@ -24378,10 +24380,14 @@ function renderCharmActress(){
   const likeItems = (ACTRESS_BATCHES.find(b=> b.label === 'like') || { items: [] }).items.slice();
   const likeIds = new Set(likeItems.map(m=> m.id));
   actressGradsGet().forEach(m=>{ if(!likeIds.has(m.id)){ likeItems.push(m); likeIds.add(m.id); } });
-  const items = actressTab === 'like'? likeItems: pool.items;
+  /* v5.82.108: checked pool members already belong to the
+     like list (his call) — 未登録 shows only the unchecked. */
+  pool.items.forEach(m=>{ if(checks[m.id] && !likeIds.has(m.id)){ likeItems.push(m); likeIds.add(m.id); } });
+  const newItems = pool.items.filter(m=> !checks[m.id]);
+  const items = actressTab === 'like'? likeItems: newItems;
   let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">チェック＝好き。写真をタップすると Brave のプライベートタブで missav のその人のページが開きます。状態はこの端末にだけ保存されます（同期されません）。</div>';
   html += '<div class="wrrow"><div class="seg mini" role="group" aria-label="リスト切替">'
-    + '<button class="' + (actressTab === 'new'? 'on': '') + '" onclick="setActressTab(\'new\')">未登録（' + pool.items.length + '）</button>'
+    + '<button class="' + (actressTab === 'new'? 'on': '') + '" onclick="setActressTab(\'new\')">未登録（' + newItems.length + '）</button>'
     + '<button class="' + (actressTab === 'like'? 'on': '') + '" onclick="setActressTab(\'like\')">like（' + likeItems.length + '）</button>'
     + '</div></div>';
   html += '<div class="grid ' + actressMode + ' actgrid">';
@@ -29910,7 +29916,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.107';
+const APP_VERSION = '5.82.108';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
