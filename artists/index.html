@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.112">
+<meta name="app-version" content="5.82.113">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24355,8 +24355,15 @@ let actressDetailImg = null;
 let actressListScrollY = 0;
 let actressSort = storeGet('zukan.actresssort') || 'reg';
 if(['reg','name','age','debut'].indexOf(actressSort) < 0) actressSort = 'reg';
+let actressSortDir = storeGet('zukan.actresssortdir') || 'asc';
+if(actressSortDir !== 'asc' && actressSortDir !== 'desc') actressSortDir = 'asc';
 function setActressSort(s){
   actressSort = s; storeSet('zukan.actresssort', s);
+  actressSortDir = (s === 'debut')? 'desc': 'asc'; storeSet('zukan.actresssortdir', actressSortDir);
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
+function toggleActressSortDir(){
+  actressSortDir = actressSortDir === 'asc'? 'desc': 'asc'; storeSet('zukan.actresssortdir', actressSortDir);
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
 let actressPlaylistSel = 0;
@@ -24373,15 +24380,18 @@ function actressAge(birth){
   return age;
 }
 function actressSortedList(list){
-  if(actressSort === 'name') return list.slice().sort((a, b)=> a.name.localeCompare(b.name, 'ja'));
+  const dir = actressSortDir === 'asc'? 1: -1;
+  if(actressSort === 'reg') return dir === 1? list: list.slice().reverse();
+  if(actressSort === 'name') return list.slice().sort((a, b)=> dir * a.name.localeCompare(b.name, 'ja'));
   if(actressSort === 'age' || actressSort === 'debut'){
     const meta = (guideData && guideData.actressMeta) || {};
-    const key = actressSort === 'age'? 'birth': 'debut';
     return list.slice().sort((a, b)=>{
-      const av = (meta[a.name] || {})[key], bv = (meta[b.name] || {})[key];
-      if(av && bv) return av < bv? 1: -1;
-      if(av) return -1;
-      if(bv) return 1;
+      let av, bv;
+      if(actressSort === 'age'){ av = actressAge((meta[a.name] || {}).birth); bv = actressAge((meta[b.name] || {}).birth); }
+      else { const ad = (meta[a.name] || {}).debut, bd = (meta[b.name] || {}).debut; av = ad? String(ad).slice(0, 4): null; bv = bd? String(bd).slice(0, 4): null; }
+      if(av != null && bv != null) return dir * (av < bv? -1: av > bv? 1: 0);
+      if(av != null) return -1;
+      if(bv != null) return 1;
       return 0;
     });
   }
@@ -24475,6 +24485,7 @@ function renderCharmActress(){
     + '<button class="' + (actressSort === 'name'? 'on': '') + '" onclick="setActressSort(\'name\')">名前順</button>'
     + '<button class="' + (actressSort === 'age'? 'on': '') + '" onclick="setActressSort(\'age\')">年齢順</button>'
     + '<button class="' + (actressSort === 'debut'? 'on': '') + '" onclick="setActressSort(\'debut\')">デビュー順</button>'
+    + '<button onclick="toggleActressSortDir()">' + (actressSortDir === 'asc'? '昇順 ▲': '降順 ▼') + '</button>'
     + '</div></div>';
   html += '<div class="grid ' + actressMode + ' actgrid">';
   items.forEach(m=>{
@@ -30079,7 +30090,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.112';
+const APP_VERSION = '5.82.113';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
