@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.108">
+<meta name="app-version" content="5.82.109">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2615,6 +2615,11 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actcheck{display:flex; align-items:center; gap:7px; margin-top:7px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer;}
 .actcard.on .actcheck{color:var(--accent);}
 .actcheck input{width:19px; height:19px; accent-color:var(--accent); flex:none;}
+.actgal{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.actgalthumb{width:70px; height:88px; padding:0; border:2px solid var(--line); border-radius:10px; overflow:hidden; background:var(--bg2); cursor:pointer;}
+.actgalthumb.on{border-color:var(--accent);}
+.actgalthumb .imgholder{display:block; width:100%; height:100%;}
+.actgalthumb .imgholder img{width:100%; height:100%; object-fit:contain;}
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -24344,6 +24349,7 @@ function setActressTab(t){
 let actressPoolMsg = '';
 let actressPoolPending = false;
 let actressPoolSeenVer = -1;
+let actressById = {};
 function actressPoolCacheGet(){ try{ const p = JSON.parse(localStorage.getItem('actressPool') || 'null'); return (p && Array.isArray(p.items) && p.items.length)? p: null; }catch(e){ return null; } }
 function actressGradsGet(){ try{ const g = JSON.parse(localStorage.getItem('actressGrads') || '[]'); return Array.isArray(g)? g: []; }catch(e){ return []; } }
 function actressPoolGet(){
@@ -24371,6 +24377,7 @@ function renderCharmActress(){
   const checks = actressChecksGet();
   const actWiring = [];
   const actNames = [];
+  const actMembers = [];
   const pool = actressPoolGet();
   if(actressPoolPending && (guideData || guideError)){
     actressPoolPending = false;
@@ -24385,7 +24392,10 @@ function renderCharmActress(){
   pool.items.forEach(m=>{ if(checks[m.id] && !likeIds.has(m.id)){ likeItems.push(m); likeIds.add(m.id); } });
   const newItems = pool.items.filter(m=> !checks[m.id]);
   const items = actressTab === 'like'? likeItems: newItems;
-  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">チェック＝好き。写真をタップすると Brave のプライベートタブで missav のその人のページが開きます。状態はこの端末にだけ保存されます（同期されません）。</div>';
+  actressById = {};
+  likeItems.forEach(m=>{ actressById[m.id] = m; });
+  pool.items.forEach(m=>{ actressById[m.id] = m; });
+  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">チェック＝好き。写真タップで missav（Brave のプライベートタブ）、名前タップで詳細と別の写真が見られます。状態はこの端末にだけ保存されます（同期されません）。</div>';
   html += '<div class="wrrow"><div class="seg mini" role="group" aria-label="リスト切替">'
     + '<button class="' + (actressTab === 'new'? 'on': '') + '" onclick="setActressTab(\'new\')">未登録（' + newItems.length + '）</button>'
     + '<button class="' + (actressTab === 'like'? 'on': '') + '" onclick="setActressTab(\'like\')">like（' + likeItems.length + '）</button>'
@@ -24394,7 +24404,7 @@ function renderCharmActress(){
   items.forEach(m=>{
     const on = !!checks[m.id];
     if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph noplate">' + noPhotoHTML() + '</div><figcaption><div class="nm">' + esc(m.name) + '</div><label class="actcheck"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label></figcaption></figure>'; return; }
-    const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name);
+    const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m);
     html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div><figcaption><div class="nm">' + esc(m.name) + '</div>'
       + (m.memo? '<div class="sub">' + esc(m.memo) + '</div>': '')
       + '<label class="actcheck"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label></figcaption></figure>';
@@ -24405,7 +24415,38 @@ function renderCharmActress(){
       + '<div class="small" style="margin-top:8px">押すと、チェックしなかった人は消えて、新しい候補に入れ替わります。チェックした人は like に残ります。</div>'
       + (actressPoolMsg? '<div class="actpoolmsg">' + esc(actressPoolMsg) + '</div>': '') + '</div>';
   }
-  return { html, wiring: [], actWiring, actNames };
+  return { html, wiring: [], actWiring, actNames, actMembers };
+}
+/* v5.82.109: name tap opens a detail sheet — big photo, the
+   person's other photos (production.json's actressGallery,
+   name-keyed Drive fileIds), a 好き toggle and the missav
+   button. One photo alone does not tell him enough (his
+   words), so the gallery is the point of the sheet. */
+function actressMissavOpenById(id){
+  const m = actressById[id]; if(!m) return;
+  const target = 'https://missav.ws/ja/actresses/' + encodeURIComponent(m.name);
+  location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true';
+  setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200);
+}
+function openActressSheet(id, imgSel){
+  const m = actressById[id]; if(!m) return;
+  const gal = (guideData && guideData.actressGallery && Array.isArray(guideData.actressGallery[m.name]))? guideData.actressGallery[m.name]: [];
+  const all = [m.img].concat(gal.filter(g=> g && g !== m.img));
+  const mainImg = (imgSel && all.indexOf(imgSel) >= 0)? imgSel: m.img;
+  const on = !!actressChecksGet()[m.id];
+  let html = '<div class="modelsheetph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
+    + '<div class="tsterm">' + esc(m.name) + '</div>'
+    + (m.memo? '<div class="modelwho">' + esc(m.memo) + '</div>': '');
+  if(all.length > 1){
+    html += '<div class="actgal">' + all.map(g=> '<button class="actgalthumb' + (g === mainImg? ' on': '') + '" onclick="openActressSheet(\'' + m.id + '\', \'' + g + '\')">' + imgHTML(keyWork(g, m.name), IMG_SIZE.thumb) + '</button>').join('') + '</div>';
+  }
+  html += '<label class="actcheck" style="margin-top:14px"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label>'
+    + '<div style="margin-top:14px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>';
+  $('modelSheetBody').innerHTML = html;
+  $('modelsheet').classList.remove('hidden'); sheetLockSync();
+  const sheetWorks = [mainImg].concat(all).map(g=> keyWork(g, m.name));
+  $('modelSheetBody').querySelectorAll('.imgholder').forEach((h, i)=>{ const wk = sheetWorks[i]; if(!wk) return; h._work = wk; if(imgObserver) imgObserver.observe(h); else hydrateImg(h, wk); });
+  $('modelSheetBody').scrollTop = 0;
 }
 
 function renderCharmModels(){
@@ -25652,7 +25693,7 @@ function renderHumor(){
   v.querySelectorAll('.modelgrid .imgholder').forEach((span, k)=>{ const w = (out.modelWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
   /* v5.82.53: same pairing for the ユーモア speaker grid. */
   v.querySelectorAll('.spkgrid .imgholder').forEach((span, k)=>{ const w = (out.spkWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
-  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ const nm = (out.actNames || [])[k]; if(!nm) return; const target = 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm); location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over */
+  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ const nm = (out.actNames || [])[k]; if(!nm) return; const target = 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm); location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } const fig = span.closest('figure'); const nmEl = fig? fig.querySelector('.nm'): null; if(nmEl){ nmEl.style.cursor = 'pointer'; nmEl.addEventListener('click', ()=>{ const mem = (out.actMembers || [])[k]; if(mem) openActressSheet(mem.id); }); } }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over. v5.82.109: tap the name for the detail sheet. */
   /* the tab bar's fade + the dtabHighlight treatment: if the
      selected pill sits off the right edge, slide the row so it
      shows (a cross-reference jump can land on a late tab). */
@@ -29916,7 +29957,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.108';
+const APP_VERSION = '5.82.109';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
