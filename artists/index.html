@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.110">
+<meta name="app-version" content="5.82.111">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2623,6 +2623,9 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actressmainph{background:var(--bg2); border-radius:12px; overflow:hidden; margin:10px 0 4px;}
 .actressmainph .imgholder{display:block; width:100%;}
 .actressmainph .imgholder img{width:100%; height:auto; max-height:68vh; object-fit:contain; display:block; margin:0 auto;}
+.actcard .ph{position:relative;}
+.actstar{position:absolute; top:6px; right:6px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(20,14,8,.55); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; padding:0;}
+.actstar.on{color:var(--accent);}
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -24322,12 +24325,14 @@ function actressChecksGet(){
   }catch(e){}
   return c;
 }
-function toggleActressCheck(id, input){
+function toggleActressCheck(id){
   const c = actressChecksGet();
-  c[id] = !!input.checked;
+  c[id] = !c[id];
   try{ localStorage.setItem('actressChecks', JSON.stringify(c)); }catch(e){}
   /* v5.82.108: a check moves the card between tabs at once —
-     liked leaves 未登録 for the like list, unliked comes back. */
+     liked leaves 未登録 for the like list, unliked comes back.
+     v5.82.111: the toggle is the ☆ star on the photo, exactly
+     where the artist cards carry theirs (his order). */
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
 let actressMode = storeGet('zukan.actressmode') || 'def';
@@ -24458,7 +24463,7 @@ function renderCharmActress(){
   if(actressDetailId && actressById[actressDetailId]) return renderActressDetail(actressById[actressDetailId], subSeg, checks);
   const allItems = likeItems.concat(newItems.filter(m=> !likeItems.some(l=> l.id === m.id)));
   const items = actressSortedList(actressTab === 'like'? likeItems: actressTab === 'all'? allItems: newItems);
-  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">チェック＝好き。写真タップで missav（Brave のプライベートタブ）、名前タップで詳細と別の写真が見られます。状態はこの端末にだけ保存されます（同期されません）。</div>';
+  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">☆＝好き。写真タップで missav（Brave のプライベートタブ）、名前タップで詳細と別の写真が見られます。状態はこの端末にだけ保存されます（同期されません）。</div>';
   html += subSeg;
   html += '<div class="wrrow"><div class="seg mini" role="group" aria-label="リスト切替">'
     + '<button class="' + (actressTab === 'new'? 'on': '') + '" onclick="setActressTab(\'new\')">未登録（' + newItems.length + '）</button>'
@@ -24474,11 +24479,13 @@ function renderCharmActress(){
   html += '<div class="grid ' + actressMode + ' actgrid">';
   items.forEach(m=>{
     const on = !!checks[m.id];
-    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph noplate">' + noPhotoHTML() + '</div><figcaption><div class="nm">' + esc(m.name) + '</div><label class="actcheck"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label></figcaption></figure>'; return; }
+    const meta = (guideData && guideData.actressMeta && guideData.actressMeta[m.name]) || {};
+    const age = actressAge(meta.birth);
+    const star = '<button class="actstar' + (on? ' on': '') + '" onclick="event.stopPropagation(); toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button>';
+    const cap = '<figcaption><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<div class="sub">' + age + '歳</div>': '') + '</figcaption>';
+    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
     const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m);
-    html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div><figcaption><div class="nm">' + esc(m.name) + '</div>'
-      + (m.memo? '<div class="sub">' + esc(m.memo) + '</div>': '')
-      + '<label class="actcheck"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label></figcaption></figure>';
+    html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
   });
   html += '</div>';
   if(actressTab === 'new'){
@@ -24521,14 +24528,14 @@ function renderActressDetail(m, subSeg, checks){
   const on = !!checks[m.id];
   const actWiring = [], actNames = [], actMembers = [], actImgs = [];
   let html = subSeg
-    + '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="closeActressDetail()">‹ 一覧へ戻る</button></div>'
+    + '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="closeActressDetail()">‹ 一覧へ戻る</button><div style="float:right"><button class="favbtn" style="' + (on? 'color:var(--accent)': '') + '" onclick="toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button></div></div>'
     + '<h2 class="dname">' + esc(m.name) + '</h2>'
     + '<div class="profband"><div class="pfthumb"><span class="ph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.thumb) + '</span></div>'
     + (rows.length? '<div class="pfrows">' + rows.map(r=> '<span class="pfk">' + r[0] + '</span><span class="pfv">' + esc(r[1]) + '</span>').join('') + '</div>': '')
     + '</div>'
+    + (m.memo? '<div class="small" style="margin:6px 4px 0">' + esc(m.memo) + '</div>': '')
     + '<div class="dtabs"><button class="on">写真（' + all.length + '）</button></div></div>'
     + '<div class="actressmainph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
-    + '<label class="actcheck" style="margin:10px 4px 0"><input type="checkbox" onchange="toggleActressCheck(\'' + m.id + '\', this)"' + (on? ' checked': '') + '> 好き</label>'
     + '<div style="margin:12px 4px 16px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>'
     + '<div class="grid ' + actressMode + ' actgrid">';
   all.forEach(g=>{
@@ -30072,7 +30079,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.110';
+const APP_VERSION = '5.82.111';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
