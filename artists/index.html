@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.105">
+<meta name="app-version" content="5.82.106">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1473,7 +1473,17 @@ button.linkbtn{background:none; border:none; color:var(--accent); font-size:13px
 .ratebtns{margin-left:auto; display:flex; gap:8px; align-self:center;}
 /* v32.5.0 (item 8): the one confirm button per update-history row */
 .seenwrap{margin-left:auto; display:flex; align-self:center;}
-.seenbtn{touch-action:manipulation; border:1px solid var(--accent); color:var(--accent); background:none; border-radius:999px; font-size:12px; font-weight:700; padding:8px 14px; min-height:40px; letter-spacing:.04em; font-family:var(--sans);}
+.seenbtn{touch-action:manipulation; border:1px solid var(--accent); color:var(--accent); background:none; border-radius:999px; font-size:12px; font-weight:700; padding:8px 14px; min-height:40px; letter-spacing:.04em; font-family:var(--sans); white-space:nowrap;}
+/* v5.82.106: history row heads — the left cluster (version / date /
+   （いまの版） / NEW) wraps INSIDE its own block, so a long head can
+   never crush the confirm button or wrap mid-word again (the
+   current-version row broke exactly that way on his phone,
+   2026-11-29). Scoped to #updatelist; the roadmap tab's .uphead
+   is a different, simpler row and keeps the base rule. */
+#updatelist .uphead{align-items:center;}
+#updatelist .upmeta{flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 9px;}
+#updatelist .upmeta .upv, #updatelist .upmeta .upat{flex:none; white-space:nowrap;}
+#updatelist .seenwrap{flex:none;}
 .seenbtn.done{border-color:var(--line); color:var(--muted); background:var(--bg2); font-weight:400;}
 .ratebtn{width:44px; height:40px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); font-size:17px; line-height:1; padding:0; filter:grayscale(1); opacity:.45;}
 .ratebtn.on{filter:none; opacity:1;}
@@ -22902,9 +22912,9 @@ function renderUpdateList(){
   el.innerHTML = entries.map(e => {
     const k = changelogEntryKey(e);
     const open = !!changelogOpen[k];
-    return '<div class="uprow tap" data-ck="'+escA(k)+'" onclick="toggleChangelogDetail(\''+escA(k)+'\')"><div class="uphead"><span class="upv'+(e.v===APP_VERSION? ' now': '')+'">v'+esc(e.v)+'</span>'
+    return '<div class="uprow tap" data-ck="'+escA(k)+'" onclick="toggleChangelogDetail(\''+escA(k)+'\')"><div class="uphead"><div class="upmeta"><span class="upv'+(e.v===APP_VERSION? ' now': '')+'">v'+esc(e.v)+'</span>'
       + '<span class="upat">'+esc(notifWhen(e.at))+'</span>'+(e.v===APP_VERSION? '<span class="upat">（いまの版）</span>': '')
-      + (seenSet.has(k)? '': '<span class="newtag inl">NEW</span>')
+      + (seenSet.has(k)? '': '<span class="newtag inl">NEW</span>') + '</div>'
       /* v32.5.0 (item 8): one 「確認した」 button per row instead
          of the 👍/👎 pair (the vmark chip goes with them). The
          ratings store and its Drive mirror stay untouched — only
@@ -29806,7 +29816,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.105';
+const APP_VERSION = '5.82.106';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
