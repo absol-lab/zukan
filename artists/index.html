@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.124">
+<meta name="app-version" content="5.82.125">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -593,9 +593,9 @@ figure.work .ph.noplate .ini{display:none;}
 .grid.micro figure.work .ph.noplate .noimg{display:flex; flex-direction:column; align-items:center; gap:1px; padding:2px;}
 .grid.micro figure.work .ph.noplate .ini{display:block; font-size:13px; line-height:1.15; letter-spacing:0;}
 figure.work figcaption{padding:7px 4px 3px;}
-figure.work .nm{font-family:var(--serif); font-size:14.5px; line-height:1.35;}
-figure.work .sub{font-size:10.5px; color:var(--muted); line-height:1.4; margin-top:1px;}
-figure.work .yrs{font-size:11px; color:var(--muted); letter-spacing:.03em; line-height:1.35; margin-top:1px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+figure.work .nm{font-family:var(--serif); font-size:14.5px; line-height:1.35; white-space:nowrap; overflow:hidden;}
+figure.work .sub{font-size:10.5px; color:var(--muted); line-height:1.4; margin-top:1px; white-space:nowrap; overflow:hidden;}
+figure.work .yrs{font-size:11px; color:var(--muted); letter-spacing:.03em; line-height:1.35; margin-top:1px; white-space:nowrap; overflow:hidden;}
 .grid.mini figure.work .yrs{font-size:9.5px; -webkit-line-clamp:1;}
 .grid.wide figure.work .nm{font-size:18px;}
 .grid.compact figure.work .nm{font-size:12px;}
@@ -615,6 +615,20 @@ figure.work .yrs{font-size:11px; color:var(--muted); letter-spacing:.03em; line-
    would be illegible; the detail header keeps it at all sizes. */
 figure.work .fkana{font-size:10px; color:var(--muted); line-height:1.35; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .grid.wide figure.work .fkana{font-size:12.5px;}
+/* v5.82.125: names and titles stay on ONE line (his standing rule,
+   relayed via Musilabo 2026-11-30). Only text that overflows flows,
+   as a marquee with one shared phase: hold at the start, drift
+   slowly until the end is fully shown, hold briefly, return. */
+.mq{overflow:hidden; white-space:nowrap;}
+.mq .mqin{display:inline-block; white-space:nowrap; will-change:transform;}
+.mq.on .mqin{animation:mqmove 9s linear infinite;}
+@keyframes mqmove{
+  0%,20%{transform:translateX(0);}
+  60%{transform:translateX(var(--mqx,0px));}
+  72%{transform:translateX(var(--mqx,0px));}
+  84%,100%{transform:translateX(0);}
+}
+@media (prefers-reduced-motion: reduce){ .mq.on .mqin{animation:none;} }
 .grid.compact figure.work .fkana{display:none;}
 .grid.mini figure.work .fkana{display:none;}
 .grid.micro figure.work .fkana{display:none;}
@@ -1943,7 +1957,7 @@ html.sheetlock, html.sheetlock body{overflow:hidden;}
 .nbadge.fact{background:var(--tag); color:#fff;}
 .nbadge.reading{background:none; border:1px solid var(--muted); color:var(--muted);}
 .galrow:active{background:var(--card2);}
-.galrow .gname{display:block; font-family:var(--serif); font-size:14px; font-weight:600; letter-spacing:.02em; line-height:1.35;}
+.galrow .gname{display:block; font-family:var(--serif); font-size:14px; font-weight:600; letter-spacing:.02em; line-height:1.35; white-space:nowrap; overflow:hidden;}
 .galrow .gmeta{display:block; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap;}
 .galrow .gext{position:absolute; top:8px; right:10px; color:var(--accent); font-size:12px; z-index:1; padding:8px; margin:-8px;}
 /* v10.0: the gallery row's body opens the in-app museum page;
@@ -2775,7 +2789,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .xalrow{display:flex; align-items:center; gap:8px; width:100%; text-align:left; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:6px 9px; margin:0 0 6px; color:var(--text); cursor:pointer;}
 .xalmain{flex:1; min-width:0;}
 .xalartist{font-family:var(--serif); font-size:14px; font-weight:600; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.xaltitle{font-size:12.5px; margin-top:1px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.xaltitle{font-size:12.5px; margin-top:1px; line-height:1.35; white-space:nowrap; overflow:hidden;}
 .xalvenue{display:flex; align-items:baseline; color:var(--muted); font-size:11.5px; margin-top:1px; line-height:1.35; white-space:nowrap; overflow:hidden;}
 .xalvenue .linkbtn{min-width:0; min-height:0; padding:0; font-size:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .xalcity{flex:none;}
@@ -10778,6 +10792,53 @@ function sessGet(k){ try{ return sessionStorage.getItem(k);}catch(e){ return nul
 function sessDel(k){ try{ sessionStorage.removeItem(k);}catch(e){}}
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function escA(s){ return esc(s);}
+/* v5.82.125: one-line marquee for names/titles. Matching elements
+   are upgraded to .mq; an IntersectionObserver measures overflow
+   only for cards near the viewport, and the animation delay is
+   pinned to the wall clock so every marquee on screen shares one
+   phase (they all start moving together). */
+const MQ_CYCLE = 9000;
+const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle';
+let mqIO = null, mqTimer = 0;
+function mqEnsureIO(){
+  if(mqIO) return;
+  mqIO = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{ if(en.isIntersecting) mqActivate(en.target); else en.target.classList.remove('on'); });
+  }, {rootMargin:'100px'});
+}
+function mqWrap(el){
+  if(el.dataset.mqw) return;
+  const span = document.createElement('span');
+  span.className = 'mqin';
+  while(el.firstChild) span.appendChild(el.firstChild);
+  el.appendChild(span);
+  el.dataset.mqw = '1';
+}
+function mqActivate(el){
+  mqWrap(el);
+  const inner = el.firstElementChild;
+  if(!inner) return;
+  const over = inner.scrollWidth - el.clientWidth;
+  if(over > 4){
+    el.style.setProperty('--mqx', (-over)+'px');
+    inner.style.animationDelay = (-(Date.now() % MQ_CYCLE)) + 'ms';
+    el.classList.add('on');
+  } else {
+    el.classList.remove('on');
+  }
+}
+function mqScan(){
+  mqEnsureIO();
+  document.querySelectorAll(MQ_SEL).forEach(el=>{
+    el.classList.add('mq');
+    if(!el.dataset.mqo){ el.dataset.mqo = '1'; mqIO.observe(el); }
+  });
+}
+function mqBoot(){
+  mqScan();
+  new MutationObserver(()=>{ clearTimeout(mqTimer); mqTimer = setTimeout(mqScan, 150); }).observe(document.body, {childList:true, subtree:true});
+}
+if(document.body) mqBoot(); else document.addEventListener('DOMContentLoaded', mqBoot);
 function toast(msg, ms){
 const t=$('toast'); $('toastmsg').textContent=msg;
 const act=$('toastact'); act.classList.add('hidden'); act.onclick=null;
@@ -30266,7 +30327,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.124';
+const APP_VERSION = '5.82.125';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
