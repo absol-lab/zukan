@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.135">
+<meta name="app-version" content="5.82.136">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2648,6 +2648,7 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actstar{position:absolute; top:6px; right:6px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(20,14,8,.55); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; padding:0;}
 .actstar.on{color:var(--accent);}
 .actx{left:6px; right:auto;}
+.actgrid figure.work{ -webkit-touch-callout:none; }
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -24537,10 +24538,11 @@ function playlistDetailItem(){
   if(actressPlaylistDetail == null) return null;
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
   const pl = pls[actressPlaylistSel]; if(!pl) return null;
+  const eff = actressPlaylistEffective(pl);
   if(actressPlaylistDetail.src === 'rec'){
-    return actressRecsVisible(pl)[actressPlaylistDetail.idx] || null;
+    return eff.recs[actressPlaylistDetail.idx] || null;
   }
-  return (pl.items || [])[actressPlaylistDetail.idx] || null;
+  return eff.items[actressPlaylistDetail.idx] || null;
 }
 function playlistItemOpen(){
   const it = playlistDetailItem();
@@ -24568,51 +24570,71 @@ function requestPlaylistRecs(){
    'playlist-rec-save' request through the same outbox; the item
    is moved from actressPlaylistRecs into the playlist itself
    when the request is processed. */
-function recDismissedGet(){
-  try{ return JSON.parse(localStorage.getItem('zukan.actressrecdismiss.v1') || '{}'); }catch(e){ return {}; }
+/* v5.82.136: playlist membership is an on-device toggle, not a
+   request. Checking a rec moves it up into the playlist at
+   once; unchecking moves it back down. Items already in the
+   playlist render checked. Long-press deletes (no confirm). */
+function plMoveGet(){
+  try{ return JSON.parse(localStorage.getItem('zukan.actressplmove.v1') || '{}'); }catch(e){ return {}; }
 }
-function actressRecsVisible(pl){
+function plMoveSave(st){
+  try{ localStorage.setItem('zukan.actressplmove.v1', JSON.stringify(st)); }catch(e){}
+}
+function actressPlaylistEffective(pl){
+  const st = plMoveGet()[pl.name] || { promoted: [], demoted: [], deleted: [] };
   const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
-  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
-  const dis = recDismissedGet()[pl.name] || [];
-  return recs.filter(r=> dis.indexOf(r.code) < 0);
+  const baseRecs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  const baseItems = pl.items || [];
+  const has = (arr, code)=> arr.indexOf(code) >= 0;
+  const items = baseItems.filter(it=> !has(st.deleted, it.code) && !has(st.demoted, it.code))
+    .concat(baseRecs.filter(it=> has(st.promoted, it.code) && !has(st.deleted, it.code)));
+  const recs = baseRecs.filter(it=> !has(st.deleted, it.code) && !has(st.promoted, it.code))
+    .concat(baseItems.filter(it=> has(st.demoted, it.code) && !has(st.deleted, it.code)));
+  return { items, recs };
 }
-/* v5.82.135: dismiss a recommended item - the semi-transparent
-   x at the card photo's top-left hides it on this device at
-   once and files a 'playlist-rec-remove' request so it is
-   deleted from the data side too. */
-function dismissPlaylistRec(idx){
+function togglePlaylistMembership(code, checked){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
   const pl = pls[actressPlaylistSel];
   if(!pl){ return; }
-  const it = actressRecsVisible(pl)[idx];
-  if(!it){ return; }
-  const all = recDismissedGet();
-  all[pl.name] = all[pl.name] || [];
-  if(all[pl.name].indexOf(it.code) < 0) all[pl.name].push(it.code);
-  try{ localStorage.setItem('zukan.actressrecdismiss.v1', JSON.stringify(all)); }catch(e){}
-  if(!reqAllItems().some(r=> r.kind === 'playlist-rec-remove' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'))){
-    const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'playlist-rec-remove', name: pl.name, code: it.code, requested_at: new Date().toISOString(), status: 'pending' };
-    const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
-    flushArtistRequests();
-  }
-  toast('\u300c' + it.code + '\u300d\u3092\u6d88\u3057\u307e\u3057\u305f', 3000);
+  const st = plMoveGet();
+  const e = st[pl.name] = st[pl.name] || { promoted: [], demoted: [], deleted: [] };
+  e.promoted = e.promoted.filter(c=> c !== code);
+  e.demoted = e.demoted.filter(c=> c !== code);
+  if(checked) e.promoted.push(code); else e.demoted.push(code);
+  plMoveSave(st);
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
-function savePlaylistRec(idx){
+function deletePlaylistItem(code){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
   const pl = pls[actressPlaylistSel];
   if(!pl){ return; }
-  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
-  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
-  const it = recs[idx];
-  if(!it){ return; }
-  if(reqAllItems().some(r=> r.kind === 'playlist-rec-save' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'))){ toast('「' + it.code + '」はすでに保存依頼中です'); return; }
-  const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'playlist-rec-save', name: pl.name, code: it.code, requested_at: new Date().toISOString(), status: 'pending' };
-  const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
-  flushArtistRequests();
-  toast('「' + it.code + '」の保存を依頼しました', 3000);
+  const st = plMoveGet();
+  const e = st[pl.name] = st[pl.name] || { promoted: [], demoted: [], deleted: [] };
+  e.promoted = e.promoted.filter(c=> c !== code);
+  e.demoted = e.demoted.filter(c=> c !== code);
+  if(e.deleted.indexOf(code) < 0) e.deleted.push(code);
+  plMoveSave(st);
+  closePlDeleteMenu();
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
+function closePlDeleteMenu(){
+  const d = document.getElementById('pldelmenu');
+  if(d) d.remove();
+}
+function showPlDeleteMenu(fig, code){
+  closePlDeleteMenu();
+  const ph = fig.querySelector('.ph');
+  if(!ph) return;
+  const d = document.createElement('div');
+  d.id = 'pldelmenu';
+  d.style.cssText = 'position:absolute; left:0; right:0; bottom:0; z-index:6; display:flex; justify-content:center; padding:8px; background:rgba(20,14,8,.8)';
+  const b = document.createElement('button');
+  b.textContent = '\u524a\u9664\u3059\u308b';
+  b.style.cssText = 'background:transparent; border:1px solid #fff; color:#fff; border-radius:999px; padding:9px 24px; font-size:14px; cursor:pointer';
+  b.addEventListener('click', (e)=>{ e.stopPropagation(); deletePlaylistItem(code); });
+  d.appendChild(b);
+  ph.appendChild(d);
+  setTimeout(()=>{ document.addEventListener('click', function h(e){ if(!d.contains(e.target)){ closePlDeleteMenu(); e.stopPropagation(); e.preventDefault(); document.removeEventListener('click', h, true); } }, true); }, 0);
 }
 function actressAge(birth){
   if(!birth) return null;
@@ -24826,20 +24848,21 @@ function renderActressDetail(m, subSeg, checks){
    page in Brave (same private-tab route as the actresses). */
 function renderActressPlaylists(subSeg){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
-  const actWiring = [], actNames = [], actMembers = [], actUrls = [], actPlItemIdx = [], actPlRecIdx = [];
+  const actWiring = [], actNames = [], actMembers = [], actUrls = [], actPlItemIdx = [], actPlRecIdx = [], actPlCodes = [];
   if(!pls.length){
-    return { html: subSeg + '<div class="small" style="margin:4px">プレイリストはまだ届いていません。</div>', wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx };
+    return { html: subSeg + '<div class="small" style="margin:4px">プレイリストはまだ届いていません。</div>', wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx, actPlCodes };
   }
   if(actressPlaylistSel >= pls.length) actressPlaylistSel = 0;
   const pl = pls[actressPlaylistSel];
   let html = subSeg + '<div class="wrrow"><div class="seg mini" role="group" aria-label="プレイリスト切替">'
-    + pls.map((p, i)=> '<button class="' + (i === actressPlaylistSel? 'on': '') + '" onclick="setActressPlaylist(' + i + ')">' + esc(p.name) + '（' + (p.items || []).length + '）</button>').join('')
+    + pls.map((p, i)=> '<button class="' + (i === actressPlaylistSel? 'on': '') + '" onclick="setActressPlaylist(' + i + ')">' + esc(p.name) + '（' + actressPlaylistEffective(p).items.length + '）</button>').join('')
     + '</div></div>';
   const recPending = reqAllItems().some(r=> r.kind === 'playlist-recommend' && r.name === pl.name && (r._local || r.status === 'pending'));
-  if(!actressRecsVisible(pl).length){
+  const eff = actressPlaylistEffective(pl);
+  const recs = eff.recs;
+  if(!recs.length){
     html += '<div style="margin:0 4px 10px"><button class="actrefresh" onclick="requestPlaylistRecs()">おすすめを集める</button>' + (recPending? '<span class="small" style="margin-left:8px">依頼中</span>': '') + '</div>';
   }
-  const recs = actressRecsVisible(pl);
   if(actressPlaylistDetail != null && playlistDetailItem()){
     const it = playlistDetailItem();
     const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
@@ -24849,26 +24872,25 @@ function renderActressPlaylists(subSeg){
       + (it.title? '<p class="bodytext bizp" style="margin:12px 4px 4px">' + esc(it.title) + '</p>': '')
       + '<div class="small" style="margin:2px 4px 0">プレイリスト：' + esc(pl.name) + (actressPlaylistDetail.src === 'rec'? '（おすすめ）': '') + '</div>'
       + (it.url? '<div style="margin:14px 4px 16px"><button class="actrefresh" onclick="playlistItemOpen()">missav で開く（Brave）</button></div>': '');
-    return { html, wiring: [], actWiring: [], actNames: [], actMembers: [], actUrls: [], actPlItemIdx, actPlRecIdx, actMainWork: w };
+    return { html, wiring: [], actWiring: [], actNames: [], actMembers: [], actUrls: [], actPlItemIdx, actPlRecIdx, actPlCodes: [], actMainWork: w };
   }
   html += '<div class="grid ' + actressMode + ' actgrid">';
-  (pl.items || []).forEach((it, ii)=>{
-    if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); actPlRecIdx.push(null); }
-    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
+  eff.items.forEach((it, ii)=>{
+    if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); actPlRecIdx.push(null); actPlCodes.push(it.code); }
+    const CHKED = true;
+    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm" style="display:flex; align-items:center"><span style="flex:1; min-width:0">' + esc(it.code || '') + '</span>' + '<label onclick="event.stopPropagation()" style="display:flex; align-items:center; padding:2px 0 2px 8px"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)" style="width:20px; height:20px; margin:0; accent-color:var(--accent)"></label>' + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
   });
   html += '</div>';
   if(recs.length){
     html += '<div style="display:flex; align-items:center; margin:18px 4px 8px"><h3 class="dname" style="font-size:17px;margin:0;flex:1">おすすめ</h3>' + (recPending? '<span class="small" style="margin-right:8px">依頼中</span>': '') + '<button onclick="requestPlaylistRecs()" aria-label="おすすめを更新する" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">\u27f3</button></div><div class="grid ' + actressMode + ' actgrid">';
     recs.forEach((it, ii)=>{
-      if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); }
-      const savePend = reqAllItems().some(r=> r.kind === 'playlist-rec-save' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'));
-      const plus = '<button class="actstar' + (savePend? ' on': '') + '" onclick="event.stopPropagation(); savePlaylistRec(' + ii + ')" aria-label="プレイリストに保存">' + (savePend? '✓': '＋') + '</button>';
-      const xbtn = '<button class="actstar actx" onclick="event.stopPropagation(); dismissPlaylistRec(' + ii + ')" aria-label="おすすめから消す">\u00d7</button>';
-      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + xbtn + plus + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
+      if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); actPlCodes.push(it.code); }
+      const CHKED = false;
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm" style="display:flex; align-items:center"><span style="flex:1; min-width:0">' + esc(it.code || '') + '</span>' + '<label onclick="event.stopPropagation()" style="display:flex; align-items:center; padding:2px 0 2px 8px"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)" style="width:20px; height:20px; margin:0; accent-color:var(--accent)"></label>' + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
     });
     html += '</div>';
   }
-  return { html, wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx };
+  return { html, wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx, actPlCodes };
 }
 
 function renderCharmModels(){
@@ -26115,7 +26137,8 @@ function renderHumor(){
   v.querySelectorAll('.modelgrid .imgholder').forEach((span, k)=>{ const w = (out.modelWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
   /* v5.82.53: same pairing for the ユーモア speaker grid. */
   v.querySelectorAll('.spkgrid .imgholder').forEach((span, k)=>{ const w = (out.spkWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
-  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ if(out.actDetailMode){ const g = (out.actImgs || [])[k]; const mem = (out.actMembers || [])[k]; if(mem && g) setActressMain(mem.id, g); return; } const url = (out.actUrls || [])[k]; const nm = (out.actNames || [])[k]; const target = url || (nm? 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm): null); if(!target) return; location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } const fig = span.closest('figure'); const cap = fig? fig.querySelector('figcaption'): null; if(cap && !out.actDetailMode){ cap.style.cursor = 'pointer'; cap.addEventListener('click', (e)=>{ if(e.target.closest('label')) return; const pli = (out.actPlItemIdx || [])[k]; if(pli != null){ openPlaylistDetail(pli); return; } const pri = (out.actPlRecIdx || [])[k]; if(pri != null){ openPlaylistRecDetail(pri); return; } const mem = (out.actMembers || [])[k]; if(mem) openActressDetail(mem.id); }); } }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over. v5.82.110: the whole caption (not just the name text) opens the detail page — the name alone was too small a target and sat right above the 好き label (his report); playlist jackets carry their own URL in actUrls; in the detail page a grid photo tap swaps the large photo instead. */
+  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ if(out.actDetailMode){ const g = (out.actImgs || [])[k]; const mem = (out.actMembers || [])[k]; if(mem && g) setActressMain(mem.id, g); return; } const url = (out.actUrls || [])[k]; const nm = (out.actNames || [])[k]; const target = url || (nm? 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm): null); if(!target) return; location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } const fig = span.closest('figure'); const cap = fig? fig.querySelector('figcaption'): null; if(cap && !out.actDetailMode){ cap.style.cursor = 'pointer'; cap.addEventListener('click', (e)=>{ if(e.target.closest('label')) return; const pli = (out.actPlItemIdx || [])[k]; if(pli != null){ openPlaylistDetail(pli); return; } const pri = (out.actPlRecIdx || [])[k]; if(pri != null){ openPlaylistRecDetail(pri); return; } const mem = (out.actMembers || [])[k]; if(mem) openActressDetail(mem.id); }); } });
+  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const code = (out.actPlCodes || [])[k]; if(!code) return; const fig = span.closest('figure'); if(!fig) return; let lpTimer = null, lpFired = false; fig.addEventListener('pointerdown', ()=>{ lpFired = false; if(lpTimer) clearTimeout(lpTimer); lpTimer = setTimeout(()=>{ lpFired = true; showPlDeleteMenu(fig, code); }, 550); }); ['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=> fig.addEventListener(ev, ()=>{ if(lpTimer) clearTimeout(lpTimer); })); fig.addEventListener('click', (e)=>{ if(lpFired){ e.stopPropagation(); e.preventDefault(); lpFired = false; } }, true); }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over. v5.82.110: the whole caption (not just the name text) opens the detail page — the name alone was too small a target and sat right above the 好き label (his report); playlist jackets carry their own URL in actUrls; in the detail page a grid photo tap swaps the large photo instead. */
   v.querySelectorAll('.actmainph .imgholder').forEach((span)=>{ const w = out.actMainWork; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
   /* the tab bar's fade + the dtabHighlight treatment: if the
      selected pill sits off the right edge, slide the row so it
@@ -30395,7 +30418,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.135';
+const APP_VERSION = '5.82.136';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
