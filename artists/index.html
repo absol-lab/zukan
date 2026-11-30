@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.133">
+<meta name="app-version" content="5.82.134">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24564,6 +24564,26 @@ function requestPlaylistRecs(){
   toast('「' + pl.name + '」のおすすめ収集を依頼しました', 3000);
   renderHumor();
 }
+/* v5.82.134: save a recommended item into its playlist. The
+   semi-transparent plus at the card photo's top-right files a
+   'playlist-rec-save' request through the same outbox; the item
+   is moved from actressPlaylistRecs into the playlist itself
+   when the request is processed. */
+function savePlaylistRec(idx){
+  const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
+  const pl = pls[actressPlaylistSel];
+  if(!pl){ return; }
+  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
+  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  const it = recs[idx];
+  if(!it){ return; }
+  if(reqAllItems().some(r=> r.kind === 'playlist-rec-save' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'))){ toast('「' + it.code + '」はすでに保存依頼中です'); return; }
+  const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'playlist-rec-save', name: pl.name, code: it.code, requested_at: new Date().toISOString(), status: 'pending' };
+  const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
+  flushArtistRequests();
+  toast('「' + it.code + '」の保存を依頼しました', 3000);
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
 function actressAge(birth){
   if(!birth) return null;
   if(/^\d{4}$/.test(birth)) return new Date().getFullYear() - parseInt(birth, 10);
@@ -24810,7 +24830,9 @@ function renderActressPlaylists(subSeg){
     html += '<h3 class="dname" style="font-size:17px;margin:18px 4px 8px">おすすめ</h3><div class="grid ' + actressMode + ' actgrid">';
     recs.forEach((it, ii)=>{
       if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); }
-      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
+      const savePend = reqAllItems().some(r=> r.kind === 'playlist-rec-save' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'));
+      const plus = '<button class="actstar' + (savePend? ' on': '') + '" onclick="event.stopPropagation(); savePlaylistRec(' + ii + ')" aria-label="プレイリストに保存">' + (savePend? '✓': '＋') + '</button>';
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + plus + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
     });
     html += '</div>';
   }
@@ -30341,7 +30363,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.133';
+const APP_VERSION = '5.82.134';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
