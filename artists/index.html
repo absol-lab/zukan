@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.120">
+<meta name="app-version" content="5.82.121">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24403,19 +24403,48 @@ function setActressPlaylist(i){
    code opens its detail — big jacket, code, full title, missav. */
 let actressPlaylistDetail = null;
 function openPlaylistDetail(itemIdx){
-  actressPlaylistDetail = itemIdx;
+  actressPlaylistDetail = { src: 'pl', idx: itemIdx };
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
+function openPlaylistRecDetail(itemIdx){
+  actressPlaylistDetail = { src: 'rec', idx: itemIdx };
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
 function closePlaylistDetail(){
   actressPlaylistDetail = null;
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
-function playlistItemOpen(){
+function playlistDetailItem(){
+  if(actressPlaylistDetail == null) return null;
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
-  const pl = pls[actressPlaylistSel]; if(!pl || !pl.items) return;
-  const it = pl.items[actressPlaylistDetail || 0]; if(!it || !it.url) return;
+  const pl = pls[actressPlaylistSel]; if(!pl) return null;
+  if(actressPlaylistDetail.src === 'rec'){
+    const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
+    const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+    return recs[actressPlaylistDetail.idx] || null;
+  }
+  return (pl.items || [])[actressPlaylistDetail.idx] || null;
+}
+function playlistItemOpen(){
+  const it = playlistDetailItem();
+  if(!it || !it.url) return;
   location.href = 'brave://open-url?url=' + encodeURIComponent(it.url) + '&private=true';
   setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(it.url, '_blank'); }, 1200);
+}
+/* v5.82.121: per-playlist recommendation gathering. The button
+   files a request through the same outbox as artist requests;
+   gathered recs come back as production.json actressPlaylistRecs
+   and render in the playlist's おすすめ section. */
+function requestPlaylistRecs(){
+  const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
+  const pl = pls[actressPlaylistSel];
+  if(!pl){ toast('プレイリストが開かれていません'); return; }
+  if(reqAllItems().some(r=> r.kind === 'playlist-recommend' && r.name === pl.name && (r._local || r.status === 'pending'))){ toast('「' + pl.name + '」のおすすめはすでに依頼中です'); return; }
+  const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'playlist-recommend', name: pl.name, requested_at: new Date().toISOString(), status: 'pending' };
+  const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
+  flushArtistRequests();
+  toast('「' + pl.name + '」のおすすめ収集を依頼しました', 3000);
+  renderHumor();
 }
 function actressAge(birth){
   if(!birth) return null;
@@ -24629,33 +24658,45 @@ function renderActressDetail(m, subSeg, checks){
    page in Brave (same private-tab route as the actresses). */
 function renderActressPlaylists(subSeg){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
-  const actWiring = [], actNames = [], actMembers = [], actUrls = [], actPlItemIdx = [];
+  const actWiring = [], actNames = [], actMembers = [], actUrls = [], actPlItemIdx = [], actPlRecIdx = [];
   if(!pls.length){
-    return { html: subSeg + '<div class="small" style="margin:4px">プレイリストはまだ届いていません。</div>', wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx };
+    return { html: subSeg + '<div class="small" style="margin:4px">プレイリストはまだ届いていません。</div>', wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx };
   }
   if(actressPlaylistSel >= pls.length) actressPlaylistSel = 0;
   const pl = pls[actressPlaylistSel];
   let html = subSeg + '<div class="wrrow"><div class="seg mini" role="group" aria-label="プレイリスト切替">'
     + pls.map((p, i)=> '<button class="' + (i === actressPlaylistSel? 'on': '') + '" onclick="setActressPlaylist(' + i + ')">' + esc(p.name) + '（' + (p.items || []).length + '）</button>').join('')
     + '</div></div>';
-  if(actressPlaylistDetail != null && (pl.items || [])[actressPlaylistDetail]){
-    const it = pl.items[actressPlaylistDetail];
+  const recPending = reqAllItems().some(r=> r.kind === 'playlist-recommend' && r.name === pl.name && (r._local || r.status === 'pending'));
+  html += '<div style="margin:0 4px 10px"><button class="actrefresh" onclick="requestPlaylistRecs()">おすすめを集める</button>' + (recPending? '<span class="small" style="margin-left:8px">依頼中</span>': '') + '</div>';
+  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
+  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  if(actressPlaylistDetail != null && playlistDetailItem()){
+    const it = playlistDetailItem();
     const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
     html += '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="closePlaylistDetail()">‹ 一覧へ戻る</button></div>'
       + '<h2 class="dname" style="font-size:21px">' + esc(it.code || '') + '</h2></div>'
       + (w? '<div class="actressmainph actmainph">' + imgHTML(w, IMG_SIZE.plate) + '</div>': '')
       + (it.title? '<p class="bodytext bizp" style="margin:12px 4px 4px">' + esc(it.title) + '</p>': '')
-      + '<div class="small" style="margin:2px 4px 0">プレイリスト：' + esc(pl.name) + '</div>'
+      + '<div class="small" style="margin:2px 4px 0">プレイリスト：' + esc(pl.name) + (actressPlaylistDetail.src === 'rec'? '（おすすめ）': '') + '</div>'
       + (it.url? '<div style="margin:14px 4px 16px"><button class="actrefresh" onclick="playlistItemOpen()">missav で開く（Brave）</button></div>': '');
-    return { html, wiring: [], actWiring: [], actNames: [], actMembers: [], actUrls: [], actPlItemIdx, actMainWork: w };
+    return { html, wiring: [], actWiring: [], actNames: [], actMembers: [], actUrls: [], actPlItemIdx, actPlRecIdx, actMainWork: w };
   }
   html += '<div class="grid ' + actressMode + ' actgrid">';
   (pl.items || []).forEach((it, ii)=>{
-    if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); }
+    if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); actPlRecIdx.push(null); }
     html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
   });
   html += '</div>';
-  return { html, wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx };
+  if(recs.length){
+    html += '<h3 class="dname" style="font-size:17px;margin:18px 4px 8px">おすすめ</h3><div class="grid ' + actressMode + ' actgrid">';
+    recs.forEach((it, ii)=>{
+      if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); }
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
+    });
+    html += '</div>';
+  }
+  return { html, wiring: [], actWiring, actNames, actMembers, actUrls, actPlItemIdx, actPlRecIdx };
 }
 
 function renderCharmModels(){
@@ -25902,7 +25943,7 @@ function renderHumor(){
   v.querySelectorAll('.modelgrid .imgholder').forEach((span, k)=>{ const w = (out.modelWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
   /* v5.82.53: same pairing for the ユーモア speaker grid. */
   v.querySelectorAll('.spkgrid .imgholder').forEach((span, k)=>{ const w = (out.spkWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
-  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ if(out.actDetailMode){ const g = (out.actImgs || [])[k]; const mem = (out.actMembers || [])[k]; if(mem && g) setActressMain(mem.id, g); return; } const url = (out.actUrls || [])[k]; const nm = (out.actNames || [])[k]; const target = url || (nm? 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm): null); if(!target) return; location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } const fig = span.closest('figure'); const cap = fig? fig.querySelector('figcaption'): null; if(cap && !out.actDetailMode){ cap.style.cursor = 'pointer'; cap.addEventListener('click', (e)=>{ if(e.target.closest('label')) return; const pli = (out.actPlItemIdx || [])[k]; if(pli != null){ openPlaylistDetail(pli); return; } const mem = (out.actMembers || [])[k]; if(mem) openActressDetail(mem.id); }); } }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over. v5.82.110: the whole caption (not just the name text) opens the detail page — the name alone was too small a target and sat right above the 好き label (his report); playlist jackets carry their own URL in actUrls; in the detail page a grid photo tap swaps the large photo instead. */
+  v.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{ const w = (out.actWiring || [])[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); const ph = span.closest('.ph'); if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ if(out.actDetailMode){ const g = (out.actImgs || [])[k]; const mem = (out.actMembers || [])[k]; if(mem && g) setActressMain(mem.id, g); return; } const url = (out.actUrls || [])[k]; const nm = (out.actNames || [])[k]; const target = url || (nm? 'https://missav.ws/ja/actresses/' + encodeURIComponent(nm): null); if(!target) return; location.href = 'brave://open-url?url=' + encodeURIComponent(target) + '&private=true'; setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(target, '_blank'); }, 1200); }); } const fig = span.closest('figure'); const cap = fig? fig.querySelector('figcaption'): null; if(cap && !out.actDetailMode){ cap.style.cursor = 'pointer'; cap.addEventListener('click', (e)=>{ if(e.target.closest('label')) return; const pli = (out.actPlItemIdx || [])[k]; if(pli != null){ openPlaylistDetail(pli); return; } const pri = (out.actPlRecIdx || [])[k]; if(pri != null){ openPlaylistRecDetail(pri); return; } const mem = (out.actMembers || [])[k]; if(mem) openActressDetail(mem.id); }); } }); /* v5.82.94: tap a photo to open her missav page in a Brave private tab (brave:// open-url with the private arg, his call); falls back to a normal browser open if Brave does not take over. v5.82.110: the whole caption (not just the name text) opens the detail page — the name alone was too small a target and sat right above the 好き label (his report); playlist jackets carry their own URL in actUrls; in the detail page a grid photo tap swaps the large photo instead. */
   v.querySelectorAll('.actmainph .imgholder').forEach((span)=>{ const w = out.actMainWork; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
   /* the tab bar's fade + the dtabHighlight treatment: if the
      selected pill sits off the right edge, slide the row so it
@@ -30167,7 +30208,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.120';
+const APP_VERSION = '5.82.121';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
