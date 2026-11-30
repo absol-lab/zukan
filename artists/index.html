@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.131">
+<meta name="app-version" content="5.82.132">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -621,12 +621,12 @@ figure.work .fkana{font-size:10px; color:var(--muted); line-height:1.35; margin-
    slowly until the end is fully shown, hold briefly, return. */
 .mq{overflow:hidden; white-space:nowrap;}
 .mq .mqin{display:inline-block; white-space:nowrap; will-change:transform;}
-.mq.on .mqin{animation:mqmove 9s linear infinite;}
+.mq.on .mqin{animation:mqmove 16s linear infinite;}
 @keyframes mqmove{
-  0%,20%{transform:translateX(0);}
-  60%{transform:translateX(var(--mqx,0px));}
-  72%{transform:translateX(var(--mqx,0px));}
-  72.1%,100%{transform:translateX(0);}
+  0%,15%{transform:translateX(0);}
+  73%{transform:translateX(var(--mqx,0px));}
+  81%{transform:translateX(var(--mqx,0px));}
+  81.1%,100%{transform:translateX(0);}
 }
 
 /* 操作系要素はテキスト選択・コピー吹き出しを出さない（全アプリ共通ルール 2026-11-30） */
@@ -10804,7 +10804,7 @@ function escA(s){ return esc(s);}
    only for cards near the viewport, and the animation delay is
    pinned to the wall clock so every marquee on screen shares one
    phase (they all start moving together). */
-const MQ_CYCLE = 9000;
+const MQ_CYCLE = 16000;
 const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle';
 let mqIO = null, mqTimer = 0;
 function mqEnsureIO(){
@@ -30341,7 +30341,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.131';
+const APP_VERSION = '5.82.132';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
