@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.136">
+<meta name="app-version" content="5.82.137">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24574,6 +24574,35 @@ function requestPlaylistRecs(){
    request. Checking a rec moves it up into the playlist at
    once; unchecking moves it back down. Items already in the
    playlist render checked. Long-press deletes (no confirm). */
+/* v5.82.137: recs are served from a pre-dug bench in windows
+   of 10. The round-arrow button burns the visible bench items
+   and shows the next 10 instantly; only when the bench runs
+   out does it fall back to filing a refill request. */
+function recBurnGet(){
+  try{ return JSON.parse(localStorage.getItem('zukan.actressrecburn.v1') || '{}'); }catch(e){ return {}; }
+}
+function recBurnSave(st){
+  try{ localStorage.setItem('zukan.actressrecburn.v1', JSON.stringify(st)); }catch(e){}
+}
+function refreshPlaylistRecs(){
+  const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
+  const pl = pls[actressPlaylistSel];
+  if(!pl){ return; }
+  const st = plMoveGet()[pl.name] || { promoted: [], demoted: [], deleted: [] };
+  const burnAll = recBurnGet();
+  const burn = burnAll[pl.name] || [];
+  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
+  const baseRecs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  const has = (arr, code)=> arr.indexOf(code) >= 0;
+  const avail = baseRecs.filter(it=> !has(st.deleted, it.code) && !has(st.promoted, it.code) && !has(burn, it.code));
+  if(avail.length > 10){
+    burnAll[pl.name] = burn.concat(avail.slice(0, 10).map(it=> it.code));
+    recBurnSave(burnAll);
+    const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+  } else {
+    requestPlaylistRecs();
+  }
+}
 function plMoveGet(){
   try{ return JSON.parse(localStorage.getItem('zukan.actressplmove.v1') || '{}'); }catch(e){ return {}; }
 }
@@ -24588,7 +24617,9 @@ function actressPlaylistEffective(pl){
   const has = (arr, code)=> arr.indexOf(code) >= 0;
   const items = baseItems.filter(it=> !has(st.deleted, it.code) && !has(st.demoted, it.code))
     .concat(baseRecs.filter(it=> has(st.promoted, it.code) && !has(st.deleted, it.code)));
-  const recs = baseRecs.filter(it=> !has(st.deleted, it.code) && !has(st.promoted, it.code))
+  const burn = recBurnGet()[pl.name] || [];
+  const benchAvail = baseRecs.filter(it=> !has(st.deleted, it.code) && !has(st.promoted, it.code) && !has(burn, it.code));
+  const recs = benchAvail.slice(0, 10)
     .concat(baseItems.filter(it=> has(st.demoted, it.code) && !has(st.deleted, it.code)));
   return { items, recs };
 }
@@ -24882,7 +24913,7 @@ function renderActressPlaylists(subSeg){
   });
   html += '</div>';
   if(recs.length){
-    html += '<div style="display:flex; align-items:center; margin:18px 4px 8px"><h3 class="dname" style="font-size:17px;margin:0;flex:1">おすすめ</h3>' + (recPending? '<span class="small" style="margin-right:8px">依頼中</span>': '') + '<button onclick="requestPlaylistRecs()" aria-label="おすすめを更新する" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">\u27f3</button></div><div class="grid ' + actressMode + ' actgrid">';
+    html += '<div style="display:flex; align-items:center; margin:18px 4px 8px"><h3 class="dname" style="font-size:17px;margin:0;flex:1">おすすめ</h3>' + (recPending? '<span class="small" style="margin-right:8px">依頼中</span>': '') + '<button onclick="refreshPlaylistRecs()" aria-label="おすすめを更新する" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">\u27f3</button></div><div class="grid ' + actressMode + ' actgrid">';
     recs.forEach((it, ii)=>{
       if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); actPlCodes.push(it.code); }
       const CHKED = false;
@@ -30418,7 +30449,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.136';
+const APP_VERSION = '5.82.137';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
