@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.125">
+<meta name="app-version" content="5.82.126">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -626,7 +626,7 @@ figure.work .fkana{font-size:10px; color:var(--muted); line-height:1.35; margin-
   0%,20%{transform:translateX(0);}
   60%{transform:translateX(var(--mqx,0px));}
   72%{transform:translateX(var(--mqx,0px));}
-  84%,100%{transform:translateX(0);}
+  72.1%,100%{transform:translateX(0);}
 }
 @media (prefers-reduced-motion: reduce){ .mq.on .mqin{animation:none;} }
 .grid.compact figure.work .fkana{display:none;}
@@ -30327,7 +30327,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.125';
+const APP_VERSION = '5.82.126';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
