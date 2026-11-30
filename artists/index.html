@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.134">
+<meta name="app-version" content="5.82.135">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2647,6 +2647,7 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actcard .ph{position:relative;}
 .actstar{position:absolute; top:6px; right:6px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(20,14,8,.55); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; padding:0;}
 .actstar.on{color:var(--accent);}
+.actx{left:6px; right:auto;}
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -24537,9 +24538,7 @@ function playlistDetailItem(){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
   const pl = pls[actressPlaylistSel]; if(!pl) return null;
   if(actressPlaylistDetail.src === 'rec'){
-    const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
-    const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
-    return recs[actressPlaylistDetail.idx] || null;
+    return actressRecsVisible(pl)[actressPlaylistDetail.idx] || null;
   }
   return (pl.items || [])[actressPlaylistDetail.idx] || null;
 }
@@ -24569,6 +24568,37 @@ function requestPlaylistRecs(){
    'playlist-rec-save' request through the same outbox; the item
    is moved from actressPlaylistRecs into the playlist itself
    when the request is processed. */
+function recDismissedGet(){
+  try{ return JSON.parse(localStorage.getItem('zukan.actressrecdismiss.v1') || '{}'); }catch(e){ return {}; }
+}
+function actressRecsVisible(pl){
+  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
+  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  const dis = recDismissedGet()[pl.name] || [];
+  return recs.filter(r=> dis.indexOf(r.code) < 0);
+}
+/* v5.82.135: dismiss a recommended item - the semi-transparent
+   x at the card photo's top-left hides it on this device at
+   once and files a 'playlist-rec-remove' request so it is
+   deleted from the data side too. */
+function dismissPlaylistRec(idx){
+  const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
+  const pl = pls[actressPlaylistSel];
+  if(!pl){ return; }
+  const it = actressRecsVisible(pl)[idx];
+  if(!it){ return; }
+  const all = recDismissedGet();
+  all[pl.name] = all[pl.name] || [];
+  if(all[pl.name].indexOf(it.code) < 0) all[pl.name].push(it.code);
+  try{ localStorage.setItem('zukan.actressrecdismiss.v1', JSON.stringify(all)); }catch(e){}
+  if(!reqAllItems().some(r=> r.kind === 'playlist-rec-remove' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'))){
+    const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'playlist-rec-remove', name: pl.name, code: it.code, requested_at: new Date().toISOString(), status: 'pending' };
+    const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
+    flushArtistRequests();
+  }
+  toast('\u300c' + it.code + '\u300d\u3092\u6d88\u3057\u307e\u3057\u305f', 3000);
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
 function savePlaylistRec(idx){
   const pls = (guideData && Array.isArray(guideData.actressPlaylists))? guideData.actressPlaylists: [];
   const pl = pls[actressPlaylistSel];
@@ -24806,9 +24836,10 @@ function renderActressPlaylists(subSeg){
     + pls.map((p, i)=> '<button class="' + (i === actressPlaylistSel? 'on': '') + '" onclick="setActressPlaylist(' + i + ')">' + esc(p.name) + '（' + (p.items || []).length + '）</button>').join('')
     + '</div></div>';
   const recPending = reqAllItems().some(r=> r.kind === 'playlist-recommend' && r.name === pl.name && (r._local || r.status === 'pending'));
-  html += '<div style="margin:0 4px 10px"><button class="actrefresh" onclick="requestPlaylistRecs()">おすすめを集める</button>' + (recPending? '<span class="small" style="margin-left:8px">依頼中</span>': '') + '</div>';
-  const recsAll = (guideData && guideData.actressPlaylistRecs) || {};
-  const recs = Array.isArray(recsAll[pl.name])? recsAll[pl.name]: [];
+  if(!actressRecsVisible(pl).length){
+    html += '<div style="margin:0 4px 10px"><button class="actrefresh" onclick="requestPlaylistRecs()">おすすめを集める</button>' + (recPending? '<span class="small" style="margin-left:8px">依頼中</span>': '') + '</div>';
+  }
+  const recs = actressRecsVisible(pl);
   if(actressPlaylistDetail != null && playlistDetailItem()){
     const it = playlistDetailItem();
     const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
@@ -24827,12 +24858,13 @@ function renderActressPlaylists(subSeg){
   });
   html += '</div>';
   if(recs.length){
-    html += '<h3 class="dname" style="font-size:17px;margin:18px 4px 8px">おすすめ</h3><div class="grid ' + actressMode + ' actgrid">';
+    html += '<div style="display:flex; align-items:center; margin:18px 4px 8px"><h3 class="dname" style="font-size:17px;margin:0;flex:1">おすすめ</h3>' + (recPending? '<span class="small" style="margin-right:8px">依頼中</span>': '') + '<button onclick="requestPlaylistRecs()" aria-label="おすすめを更新する" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">\u27f3</button></div><div class="grid ' + actressMode + ' actgrid">';
     recs.forEach((it, ii)=>{
       if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); }
       const savePend = reqAllItems().some(r=> r.kind === 'playlist-rec-save' && r.name === pl.name && r.code === it.code && (r._local || r.status === 'pending'));
       const plus = '<button class="actstar' + (savePend? ' on': '') + '" onclick="event.stopPropagation(); savePlaylistRec(' + ii + ')" aria-label="プレイリストに保存">' + (savePend? '✓': '＋') + '</button>';
-      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + plus + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
+      const xbtn = '<button class="actstar actx" onclick="event.stopPropagation(); dismissPlaylistRec(' + ii + ')" aria-label="おすすめから消す">\u00d7</button>';
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + xbtn + plus + '</div><figcaption><div class="nm">' + esc(it.code || '') + '</div>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '</figcaption></figure>';
     });
     html += '</div>';
   }
@@ -30363,7 +30395,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.134';
+const APP_VERSION = '5.82.135';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */

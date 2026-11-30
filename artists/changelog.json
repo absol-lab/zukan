@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "v": "5.82.135",
+   "at": "2026-11-30T17:17:56+09:00",
+   "notes": [
+    "Secret: recs refresh button (round arrow at the heading's right end); the gather button now shows only when a playlist has no recs yet",
+    "Secret: dismiss button (semi-transparent x at the card photo's top-left) on rec cards - hides instantly on device and is deleted from the data side too"
+   ]
+  },
+  {
    "v": "5.82.134",
    "at": "2026-11-30T17:13:00+09:00",
    "notes": [
