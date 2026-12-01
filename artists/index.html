@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.152">
+<meta name="app-version" content="5.82.153">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2655,6 +2655,11 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actcard .ph{position:relative;}
 .actstar{position:absolute; top:6px; right:6px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(20,14,8,.55); color:#fff; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; padding:0;}
 .actstar.on{color:var(--accent);}
+/* v5.82.153: cast card name row — star right beside the name */
+.castnm{display:flex; align-items:center; gap:4px;}
+.castname{flex:1 1 auto; min-width:0; font-size:15px; font-weight:600;}
+.caststar{flex:0 0 auto; border:none; background:none; color:var(--muted); font-size:19px; line-height:1; padding:2px 3px; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.caststar.on{color:var(--accent);}
 .actx{left:6px; right:auto;}
 .actgrid figure.work{ -webkit-touch-callout:none; }
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
@@ -10844,7 +10849,7 @@ function escA(s){ return esc(s);}
    pinned to the wall clock so every marquee on screen shares one
    phase (they all start moving together). */
 const MQ_CYCLE = 16000;
-const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode';
+const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname';
 let mqIO = null, mqTimer = 0;
 function mqEnsureIO(){
   if(mqIO) return;
@@ -24709,6 +24714,7 @@ function actressChecksGet(){
 function toggleActressCheck(id){
   const c = actressChecksGet();
   c[id] = !c[id];
+  if(id.indexOf('fav-') === 0 && !c[id]){ const nm = id.slice(4); actressFavsSet(actressFavsGet().filter(f=> f.name !== nm)); }
   try{ localStorage.setItem('actressChecks', JSON.stringify(c)); }catch(e){}
   /* v5.82.108: a check moves the card between tabs at once —
      liked leaves 未登録 for the like list, unliked comes back.
@@ -25051,6 +25057,7 @@ function renderCharmActress(){
   /* v5.82.108: checked pool members already belong to the
      like list (his call) — 未登録 shows only the unchecked. */
   pool.items.forEach(m=>{ if(checks[m.id] && !likeIds.has(m.id) && !likeNames.has(m.name)){ likeItems.push(m); likeIds.add(m.id); likeNames.add(m.name); } });
+  actressFavsGet().forEach(f=>{ if(!likeNames.has(f.name)){ const fm = { id: 'fav-' + f.name, name: f.name, img: f.img || '' }; likeItems.push(fm); likeIds.add(fm.id); likeNames.add(f.name); } });
   const newItems = pool.items.filter(m=> !checks[m.id]);
   for(let i = 0; i < likeItems.length; i++) likeItems[i] = actressApplyMain(likeItems[i]);
   for(let i = 0; i < newItems.length; i++) newItems[i] = actressApplyMain(newItems[i]);
@@ -25151,12 +25158,39 @@ function renderActressDetail(m, subSeg, checks){
   html += '</div>';
   return { html, wiring: [], actWiring, actNames, actMembers, actImgs, actDetailMode: true, actMainWork: keyWork(mainImg, m.name) };
 }
+function actressFavsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressfav.v1') || '[]'); return Array.isArray(j)? j.filter(f=> f && f.name): []; }catch(e){ return []; } }
+function actressFavsSet(l){ try{ localStorage.setItem('zukan.actressfav.v1', JSON.stringify(l)); }catch(e){} }
+function actressIsFav(name){
+  const m = actressMemberByName(name);
+  if(m && String(m.id).indexOf('fav-') !== 0) return !!actressChecksGet()[m.id];
+  return actressFavsGet().some(f=> f.name === name);
+}
+function toggleActressFavByName(name, img){
+  const m = actressMemberByName(name);
+  if(m && String(m.id).indexOf('fav-') !== 0){ toggleActressCheck(m.id); return; }
+  let favs = actressFavsGet();
+  if(favs.some(f=> f.name === name)){
+    actressFavsSet(favs.filter(f=> f.name !== name));
+    const c = actressChecksGet();
+    if(c['fav-' + name]){ delete c['fav-' + name]; try{ localStorage.setItem('actressChecks', JSON.stringify(c)); }catch(e){} }
+  } else {
+    favs.push({ name: name, img: img || '' }); actressFavsSet(favs);
+    const c = actressChecksGet(); c['fav-' + name] = true; try{ localStorage.setItem('actressChecks', JSON.stringify(c)); }catch(e){}
+    if(!reqAllItems().some(r=> r.kind === 'actress-add' && r.name === name && (r._local || r.status === 'pending'))){
+      const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind: 'actress-add', name: name, requested_at: new Date().toISOString(), status: 'pending' };
+      const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob); flushArtistRequests();
+    }
+    toast('「' + name + '」を like に追加しました', 2500);
+  }
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
 function actressMemberByName(name){
   const norm = s=> String(s || '').replace(/（.*?）/g, '');
   const lists = [];
   (ACTRESS_BATCHES || []).forEach(b=> (b.items || []).forEach(m=> lists.push(m)));
   try{ (actressPoolGet().items || []).forEach(m=> lists.push(m)); }catch(e){}
   actressGradsGet().forEach(m=> lists.push(m));
+  actressFavsGet().forEach(f=> lists.push({ id: 'fav-' + f.name, name: f.name, img: f.img || '' }));
   return lists.find(m=> m.name === name || norm(m.name) === norm(name)) || null;
 }
 /* v5.82.110: the プレイリスト sub-tab — a complete copy of
@@ -25196,7 +25230,8 @@ function renderActressPlaylists(subSeg){
         + cast.map(c=>{
             const cw = c.img? keyWork(c.img, c.name): null;
             if(cw){ cWiring.push(cw); cNames.push(c.name); cMembers.push(actressMemberByName(c.name)); cUrls.push(null); cNulls.push(null); }
-            return '<figure class="work actcard"><div class="ph">' + (cw? imgHTML(cw, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(c.name) + '</div></figcaption></figure>';
+            const fon = actressIsFav(c.name);
+            return '<figure class="work actcard"><div class="ph">' + (cw? imgHTML(cw, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="castnm"><span class="castname">' + esc(c.name) + '</span><button class="caststar' + (fon? ' on': '') + '" onclick="event.stopPropagation(); toggleActressFavByName(\'' + esc(c.name) + '\', \'' + (c.img || '') + '\')" aria-label="好き">' + (fon? '★': '☆') + '</button></div></figcaption></figure>';
           }).join('')
         + '</div>';
     }
@@ -30814,7 +30849,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.152';
+const APP_VERSION = '5.82.153';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
