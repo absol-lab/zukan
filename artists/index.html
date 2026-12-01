@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.154">
+<meta name="app-version" content="5.82.155">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3036,17 +3036,17 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch{display:flex; gap:8px; margin-top:12px;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
-.mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:190px;}
-.mtgrid.m-wide{--mtH:10000px;}
-.mtgrid.m-compact{--mtH:140px;}
-.mtgrid.m-mini{--mtH:105px;}
-.mtgrid.m-micro{--mtH:80px;}
-.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-sizing:border-box; padding:8px; flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--mtH)); min-width:0;}
-.mtcard img{display:block; width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; background:var(--bg2); cursor:pointer; border-radius:8px;}
-.mtcard.mtaddtile{flex:1 1 var(--mtH); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; min-height:calc(var(--mtH) * .8); font:inherit;}
-.mtgrid.m-wide .mtaddtile{flex-basis:100%; min-height:120px;}
+.mtgrid{display:grid; gap:8px; margin-top:12px; align-items:start;}
+.mtgrid.m-wide{grid-template-columns:1fr;}
+.mtgrid.m-def{grid-template-columns:repeat(2,1fr);}
+.mtgrid.m-compact{grid-template-columns:repeat(3,1fr);}
+.mtgrid.m-mini{grid-template-columns:repeat(4,1fr);}
+.mtgrid.m-micro{grid-template-columns:repeat(5,1fr); gap:6px;}
+.mtcard{min-width:0;}
+.mtcard img{display:block; width:100%; height:auto; background:var(--bg2); cursor:pointer; border-radius:10px;}
+.mtcard.mtaddtile{border:1.5px dashed var(--line); border-radius:10px; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; aspect-ratio:4/3; width:100%; padding:0; font:inherit;}
+.mtgrid.m-wide .mtaddtile{aspect-ratio:auto; height:120px;}
 .mtaddtile svg{width:22px; height:22px; display:block;}
-.mtgrow{flex:999 1 0; height:0;}
 #viewMaterials .tlhead .modebar{flex:none;}
 #viewMaterials .tlhead .modebar button{flex:0 0 40px; width:40px;}
 .mtadd{flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
@@ -23790,17 +23790,19 @@ function renderMaterials(){
     + '<input type="file" id="mtFileTop" accept="image/*" style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
-     after it). The grid is a justified layout: each card's
-     flex grows with its photo's aspect ratio, so a row fills
-     the width exactly, photos keep their ratio, and every
-     row's top edge lines up. matRatio() feeds each card its
-     ratio once the image has loaded. */
+     after it).
+     v5.82.155: the layout is a plain column grid again (the
+     mode sets the column count 1/2/3/4/5, so the size switch
+     visibly changes sizes — the justified flex barely moved).
+     Photos carry no card box and no inset padding: the photo
+     itself is the cell, at its natural ratio, row tops aligned
+     (his call — kill every weird margin). */
   h += '<div class="mtgrid m-' + MAT.mode + '">';
   h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   items.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
-    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')">': '')
       + ((m.title || m.memo || m.source)? '<div class="mtmeta">'
         + (m.title? '<div class="mttitle">' + esc(m.title) + '</div>': '')
         + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
@@ -23809,15 +23811,9 @@ function renderMaterials(){
       + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
-  h += '<div class="mtgrow"></div></div>';
+  h += '</div>';
   if(!items.length) h += '<div class="mtmsg">資料はまだありません。</div>';
   v.innerHTML = h;
-}
-function matRatio(img){
-  if(img && img.naturalWidth && img.naturalHeight){
-    const c = img.closest('.mtcard');
-    if(c) c.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(3));
-  }
 }
 /* v5.82.146: the materials page's size seg — the identical
    5-stop glyph seg the other photo surfaces carry (dispSegHTML),
@@ -30862,7 +30858,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.154';
+const APP_VERSION = '5.82.155';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
