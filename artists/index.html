@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.148">
+<meta name="app-version" content="5.82.149">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3039,6 +3039,8 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtsrc{margin-top:8px; font-size:12.5px;}
 .mtsrc a{color:var(--accent); text-decoration:none;}
 .mtact{padding:0 12px 12px;}
+.mtmemoBtn{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--muted); cursor:pointer; -webkit-touch-callout:none; user-select:none;}
+.mtmemoBtn svg{width:17px; height:17px; display:block;}
 .mtact .rndhistbtn{margin-top:0;}
 .mtform{margin-top:16px;}
 .mtform .rndclear{margin-top:10px;}
@@ -23772,7 +23774,7 @@ function renderMaterials(){
           + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
           + (m.source? '<div class="mtsrc"><a href="' + escA(m.source) + '" target="_blank" rel="noopener">出典を開く</a></div>': '')
           + '</div>': '')
-        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': (MAT.editMemo === m.id? '': '<div class="mtact"><button class="rndhistbtn" onclick="matMemoOpen(\'' + escA(m.id) + '\')">' + (m.memo? 'メモを編集': 'メモを追加') + '</button></div>'))
+        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': (MAT.editMemo === m.id? '': '<div class="mtact"><button class="mtmemoBtn" onclick="matMemoOpen(\'' + escA(m.id) + '\')" aria-label="' + (m.memo? 'メモを編集': 'メモを追加') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>'))
         + (MAT.editMemo === m.id? '<div class="xform mtmemoedit"><input type="text" id="mtMemoIn" value="' + escA(m.memo || '') + '" placeholder="メモ"><button class="tsapply" onclick="matMemoSave(\'' + escA(m.id) + '\')">保存</button><button class="rndclear" onclick="matMemoCancel()">やめる</button></div>': '')
         + '</div>';
     });
@@ -30760,7 +30762,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.148';
+const APP_VERSION = '5.82.149';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
