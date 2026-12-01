@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.139">
+<meta name="app-version" content="5.82.140">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24883,6 +24883,14 @@ function renderActressDetail(m, subSeg, checks){
   html += '</div>';
   return { html, wiring: [], actWiring, actNames, actMembers, actImgs, actDetailMode: true, actMainWork: keyWork(mainImg, m.name) };
 }
+function actressMemberByName(name){
+  const norm = s=> String(s || '').replace(/（.*?）/g, '');
+  const lists = [];
+  (ACTRESS_BATCHES || []).forEach(b=> (b.items || []).forEach(m=> lists.push(m)));
+  try{ (actressPoolGet().items || []).forEach(m=> lists.push(m)); }catch(e){}
+  actressGradsGet().forEach(m=> lists.push(m));
+  return lists.find(m=> m.name === name || norm(m.name) === norm(name)) || null;
+}
 /* v5.82.110: the プレイリスト sub-tab — a complete copy of
    his missav playlists, delivered via production.json's
    actressPlaylists ([{name, items:[{code, title, img, url}]}],
@@ -24912,9 +24920,20 @@ function renderActressPlaylists(subSeg){
       + '<h2 class="dname" style="font-size:21px">' + esc(it.code || '') + '</h2></div>'
       + (w? '<div class="actressmainph actmainph">' + imgHTML(w, IMG_SIZE.plate) + '</div>': '')
       + (it.title? '<p class="bodytext bizp" style="margin:12px 4px 4px">' + esc(it.title) + '</p>': '')
-      + '<div class="small" style="margin:2px 4px 0">プレイリスト：' + esc(pl.name) + (actressPlaylistDetail.src === 'rec'? '（おすすめ）': '') + '</div>'
-      + (it.url? '<div style="margin:14px 4px 16px"><button class="actrefresh" onclick="playlistItemOpen()">missav で開く（Brave）</button></div>': '');
-    return { html, wiring: [], actWiring: [], actNames: [], actMembers: [], actUrls: [], actPlItemIdx, actPlRecIdx, actPlCodes: [], actMainWork: w };
+      + '<div class="small" style="margin:2px 4px 0">プレイリスト：' + esc(pl.name) + (actressPlaylistDetail.src === 'rec'? '（おすすめ）': '') + '</div>';
+    const cast = (guideData && guideData.actressCasts && it.code && Array.isArray(guideData.actressCasts[it.code]))? guideData.actressCasts[it.code]: [];
+    const cWiring = [], cNames = [], cMembers = [], cUrls = [], cNulls = [];
+    if(cast.length){
+      html += '<h3 class="dname" style="font-size:17px;margin:16px 4px 8px">出演</h3><div class="grid ' + actressMode + ' actgrid">'
+        + cast.map(c=>{
+            const cw = c.img? keyWork(c.img, c.name): null;
+            if(cw){ cWiring.push(cw); cNames.push(c.name); cMembers.push(actressMemberByName(c.name)); cUrls.push(null); cNulls.push(null); }
+            return '<figure class="work actcard"><div class="ph">' + (cw? imgHTML(cw, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption><div class="nm">' + esc(c.name) + '</div></figcaption></figure>';
+          }).join('')
+        + '</div>';
+    }
+    if(it.url) html += '<div style="margin:14px 4px 16px"><button class="actrefresh" onclick="playlistItemOpen()">missav で開く（Brave）</button></div>';
+    return { html, wiring: [], actWiring: cWiring, actNames: cNames, actMembers: cMembers, actUrls: cUrls, actPlItemIdx: cNulls, actPlRecIdx: cNulls, actPlCodes: [], actMainWork: w };
   }
   html += '<div class="grid ' + actressMode + ' actgrid">';
   eff.items.forEach((it, ii)=>{
@@ -30460,7 +30479,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.139';
+const APP_VERSION = '5.82.140';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
