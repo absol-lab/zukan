@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.146">
+<meta name="app-version" content="5.82.147">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3023,20 +3023,16 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch{display:flex; gap:8px; margin-top:12px;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
-.mtgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
-.mtgrid.m-wide{grid-template-columns:1fr;}
-.mtgrid.m-compact{grid-template-columns:repeat(3,1fr); gap:8px;}
-.mtgrid.m-mini{grid-template-columns:repeat(4,1fr); gap:6px;}
-.mtgrid.m-micro{grid-template-columns:repeat(5,1fr); gap:5px;}
-.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
-.mtcard img{display:block; width:100%; background:var(--bg2); cursor:pointer;}
-.mtgrid.m-wide .mtcard img{max-height:54vh; object-fit:contain;}
-.mtgrid.m-def .mtcard img{height:170px; object-fit:cover;}
-.mtgrid.m-compact .mtcard img{height:118px; object-fit:cover;}
-.mtgrid.m-mini .mtcard img{height:88px; object-fit:cover;}
-.mtgrid.m-micro .mtcard img{height:66px; object-fit:cover;}
+.mtgrid{column-count:2; column-gap:10px; margin-top:12px;}
+.mtgrid.m-wide{column-count:1;}
+.mtgrid.m-compact{column-count:3; column-gap:8px;}
+.mtgrid.m-mini{column-count:4; column-gap:6px;}
+.mtgrid.m-micro{column-count:5; column-gap:5px;}
+.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; break-inside:avoid; margin:0 0 10px;}
+.mtcard img{display:block; width:100%; height:auto; background:var(--bg2); cursor:pointer;}
 .mtadd{flex:none; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
 .mtadd svg{width:20px; height:20px; display:block;}
+#viewMaterials .tlhead .seg button svg{width:17px; height:17px; display:block;}
 .mtmeta{padding:10px 12px 12px;}
 .mttitle{font-size:14.5px; font-weight:700; line-height:1.5;}
 .mtmemo{margin-top:4px; font-size:13px; color:var(--muted); line-height:1.65; white-space:pre-wrap; word-break:break-word;}
@@ -23766,30 +23762,12 @@ function renderMaterials(){
           + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
           + (m.source? '<div class="mtsrc"><a href="' + escA(m.source) + '" target="_blank" rel="noopener">出典を開く</a></div>': '')
           + '</div>': '')
-        + (url && !m._pending? '<div class="mtact"><button class="rndhistbtn" onclick="matPromoOpen(' + i + ')">作品として登録</button></div>': (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': ''))
+        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': '')
         + '</div>';
     });
     h += '</div>';
   } else {
     h += '<div class="mtmsg">資料はまだありません。</div>';
-  }
-  if(MAT.promo >= 0 && items[MAT.promo]){
-    const pm = items[MAT.promo];
-    const q = MAT.promoQ || '';
-    const ql = q.toLowerCase();
-    const matches = q? (DB.artists || []).filter(a => a && a.name && (a.name.indexOf(q) >= 0 || String(a.name_latin || '').toLowerCase().indexOf(ql) >= 0 || String(a.name_kana || '').indexOf(q) >= 0)).slice(0, 8): [];
-    h += '<div class="xform mtform" id="mtPromoForm"><div class="mttitle">作品として登録</div>'
-      + '<label>タイトル・キャプション</label><input type="text" id="mpCap" value="' + escA(MAT.promoCap != null? MAT.promoCap: matPromoCaption(pm)) + '">'
-      + '<label>作家を検索</label><input type="text" id="mpQ" value="' + escA(q) + '" oninput="matPromoQ(this.value)" placeholder="作家名">'
-      + matches.map(a => '<button class="blockbtn" onclick="matPromoDo(\'' + escA(String(a.id)) + '\')">' + esc(a.name) + ' の作品として登録</button>').join('')
-      + '<label>新しい作家として登録</label><input type="text" id="mpNew" value="' + escA(MAT.promoNew || '') + '" placeholder="作家名">'
-      + '<button class="tsapply" onclick="matPromoNew()">この名前で新規登録</button>'
-      + '<button class="rndclear" onclick="matPromoOpen(-1)">閉じる</button></div>';
-  }
-  if(MAT.form){
-    h += '<div class="xform mtform"><label>写真</label><button type="button" class="rndhistbtn" onclick="document.getElementById(\'mtFile\').click()">写真を選ぶ</button><input type="file" id="mtFile" accept="image/*" style="display:none" onchange="matPhotoPick(this)">'
-      + (MAT.photo? '<img class="mtpreview" src="' + MAT.photo + '" alt="">': '')
-      + '<label>URL</label><input type="text" id="mtUrl" placeholder="https://…" value="' + escA(MAT.urlVal || '') + '"><label>メモ</label><input type="text" id="mtMemo" value="' + escA(MAT.memoVal || '') + '"><button class="tsapply" onclick="matSubmit()">送信</button><button class="rndclear" onclick="matForm(false)">閉じる</button></div>';
   }
   v.innerHTML = h;
 }
@@ -23869,57 +23847,47 @@ function matPromoNew(){
   DB.artists.push(rec);
   matPromoApply(m, rec, cap);
 }
-function matForm(on){ MAT.form = !!on; if(!on){ MAT.photo = null; MAT.urlVal = ''; MAT.memoVal = ''; } renderMaterials(); if(on){ const i = $('mtUrl'); if(i) i.focus(); } }
-/* v5.82.145: pick a photo from his photo library. The relay
-   carries JSON only, so the photo is downsized on a canvas
-   (max 1600px, JPEG) and rides the request itself as a data
-   URL; Muse files it onto Drive when processing the request
-   and the entry then swaps to the Drive copy. */
+/* v5.82.147: pick a photo from his photo library and it is
+   saved straight into 資料 — no form, no URL, no request to
+   Muse (his call: "君に送信する必要あるの？"). The photo is
+   downsized on a canvas (max 1600px, JPEG) and the entry
+   rides MATADDS into the requests file's materials array on
+   the next flush, exactly like the random-photos save; the
+   photo itself stays as the data URL in that entry. */
 function matPhotoPick(inp){
   const f = inp && inp.files && inp.files[0];
   try{ inp.value = ''; }catch(e){}
-  MAT.urlVal = (($('mtUrl') || {}).value || '');
-  MAT.memoVal = (($('mtMemo') || {}).value || '');
-  if(!f){ renderMaterials(); return; }
+  if(!f) return;
   const objUrl = URL.createObjectURL(f);
   const im = new Image();
   im.onload = function(){
+    let dataUrl = null;
     try{
       const MAX = 1600;
       let w = im.naturalWidth || im.width, hgt = im.naturalHeight || im.height;
       if(w > MAX || hgt > MAX){ const s = MAX / Math.max(w, hgt); w = Math.round(w * s); hgt = Math.round(hgt * s); }
       const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
       cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
-      MAT.photo = cv.toDataURL('image/jpeg', 0.85);
-      MAT.form = true;
-    }catch(e){ MAT.photo = null; toast('写真を読み込めませんでした'); }
+      dataUrl = cv.toDataURL('image/jpeg', 0.85);
+    }catch(e){ dataUrl = null; }
     try{ URL.revokeObjectURL(objUrl); }catch(e){}
-    renderMaterials();
+    if(!dataUrl){ toast('写真を読み込めませんでした'); return; }
+    matSavePhoto(dataUrl);
   };
-  im.onerror = function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} toast('写真を読み込めませんでした'); renderMaterials(); };
+  im.onerror = function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} toast('写真を読み込めませんでした'); };
   im.src = objUrl;
 }
-function matSubmit(){
-  const url = (($('mtUrl') || {}).value || '').trim();
-  const memo = (($('mtMemo') || {}).value || '').trim();
-  if(MAT.photo){
-    const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36), kind: 'material', name: '資料追加', note: memo? 'メモ：' + memo : '写真アップロード', photo: MAT.photo, requested_at: new Date().toISOString(), status: 'pending' };
-    const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
-    flushArtistRequests();
-    MAT.photo = null; MAT.urlVal = ''; MAT.memoVal = ''; MAT.form = false;
-    toast((getValidToken() || relayReady())? '写真を送信しました' : '送信待ちに保存しました（Drive接続時に送られます）', 3600);
-    renderMaterials();
-    return;
-  }
-  if(!url && !memo){ toast('URLかメモを入力してください'); return; }
-  const parts = [];
-  if(url) parts.push('URL：' + url);
-  if(memo) parts.push('メモ：' + memo);
-  const item = { id: 'rq' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36), kind: 'material', name: '資料追加', note: parts.join('\n'), requested_at: new Date().toISOString(), status: 'pending' };
-  const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
+function matSavePhoto(dataUrl){
+  MATADDS.push({
+    id: 'mt' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36),
+    img: { url: dataUrl },
+    title: '',
+    memo: '',
+    at: matNowISO()
+  });
+  matAddsSave();
   flushArtistRequests();
-  MAT.form = false;
-  toast((getValidToken() || relayReady())? '資料の追加を依頼しました' : '送信待ちに保存しました（Drive接続時に送られます）', 3600);
+  toast('資料に保存しました', 2600);
   renderMaterials();
 }
 function matZoom(i){
@@ -30764,7 +30732,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.146';
+const APP_VERSION = '5.82.147';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
