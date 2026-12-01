@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.153">
+<meta name="app-version" content="5.82.154">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24711,6 +24711,17 @@ function actressChecksGet(){
   }catch(e){}
   return c;
 }
+let actressQuery = '';
+function onActressSearch(q){
+  actressQuery = q.trim();
+  const b = document.getElementById('actsearchclear'); if(b) b.classList.toggle('hidden', !actressQuery);
+  const nq = actressQuery.toLowerCase();
+  document.querySelectorAll('.actgrid figure.actcard').forEach(f=>{
+    const nm = (f.getAttribute('data-aname') || '').toLowerCase();
+    f.style.display = (!nq || nm.indexOf(nq) >= 0)? '': 'none';
+  });
+}
+function clearActressSearch(){ const s = document.getElementById('actsearchbox'); if(!s) return; s.value = ''; onActressSearch(''); try{ s.focus({ preventScroll:true }); }catch(e){ try{ s.focus(); }catch(e2){} } }
 function toggleActressCheck(id){
   const c = actressChecksGet();
   c[id] = !c[id];
@@ -25072,8 +25083,9 @@ function renderCharmActress(){
   if(actressDetailId && actressById[actressDetailId]) return renderActressDetail(actressById[actressDetailId], subSeg, checks);
   const allItems = likeItems.concat(newItems.filter(m=> !likeItems.some(l=> l.id === m.id || l.name === m.name)));
   const items = actressSortedList(actressTab === 'like'? likeItems: actressTab === 'all'? allItems: newItems);
-  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">☆＝好き。写真タップで missav（Brave のプライベートタブ）、名前タップで詳細と別の写真が見られます。状態はこの端末にだけ保存されます（同期されません）。</div>';
+  let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>';
   html += subSeg;
+  html += '<div class="searchrow"><div class="searchwrap"><input type="search" id="actsearchbox" placeholder="名前から検索" value="' + esc(actressQuery) + '" oninput="onActressSearch(this.value)"><button id="actsearchclear" class="searchclear' + (actressQuery? '': ' hidden') + '" onclick="clearActressSearch()" aria-label="検索をクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
   html += '<div class="wrrow"><div class="seg mini" role="group" aria-label="リスト切替">'
     + '<button class="' + (actressTab === 'new'? 'on': '') + '" onclick="setActressTab(\'new\')">未登録（' + newItems.length + '）</button>'
     + '<button class="' + (actressTab === 'like'? 'on': '') + '" onclick="setActressTab(\'like\')">like（' + likeItems.length + '）</button>'
@@ -25093,9 +25105,10 @@ function renderCharmActress(){
     const age = actressAge(meta.birth);
     const star = '<button class="actstar' + (on? ' on': '') + '" onclick="event.stopPropagation(); toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button>';
     const cap = '<figcaption><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<div class="sub">' + age + '歳</div>': '') + '</figcaption>';
-    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
+    const ahide = actressQuery && m.name.toLowerCase().indexOf(actressQuery.toLowerCase()) < 0;
+    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '"' + (ahide? ' style="display:none"': '') + '><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
     const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m);
-    html += '<figure class="work actcard' + (on? ' on': '') + '"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
+    html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '"' + (ahide? ' style="display:none"': '') + '><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
   });
   html += '</div>';
   html += '<div class="actrefreshwrap"><button class="actrefresh" onclick="toggleActressReqForm()">女優をリクエスト</button>'
@@ -30849,7 +30862,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.153';
+const APP_VERSION = '5.82.154';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
