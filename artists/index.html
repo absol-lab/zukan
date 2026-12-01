@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.158">
+<meta name="app-version" content="5.82.159">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3043,8 +3043,8 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtgrid.m-micro{--mtH:62px;}
 .mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-sizing:border-box; padding:8px; flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--mtH)); min-width:0;}
 .mtcard img{display:block; width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; background:var(--bg2); cursor:pointer; border-radius:8px;}
-.mtcard.mtaddtile{flex:1 1 var(--mtH); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; min-height:calc(var(--mtH) * .8); font:inherit;}
-.mtgrid.m-wide .mtaddtile{flex-basis:100%; min-height:120px;}
+.mtcard.mtaddtile{flex:0 0 auto; width:calc(var(--mtH) * .7); height:calc(var(--mtH) * .7); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; font:inherit; align-self:flex-start;}
+.mtgrid.m-wide .mtaddtile{width:104px; height:104px;}
 .mtaddtile svg{width:22px; height:22px; display:block;}
 .mtgrow{flex:999 1 0; height:0;}
 #viewMaterials .tlhead .modebar{flex:none;}
@@ -30871,7 +30871,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.158';
+const APP_VERSION = '5.82.159';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
