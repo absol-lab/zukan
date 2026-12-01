@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.142">
+<meta name="app-version" content="5.82.143">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24819,10 +24819,14 @@ function renderCharmActress(){
   actressPoolSeenVer = pool.version;
   const likeItems = (ACTRESS_BATCHES.find(b=> b.label === 'like') || { items: [] }).items.slice();
   const likeIds = new Set(likeItems.map(m=> m.id));
-  actressGradsGet().forEach(m=>{ if(!likeIds.has(m.id)){ likeItems.push(m); likeIds.add(m.id); } });
+  /* v5.82.143: dedupe by name as well as id — the same person
+     can arrive under a pool id and a like id (his duplicate
+     report: pool 4's member vs the like copy added later). */
+  const likeNames = new Set(likeItems.map(m=> m.name));
+  actressGradsGet().forEach(m=>{ if(!likeIds.has(m.id) && !likeNames.has(m.name)){ likeItems.push(m); likeIds.add(m.id); likeNames.add(m.name); } });
   /* v5.82.108: checked pool members already belong to the
      like list (his call) — 未登録 shows only the unchecked. */
-  pool.items.forEach(m=>{ if(checks[m.id] && !likeIds.has(m.id)){ likeItems.push(m); likeIds.add(m.id); } });
+  pool.items.forEach(m=>{ if(checks[m.id] && !likeIds.has(m.id) && !likeNames.has(m.name)){ likeItems.push(m); likeIds.add(m.id); likeNames.add(m.name); } });
   const newItems = pool.items.filter(m=> !checks[m.id]);
   for(let i = 0; i < likeItems.length; i++) likeItems[i] = actressApplyMain(likeItems[i]);
   for(let i = 0; i < newItems.length; i++) newItems[i] = actressApplyMain(newItems[i]);
@@ -24835,7 +24839,7 @@ function renderCharmActress(){
     + '</div></div>';
   if(actressSubTab === 'playlists') return renderActressPlaylists(subSeg);
   if(actressDetailId && actressById[actressDetailId]) return renderActressDetail(actressById[actressDetailId], subSeg, checks);
-  const allItems = likeItems.concat(newItems.filter(m=> !likeItems.some(l=> l.id === m.id)));
+  const allItems = likeItems.concat(newItems.filter(m=> !likeItems.some(l=> l.id === m.id || l.name === m.name)));
   const items = actressSortedList(actressTab === 'like'? likeItems: actressTab === 'all'? allItems: newItems);
   let html = '<div class="modebar">' + MODES.map(mo=> '<button data-m="' + mo + '"' + (actressMode===mo? ' class="on"': '') + ' onclick="setActressMode(\'' + mo + '\')" aria-label="' + modeLabel(mo) + '">' + modeIcon(mo) + '</button>').join('') + '</div>' + '<div class="small" style="margin:2px 4px 10px">☆＝好き。写真タップで missav（Brave のプライベートタブ）、名前タップで詳細と別の写真が見られます。状態はこの端末にだけ保存されます（同期されません）。</div>';
   html += subSeg;
@@ -30522,7 +30526,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.142';
+const APP_VERSION = '5.82.143';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
