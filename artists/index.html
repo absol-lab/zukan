@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.145">
+<meta name="app-version" content="5.82.146">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3024,11 +3024,19 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
 .mtgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
-.mtgrid.big{grid-template-columns:1fr;}
+.mtgrid.m-wide{grid-template-columns:1fr;}
+.mtgrid.m-compact{grid-template-columns:repeat(3,1fr); gap:8px;}
+.mtgrid.m-mini{grid-template-columns:repeat(4,1fr); gap:6px;}
+.mtgrid.m-micro{grid-template-columns:repeat(5,1fr); gap:5px;}
 .mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
 .mtcard img{display:block; width:100%; background:var(--bg2); cursor:pointer;}
-.mtgrid.big .mtcard img{max-height:54vh; object-fit:contain;}
-.mtgrid:not(.big) .mtcard img{height:150px; object-fit:cover;}
+.mtgrid.m-wide .mtcard img{max-height:54vh; object-fit:contain;}
+.mtgrid.m-def .mtcard img{height:170px; object-fit:cover;}
+.mtgrid.m-compact .mtcard img{height:118px; object-fit:cover;}
+.mtgrid.m-mini .mtcard img{height:88px; object-fit:cover;}
+.mtgrid.m-micro .mtcard img{height:66px; object-fit:cover;}
+.mtadd{flex:none; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
+.mtadd svg{width:20px; height:20px; display:block;}
 .mtmeta{padding:10px 12px 12px;}
 .mttitle{font-size:14.5px; font-weight:700; line-height:1.5;}
 .mtmemo{margin-top:4px; font-size:13px; color:var(--muted); line-height:1.65; white-space:pre-wrap; word-break:break-word;}
@@ -23702,7 +23710,9 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { size: 'big', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '' };
+let MAT = { mode: 'wide', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '' };
+const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
+try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
 try{ const h = JSON.parse(localStorage.getItem('matAdds') || '[]'); if(Array.isArray(h)) MATADDS = h.filter(m => m && m.id && m.img && m.img.url); }catch(e){ MATADDS = []; }
 function matAddsSave(){ try{ localStorage.setItem('matAdds', JSON.stringify(MATADDS)); }catch(e){} }
@@ -23743,13 +23753,13 @@ function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   const items = matList();
   MAT.items = items;
-  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2></div>';
+  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><button class="mtadd" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '</div>'
+    + '<input type="file" id="mtFileTop" accept="image/*" style="display:none" onchange="matPhotoPick(this)">';
   if(items.length){
-    h += '<div class="mtswitch"><button class="rndhistbtn' + (MAT.size==='big'? ' on': '') + '" onclick="matSetSize(\'big\')">大</button><button class="rndhistbtn' + (MAT.size==='small'? ' on': '') + '" onclick="matSetSize(\'small\')">小</button></div>';
-    h += '<div class="mtgrid' + (MAT.size==='big'? ' big': '') + '">';
+    h += '<div class="mtgrid m-' + MAT.mode + '">';
     items.forEach((m, i) => {
       const url = (m.img && m.img.url)? String(m.img.url): '';
-      const src = directThumbUrlFromUrl(url, MAT.size==='big'? 1200: 600) || url;
+      const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
       h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')">': '')
         + ((m.title || m.memo || m.source)? '<div class="mtmeta">'
           + (m.title? '<div class="mttitle">' + esc(m.title) + '</div>': '')
@@ -23780,12 +23790,22 @@ function renderMaterials(){
     h += '<div class="xform mtform"><label>写真</label><button type="button" class="rndhistbtn" onclick="document.getElementById(\'mtFile\').click()">写真を選ぶ</button><input type="file" id="mtFile" accept="image/*" style="display:none" onchange="matPhotoPick(this)">'
       + (MAT.photo? '<img class="mtpreview" src="' + MAT.photo + '" alt="">': '')
       + '<label>URL</label><input type="text" id="mtUrl" placeholder="https://…" value="' + escA(MAT.urlVal || '') + '"><label>メモ</label><input type="text" id="mtMemo" value="' + escA(MAT.memoVal || '') + '"><button class="tsapply" onclick="matSubmit()">送信</button><button class="rndclear" onclick="matForm(false)">閉じる</button></div>';
-  } else {
-    h += '<button class="tsapply" onclick="matForm(true)">資料に追加</button>';
   }
   v.innerHTML = h;
 }
-function matSetSize(s){ MAT.size = s; renderMaterials(); }
+/* v5.82.146: the materials page's size seg — the identical
+   5-stop glyph seg the other photo surfaces carry (dispSegHTML),
+   driving MAT.mode instead of the shared workMode. It renders
+   in the header, so it is there even before any photo exists. */
+function matSegHTML(){
+  return '<span class="seg mini" role="group" aria-label="表示">'
+    + MODES.map(mo=>'<button class="'+(MAT.mode===mo?'on':'')+'" onclick="matSetMode(\''+mo+'\')" aria-label="'+modeLabel(mo)+'">'+modeIcon(mo)+'</button>').join('')
+    + '</span>';
+}
+function matSetMode(m){ if(MODES.indexOf(m) < 0) m = 'def'; MAT.mode = m; try{ storeSet('zukan.matMode', m); }catch(e){} renderMaterials(); }
+/* v5.82.146: the + box at the top-left opens the photo library
+   in one tap (his call — the 資料に追加 button is gone). */
+function matAddTap(){ const i = $('mtFileTop'); if(i) i.click(); }
 /* v5.82.144: promote a material into an artist's work, right on
    this page (his call — no chat round-trip). The photo already
    lives on Drive (that is how it got into 資料), so the work
@@ -23857,6 +23877,7 @@ function matForm(on){ MAT.form = !!on; if(!on){ MAT.photo = null; MAT.urlVal = '
    and the entry then swaps to the Drive copy. */
 function matPhotoPick(inp){
   const f = inp && inp.files && inp.files[0];
+  try{ inp.value = ''; }catch(e){}
   MAT.urlVal = (($('mtUrl') || {}).value || '');
   MAT.memoVal = (($('mtMemo') || {}).value || '');
   if(!f){ renderMaterials(); return; }
@@ -23870,6 +23891,7 @@ function matPhotoPick(inp){
       const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
       cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
       MAT.photo = cv.toDataURL('image/jpeg', 0.85);
+      MAT.form = true;
     }catch(e){ MAT.photo = null; toast('写真を読み込めませんでした'); }
     try{ URL.revokeObjectURL(objUrl); }catch(e){}
     renderMaterials();
@@ -30742,7 +30764,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.145';
+const APP_VERSION = '5.82.146';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
