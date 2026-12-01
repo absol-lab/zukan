@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.149">
+<meta name="app-version" content="5.82.150">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3030,7 +3030,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtgrid.m-micro{column-count:5; column-gap:5px;}
 .mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; break-inside:avoid; margin:0 0 10px;}
 .mtcard img{display:block; width:100%; height:auto; background:var(--bg2); cursor:pointer;}
-.mtadd{flex:none; width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
+.mtadd{flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
 .mtadd svg{width:20px; height:20px; display:block;}
 #viewMaterials .tlhead .seg button svg{width:17px; height:17px; display:block;}
 .mtmeta{padding:10px 12px 12px;}
@@ -23761,7 +23761,7 @@ function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   const items = matList();
   MAT.items = items;
-  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><button class="mtadd" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '</div>'
+  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '<button class="mtadd" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
     + '<input type="file" id="mtFileTop" accept="image/*" style="display:none" onchange="matPhotoPick(this)">';
   if(items.length){
     h += '<div class="mtgrid m-' + MAT.mode + '">';
@@ -30762,7 +30762,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.149';
+const APP_VERSION = '5.82.150';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
