@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.147">
+<meta name="app-version" content="5.82.148">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3044,6 +3044,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtform .rndclear{margin-top:10px;}
 .mtpreview{display:block; width:100%; max-height:40vh; object-fit:contain; border-radius:10px; background:var(--bg2); margin:4px 0 8px;}
 .mtpend{font-size:12.5px; color:var(--muted);}
+.mtmemoedit{border-top:1px solid var(--line); padding:10px 12px 12px;}
 .era{margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 16px 10px;}
 .eraopen{font-family:var(--headfont); font-size:21px; font-weight:700; line-height:1.65; margin-bottom:12px;}
 .era p{font-size:14.5px; line-height:1.95; margin:0 0 12px;}
@@ -23706,12 +23707,20 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { mode: 'wide', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '' };
+let MAT = { mode: 'wide', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null };
 const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
 try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
 try{ const h = JSON.parse(localStorage.getItem('matAdds') || '[]'); if(Array.isArray(h)) MATADDS = h.filter(m => m && m.id && m.img && m.img.url); }catch(e){ MATADDS = []; }
 function matAddsSave(){ try{ localStorage.setItem('matAdds', JSON.stringify(MATADDS)); }catch(e){} }
+/* v5.82.148: memo edits on the materials page (his call —
+   the memo input alone comes back, as an optional extra on
+   the saved card, never in the pick-and-save flow). Overrides
+   live device-side and flushRequestsOnce writes them into
+   the file's materials entries by id. */
+let MATMEMOS = {};
+try{ const hm = JSON.parse(localStorage.getItem('matMemos') || '{}'); if(hm && typeof hm === 'object' && !Array.isArray(hm)) MATMEMOS = hm; }catch(e){ MATMEMOS = {}; }
+function matMemosSave(){ try{ localStorage.setItem('matMemos', JSON.stringify(MATMEMOS)); }catch(e){} }
 /* v5.82.144: a material promoted to an artist's work (see
    matPromoApply below) leaves a tombstone id here; matList hides
    it at once and flushRequestsOnce removes it from the file's
@@ -23742,6 +23751,7 @@ function matList(){
   };
   try{ reqOutbox().forEach(pushPend); }catch(e){}
   if(d && Array.isArray(d.requests)) d.requests.forEach(pushPend);
+  a.forEach(m => { if(m && m.id && Object.prototype.hasOwnProperty.call(MATMEMOS, m.id)) m.memo = MATMEMOS[m.id]; });
   a.sort((x, y)=> String(y.at || '').localeCompare(String(x.at || '')));
   return a;
 }
@@ -23762,7 +23772,8 @@ function renderMaterials(){
           + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
           + (m.source? '<div class="mtsrc"><a href="' + escA(m.source) + '" target="_blank" rel="noopener">出典を開く</a></div>': '')
           + '</div>': '')
-        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': '')
+        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': (MAT.editMemo === m.id? '': '<div class="mtact"><button class="rndhistbtn" onclick="matMemoOpen(\'' + escA(m.id) + '\')">' + (m.memo? 'メモを編集': 'メモを追加') + '</button></div>'))
+        + (MAT.editMemo === m.id? '<div class="xform mtmemoedit"><input type="text" id="mtMemoIn" value="' + escA(m.memo || '') + '" placeholder="メモ"><button class="tsapply" onclick="matMemoSave(\'' + escA(m.id) + '\')">保存</button><button class="rndclear" onclick="matMemoCancel()">やめる</button></div>': '')
         + '</div>';
     });
     h += '</div>';
@@ -23888,6 +23899,17 @@ function matSavePhoto(dataUrl){
   matAddsSave();
   flushArtistRequests();
   toast('資料に保存しました', 2600);
+  renderMaterials();
+}
+function matMemoOpen(id){ MAT.editMemo = id; renderMaterials(); const i = $('mtMemoIn'); if(i) i.focus(); }
+function matMemoCancel(){ MAT.editMemo = null; renderMaterials(); }
+function matMemoSave(id){
+  const v = (($('mtMemoIn') || {}).value || '').trim();
+  MATMEMOS[id] = v;
+  matMemosSave();
+  MAT.editMemo = null;
+  flushArtistRequests();
+  toast('メモを保存しました', 2200);
   renderMaterials();
 }
 function matZoom(i){
@@ -30184,6 +30206,12 @@ async function flushRequestsOnce(tok){
       data.materials = data.materials.filter(m => !(m && m.id && MATDELS.indexOf(m.id) >= 0));
       if(data.materials.length !== before) changed = true;
     }
+    /* v5.82.148: memo edits from the materials page (MATMEMOS
+       id -> memo) are written into the file's entries here,
+       under the same gotFile guard. */
+    if(Object.keys(MATMEMOS).length && (gotFile || !file) && Array.isArray(data.materials)){
+      data.materials.forEach(m => { if(m && m.id && Object.prototype.hasOwnProperty.call(MATMEMOS, m.id) && m.memo !== MATMEMOS[m.id]){ m.memo = MATMEMOS[m.id]; changed = true; } });
+    }
     data.updatedAt = new Date().toISOString();
     if(!file){
       const created = await createDataFileFor(tok, REQ_FILE, data);
@@ -30732,7 +30760,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.147';
+const APP_VERSION = '5.82.148';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
