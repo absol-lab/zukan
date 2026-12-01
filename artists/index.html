@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.150">
+<meta name="app-version" content="5.82.151">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3023,17 +3023,24 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch{display:flex; gap:8px; margin-top:12px;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
-.mtgrid{column-count:2; column-gap:10px; margin-top:12px;}
-.mtgrid.m-wide{column-count:1;}
-.mtgrid.m-compact{column-count:3; column-gap:8px;}
-.mtgrid.m-mini{column-count:4; column-gap:6px;}
-.mtgrid.m-micro{column-count:5; column-gap:5px;}
-.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; break-inside:avoid; margin:0 0 10px;}
-.mtcard img{display:block; width:100%; height:auto; background:var(--bg2); cursor:pointer;}
+.mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:190px;}
+.mtgrid.m-wide{--mtH:10000px;}
+.mtgrid.m-compact{--mtH:140px;}
+.mtgrid.m-mini{--mtH:105px;}
+.mtgrid.m-micro{--mtH:80px;}
+.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-sizing:border-box; padding:8px; flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--mtH)); min-width:0;}
+.mtcard img{display:block; width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; background:var(--bg2); cursor:pointer; border-radius:8px;}
+.mtcard.mtaddtile{flex:1 1 var(--mtH); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; min-height:calc(var(--mtH) * .8); font:inherit;}
+.mtgrid.m-wide .mtaddtile{flex-basis:100%; min-height:120px;}
+.mtaddtile svg{width:22px; height:22px; display:block;}
+.mtgrow{flex:999 1 0; height:0;}
+#viewMaterials .tlhead .modebar{flex:none;}
+#viewMaterials .tlhead .modebar button{flex:0 0 40px; width:40px;}
 .mtadd{flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; color:var(--text); cursor:pointer; padding:0;}
 .mtadd svg{width:20px; height:20px; display:block;}
 #viewMaterials .tlhead .seg button svg{width:17px; height:17px; display:block;}
-.mtmeta{padding:10px 12px 12px;}
+.mtmeta{padding:8px 2px 2px;}
+.mtpend{padding:6px 2px 0;}
 .mttitle{font-size:14.5px; font-weight:700; line-height:1.5;}
 .mtmemo{margin-top:4px; font-size:13px; color:var(--muted); line-height:1.65; white-space:pre-wrap; word-break:break-word;}
 .mtsrc{margin-top:8px; font-size:12.5px;}
@@ -3054,7 +3061,12 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .erafig{margin:8px 0 16px;}
 .erafig svg{display:block; width:100%; height:auto;}
 #mtZoom{position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.93); display:none; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;}
-#mtZoom img{max-width:100%; max-height:92vh; object-fit:contain; border-radius:8px;}
+#mtZoom .mtzbox{max-width:100%; text-align:center;}
+#mtZoom .mtzbox img{max-width:100%; max-height:84vh; object-fit:contain; border-radius:8px;}
+#mtZoom .mtzmemo{margin-top:10px; color:#f2ead8; font-size:14px; line-height:1.6; text-align:left; white-space:pre-wrap;}
+.mtzbtn{position:absolute; right:16px; bottom:16px; width:46px; height:46px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;}
+.mtzbtn svg{width:20px; height:20px; display:block;}
+.mtzedit{position:absolute; left:12px; right:12px; bottom:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;}
 /* makers views (item 6) */
 .mksearch{width:100%; box-sizing:border-box; background:var(--bg2); border:1px solid var(--line); border-radius:999px; color:var(--text); padding:10px 14px; font-size:15px; margin:10px 0 4px;}
 .mkgrouphead{position:sticky; top:var(--hdrh); z-index:5; background:var(--bg); padding:10px 2px 6px; font-family:var(--serif); font-size:16px; font-weight:600;}
@@ -23761,37 +23773,51 @@ function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   const items = matList();
   MAT.items = items;
-  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '<button class="mtadd" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>'
+  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '</div>'
     + '<input type="file" id="mtFileTop" accept="image/*" style="display:none" onchange="matPhotoPick(this)">';
-  if(items.length){
-    h += '<div class="mtgrid m-' + MAT.mode + '">';
-    items.forEach((m, i) => {
-      const url = (m.img && m.img.url)? String(m.img.url): '';
-      const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
-      h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')">': '')
-        + ((m.title || m.memo || m.source)? '<div class="mtmeta">'
-          + (m.title? '<div class="mttitle">' + esc(m.title) + '</div>': '')
-          + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
-          + (m.source? '<div class="mtsrc"><a href="' + escA(m.source) + '" target="_blank" rel="noopener">出典を開く</a></div>': '')
-          + '</div>': '')
-        + (m._pending? '<div class="mtact"><span class="mtpend">取り込み待ち</span></div>': (MAT.editMemo === m.id? '': '<div class="mtact"><button class="mtmemoBtn" onclick="matMemoOpen(\'' + escA(m.id) + '\')" aria-label="' + (m.memo? 'メモを編集': 'メモを追加') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>'))
-        + (MAT.editMemo === m.id? '<div class="xform mtmemoedit"><input type="text" id="mtMemoIn" value="' + escA(m.memo || '') + '" placeholder="メモ"><button class="tsapply" onclick="matMemoSave(\'' + escA(m.id) + '\')">保存</button><button class="rndclear" onclick="matMemoCancel()">やめる</button></div>': '')
-        + '</div>';
-    });
-    h += '</div>';
-  } else {
-    h += '<div class="mtmsg">資料はまだありません。</div>';
-  }
+  /* v5.82.151: the add box is the first tile of the grid
+     itself (his call — that is its home; new photos line up
+     after it). The grid is a justified layout: each card's
+     flex grows with its photo's aspect ratio, so a row fills
+     the width exactly, photos keep their ratio, and every
+     row's top edge lines up. matRatio() feeds each card its
+     ratio once the image has loaded. */
+  h += '<div class="mtgrid m-' + MAT.mode + '">';
+  h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+  items.forEach((m, i) => {
+    const url = (m.img && m.img.url)? String(m.img.url): '';
+    const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
+    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+      + ((m.title || m.memo || m.source)? '<div class="mtmeta">'
+        + (m.title? '<div class="mttitle">' + esc(m.title) + '</div>': '')
+        + (m.memo? '<div class="mtmemo">' + esc(m.memo) + '</div>': '')
+        + (m.source? '<div class="mtsrc"><a href="' + escA(m.source) + '" target="_blank" rel="noopener">出典を開く</a></div>': '')
+        + '</div>': '')
+      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + '</div>';
+  });
+  h += '<div class="mtgrow"></div></div>';
+  if(!items.length) h += '<div class="mtmsg">資料はまだありません。</div>';
   v.innerHTML = h;
+}
+function matRatio(img){
+  if(img && img.naturalWidth && img.naturalHeight){
+    const c = img.closest('.mtcard');
+    if(c) c.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(3));
+  }
 }
 /* v5.82.146: the materials page's size seg — the identical
    5-stop glyph seg the other photo surfaces carry (dispSegHTML),
    driving MAT.mode instead of the shared workMode. It renders
    in the header, so it is there even before any photo exists. */
 function matSegHTML(){
-  return '<span class="seg mini" role="group" aria-label="表示">'
+  /* v5.82.151: the size switch is the artist list's own
+     segment bar (the .modebar type — one connected bar, grid
+     glyphs, gold underline on the selected cell), transplanted
+     as-is per the all-apps unification rule. */
+  return '<div class="modebar" role="group" aria-label="表示の大きさ">'
     + MODES.map(mo=>'<button class="'+(MAT.mode===mo?'on':'')+'" onclick="matSetMode(\''+mo+'\')" aria-label="'+modeLabel(mo)+'">'+modeIcon(mo)+'</button>').join('')
-    + '</span>';
+    + '</div>';
 }
 function matSetMode(m){ if(MODES.indexOf(m) < 0) m = 'def'; MAT.mode = m; try{ storeSet('zukan.matMode', m); }catch(e){} renderMaterials(); }
 /* v5.82.146: the + box at the top-left opens the photo library
@@ -23903,25 +23929,43 @@ function matSavePhoto(dataUrl){
   toast('資料に保存しました', 2600);
   renderMaterials();
 }
-function matMemoOpen(id){ MAT.editMemo = id; renderMaterials(); const i = $('mtMemoIn'); if(i) i.focus(); }
-function matMemoCancel(){ MAT.editMemo = null; renderMaterials(); }
-function matMemoSave(id){
-  const v = (($('mtMemoIn') || {}).value || '').trim();
-  MATMEMOS[id] = v;
+/* v5.82.151: memos live on the zoom screen now (his call —
+   the grid cards carry no button strip). A tap opens the
+   photo; a double-tap opens it with the memo editor up; on
+   the zoom screen the memo shows under the photo and the
+   pencil at the bottom-right adds/edits it. */
+let MATZOOM = { i: -1, edit: false };
+function matZoom(i){ MATZOOM = { i: i, edit: false }; renderMatZoom(); }
+function matZoomMemo(i){ MATZOOM = { i: i, edit: true }; renderMatZoom(); }
+function matZoomEdit(){ MATZOOM.edit = true; renderMatZoom(); }
+function matZoomEditOff(){ MATZOOM.edit = false; renderMatZoom(); }
+function matZoomMemoSave(){
+  const m = MAT.items[MATZOOM.i]; if(!m) return;
+  const v = (($('mtzIn') || {}).value || '').trim();
+  MATMEMOS[m.id] = v;
   matMemosSave();
-  MAT.editMemo = null;
+  MATZOOM.edit = false;
   flushArtistRequests();
   toast('メモを保存しました', 2200);
+  renderMatZoom();
   renderMaterials();
 }
-function matZoom(i){
-  const m = MAT.items[i]; if(!m || !m.img || !m.img.url) return;
+function renderMatZoom(){
+  const m = MAT.items[MATZOOM.i]; if(!m || !m.img || !m.img.url) return;
   const url = String(m.img.url);
   let z = $('mtZoom');
   if(!z){ z = document.createElement('div'); z.id = 'mtZoom'; z.onclick = function(){ z.style.display = 'none'; }; document.body.appendChild(z); }
   const src = directThumbUrlFromUrl(url, 1600) || url;
-  z.innerHTML = '<img src="' + escA(src) + '" alt="">';
+  let h = '<div class="mtzbox"><img src="' + escA(src) + '" alt="">'
+    + (m.memo && !MATZOOM.edit? '<div class="mtzmemo">' + esc(m.memo) + '</div>': '')
+    + '</div>';
+  if(!m._pending && !MATZOOM.edit)
+    h += '<button class="mtzbtn" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>';
+  if(MATZOOM.edit)
+    h += '<div class="xform mtzedit" onclick="event.stopPropagation()"><input type="text" id="mtzIn" value="' + escA(m.memo || '') + '" placeholder="メモ"><button class="tsapply" onclick="matZoomMemoSave()">保存</button><button class="rndclear" onclick="matZoomEditOff()">やめる</button></div>';
+  z.innerHTML = h;
   z.style.display = 'flex';
+  if(MATZOOM.edit){ const inp = $('mtzIn'); if(inp) inp.focus(); }
 }
 function randHistOpen(){ RAND.hist = true; renderRandom(); window.scrollTo(0, 0); }
 function randHistBack(){ RAND.hist = false; renderRandom(); window.scrollTo(0, 0); }
@@ -30762,7 +30806,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.150';
+const APP_VERSION = '5.82.151';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
