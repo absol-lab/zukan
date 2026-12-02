@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.159">
+<meta name="app-version" content="5.82.160">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3077,7 +3077,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 #mtZoom .mtzbox{max-width:100%; text-align:center;}
 #mtZoom .mtzbox img{max-width:100%; max-height:84vh; object-fit:contain; border-radius:8px;}
 #mtZoom .mtzmemo{margin-top:10px; color:#f2ead8; font-size:14px; line-height:1.6; text-align:left; white-space:pre-wrap; cursor:pointer;}
-#mtZoom .mtzinplace{display:block; margin-top:10px; width:100%; box-sizing:border-box; background:transparent; border:none; outline:none; resize:none; color:#f2ead8; font-size:14px; line-height:1.6; text-align:left; font-family:inherit; padding:0;}
+#mtZoom .mtzinplace{display:block; margin-top:10px; width:100%; box-sizing:border-box; background:transparent; border:none; outline:none; resize:none; color:#f2ead8; font-size:16px; line-height:1.6; text-align:left; font-family:inherit; padding:0;}
 .mtzrow{text-align:left; margin-top:8px;}
 .mtzbtn{width:30px; height:30px; border-radius:999px; border:1px solid var(--line); background:var(--bg2); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;}
 .mtzbtn svg{width:15px; height:15px; display:block;}
@@ -30871,7 +30871,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.159';
+const APP_VERSION = '5.82.160';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
