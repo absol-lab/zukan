@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.178">
+<meta name="app-version" content="5.82.179">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -212,6 +212,37 @@ body.notifopen #pillnav{opacity:0; pointer-events:none;}
 .toprow{padding-top:calc(env(safe-area-inset-top, 0px) + 3px); padding-bottom:1px}
 h1.appname{font-size:15px}
 #syncbar{font-size:12px; padding-bottom:3px; min-height:0}
+/* v5.82.179: 横向き全体版——幅を広げ、下部ピルを左レールにし、
+   グリッドの列数を増やす。body 接頭辞は、このブロックより
+   後ろで定義される素のルール（main／#pillnav／.grid 等）に
+   勝つためのカスケード対策。縦向きには一切触らない。 */
+body{padding-bottom:24px}
+body main{max-width:1120px; padding-left:calc(env(safe-area-inset-left, 0px) + 84px); padding-right:calc(env(safe-area-inset-right, 0px) + 14px)}
+.toprow{max-width:1120px; padding-left:calc(env(safe-area-inset-left, 0px) + 84px); padding-right:calc(env(safe-area-inset-right, 0px) + 10px)}
+body .gpcard{max-width:1120px}
+body #pillnav{left:calc(env(safe-area-inset-left, 0px) + 10px); right:auto; top:50%; bottom:auto; transform:translateY(-50%); flex-direction:column; width:56px; height:auto; max-width:none; margin:0}
+body #pillnav button{flex:none; width:100%; height:52px; font-size:9.5px; letter-spacing:-.02em}
+body #pillnav svg{width:20px; height:20px}
+body .grid.wide{grid-template-columns:repeat(2,1fr)}
+body .grid.def{grid-template-columns:repeat(3,1fr)}
+body .grid.compact{grid-template-columns:repeat(4,1fr)}
+body .grid.mini{grid-template-columns:repeat(6,1fr)}
+body .grid.micro{grid-template-columns:repeat(8,1fr)}
+body #viewDetail .gallery{grid-template-columns:repeat(3,1fr)}
+body #viewDetail .gallery.wm-wide{grid-template-columns:repeat(2,1fr)}
+body #viewDetail .gallery.wm-compact{grid-template-columns:repeat(4,1fr)}
+body #viewDetail .gallery.wm-mini{grid-template-columns:repeat(6,1fr)}
+body #viewDetail .gallery.wm-micro{grid-template-columns:repeat(8,1fr)}
+body .galgrid{grid-template-columns:repeat(3,1fr)}
+body .galgrid.m-wide{grid-template-columns:repeat(2,1fr)}
+body .galgrid.m-compact{grid-template-columns:repeat(4,1fr)}
+body .galgrid.m-mini{grid-template-columns:repeat(6,1fr)}
+body .galgrid.m-micro{grid-template-columns:repeat(8,1fr)}
+body .mgrid{grid-template-columns:repeat(3,1fr)}
+body .mgrid.wide{grid-template-columns:repeat(2,1fr)}
+body .mgrid.compact{grid-template-columns:repeat(4,1fr)}
+body .mgrid.mini{grid-template-columns:repeat(6,1fr)}
+body .mgrid.micro{grid-template-columns:repeat(8,1fr)}
 }
 /* v20.1: デザイナー図鑑 (7 chars) overflowed the header row and
    wrapped — title, count and even the 年表 label broke to two
@@ -12372,8 +12403,16 @@ else im.addEventListener('load', ()=> phFit(im));
    swaps a class (price grid, exhibition grids) pack with CSS
    columns instead — see the .bpgrid/.exgrid rules. */
 const PCOLS_N = { wide:1, def:2, compact:3, mini:4, micro:5 };
+/* v5.82.179: 横向き（ランドスケープ）では packed 列も CSS
+   グリッドと同じ列数に広げる。判定は CSS 側の media query と
+   同一条件。packEst の 358px 基準は推定専用のまま。 */
+const PCOLS_N_LS = { wide:2, def:3, compact:4, mini:6, micro:8 };
+function pcolsN(mode){
+if(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) return PCOLS_N_LS[mode] || 3;
+return PCOLS_N[mode] || 2;
+}
 function packEst(cap, mode, extra){
-const n = PCOLS_N[mode] || 2;
+const n = pcolsN(mode);
 const gap = (mode === 'compact')? 7: (mode === 'mini')? 6: (mode === 'micro')? 5: 9;
 const colW = Math.max(36, (358 - (n - 1) * gap) / n);
 const per = Math.max(5, Math.floor(colW / 11.5));
@@ -12391,7 +12430,7 @@ cols[best].items.push(c.h); cols[best].h += c.e + 12;
 return cols.map(c=> c.items);
 }
 function packGalleryHTML(cards, mode, rowFlow){
-const n = PCOLS_N[mode] || 2;
+const n = pcolsN(mode);
 if(rowFlow || n <= 1 || cards.length <= n) return '<div class="gallery wm-' + mode + '">' + cards.map(c=> c.h).join('') + '</div>';
 return '<div class="pcols wm-' + mode + '">' + packCols(cards, n).map(items=> '<div class="pcol">' + items.join('') + '</div>').join('') + '</div>';
 }
@@ -12429,7 +12468,7 @@ if(exGridJobs.get(grid)) exJobFlush(grid);
 grid._exPack = null; /* v5.74.0: incremental pack state belongs to the structure being replaced */
 if(!grid._cards) grid._cards = Array.prototype.filter.call(grid.children, el=> el.tagName === 'FIGURE');
 const cards = grid._cards;
-const n = PCOLS_N[mode] || 2;
+const n = pcolsN(mode);
 grid.innerHTML = '';
 /* v32.17.2 (his 2026-11-17 03:30 device report): the old
    small-count shortcut (cards.length <= n → append the cards
@@ -13251,8 +13290,17 @@ function ensurePillAnchor(hard){
   const r = bar.getBoundingClientRect();
   if(!r.height) return;
   if(!hard){
-    const gap = window.innerHeight - r.bottom;
-    if(gap >= -1 && gap <= 90) return;
+    if(bar.id === 'pillnav' && window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches){
+      /* v5.82.179: in landscape the pill is a left rail, not a
+         bottom bar — healthy means its left edge hugs the
+         viewport's left edge and it sits inside the vertical
+         span. The bottom-gap test would read a healthy rail as
+         displaced and heal it on every scroll. */
+      if(r.left >= -1 && r.left <= 90 && r.top >= -1 && r.bottom <= window.innerHeight + 1) return;
+    } else {
+      const gap = window.innerHeight - r.bottom;
+      if(gap >= -1 && gap <= 90) return;
+    }
   }
   if(pillHealBusy) return;
   pillHealBusy = true;
@@ -21999,7 +22047,7 @@ function exWinBuildCols(W){
 }
 function exWinSetup(grid, items, build, mode, root){
   const W = { gen: exJobGen, grid: grid, root: root, items: items, build: build, mode: mode,
-    n: PCOLS_N[mode] || 2, vgap: (EX_WIN_VGAP[mode] != null? EX_WIN_VGAP[mode]: 12),
+    n: pcolsN(mode), vgap: (EX_WIN_VGAP[mode] != null? EX_WIN_VGAP[mode]: 12),
     html: new Array(items.length), text: new Array(items.length),
     est: new Float64Array(items.length), real: new Float64Array(items.length),
     cols: [], colH: [], tops: [], topDirty: [],
@@ -22147,7 +22195,7 @@ function exWinSetMode(grid, mode){
   const W = grid._exWin; if(!W) return;
   if(W.timer) clearTimeout(W.timer);
   W.mode = mode;
-  W.n = PCOLS_N[mode] || 2;
+  W.n = pcolsN(mode);
   W.vgap = (EX_WIN_VGAP[mode] != null? EX_WIN_VGAP[mode]: 12);
   W.real = new Float64Array(W.items.length); /* card heights are mode-specific */
   W.cols = []; W.colH = []; W.tops = []; W.topDirty = [];
@@ -22444,7 +22492,7 @@ go();
 function museumShelfHTML(held, shelfWide, shelfModeCls){
 const cards = held.map((e, i)=> ({ h: '<div class="mshcell"><button class="mtile" onclick="openMuseumWork(' + i + ')">' + imgHTML(e.work, shelfWide? IMG_SIZE.plate: IMG_SIZE.thumb) + hiresBadgeHTML(e.work) + '<span class="mcap">' + esc(e.work.caption || '') + '</span></button>'
 + '<button class="linkbtn mart" onclick="openCrossDetail(\'' + e.kind + '\', \'' + escA(e.artist.id) + '\')">' + esc(e.artist.name) + '</button></div>', e: packEst(e.work.caption, workMode, 30) }));
-const n = PCOLS_N[workMode] || 2;
+const n = pcolsN(workMode);
 if(n <= 1 || cards.length <= n) return '<div class="mgrid' + shelfModeCls + '">' + cards.map(c=> c.h).join('') + '</div>';
 return '<div class="mgrid packed' + shelfModeCls + '">' + packCols(cards, n).map(items=> '<div class="pcol">' + items.join('') + '</div>').join('') + '</div>';
 }
@@ -23203,7 +23251,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。第1弾として固定ヘッダーを上に詰めた（v5.82.178）。幅・グリッド・下部ナビの横向き対応は次弾。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -31201,7 +31249,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.178';
+const APP_VERSION = '5.82.179';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
