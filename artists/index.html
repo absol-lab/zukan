@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.179">
+<meta name="app-version" content="5.82.180">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -243,6 +243,32 @@ body .mgrid.wide{grid-template-columns:repeat(2,1fr)}
 body .mgrid.compact{grid-template-columns:repeat(4,1fr)}
 body .mgrid.mini{grid-template-columns:repeat(6,1fr)}
 body .mgrid.micro{grid-template-columns:repeat(8,1fr)}
+/* v5.82.180: 横向きの破綻修正（本人の実機動画 2026-12-03）。
+   (1) content-visibility:auto は iOS では行高の見積もり違いと
+   描画のずれを起こし、カードが下の段に被って見えた（実測でも
+   スキップされたカードは 200px の仮高さで測られ、展示の
+   windowed packer の実高さ記録まで汚染していた）。横向きでは
+   無効化する。あわせてグリッドのカードは行の高さに引き
+   伸ばさない（中身の短いカードに大きな空白が残る問題）。
+   (2) 制作ガイドは固定オーバーレイで main の左パディングが
+   効かず、横向きでは Dynamic Island の下にカードの左端が
+   潜っていた。頭・本文にセーフエリア分の余白を足す。
+   (3) 年表バーは 104px 固定幅のラベルが横向きでも窮屈で
+   時代名が途中で切れていた。幅を広げ、題は2行まで許す。 */
+body .grid figure.work, body .dpage figure.work{content-visibility:visible; contain-intrinsic-size:auto}
+body .grid > figure.work{align-self:start}
+body .gphead{padding-left:calc(16px + env(safe-area-inset-left, 0px)); padding-right:calc(16px + env(safe-area-inset-right, 0px))}
+body .gpsub{padding-left:calc(16px + env(safe-area-inset-left, 0px)); padding-right:calc(16px + env(safe-area-inset-right, 0px))}
+body .gpbody{padding-left:calc(16px + env(safe-area-inset-left, 0px)); padding-right:calc(16px + env(safe-area-inset-right, 0px))}
+body .tlbar-lab{width:190px}
+body .tlbar-title{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+/* (4) 資料の頭（戻るボタン＋見出し＋タブ＋大きさ切替）は
+   横向きでは1本の sticky 帯にまとめる。バラバラに sticky／
+   通常フローが混ざると、スクロールで写真と重なって見えた。 */
+body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; position:sticky; top:var(--hdrh, 0px); z-index:27; background:var(--bg); padding:8px 0 9px}
+body .mathead .backbtn{position:static}
+body .mathead .tlhead{margin-top:0; flex:1 1 auto}
+body .mathead .mattabs{margin:0}
 }
 /* v20.1: デザイナー図鑑 (7 chars) overflowed the header row and
    wrapped — title, count and even the 年表 label broke to two
@@ -1504,9 +1530,15 @@ button.linkbtn{background:none; border:none; color:var(--accent); font-size:13px
 .ndetail{margin-top:9px; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:11px 12px;}
 .ndetail .nnote{font-size:13.5px; line-height:1.7; white-space:pre-wrap; margin-top:4px;}
 /* v5.82.175 (his ask): long notification notes clamp to 3 lines
-   by default; tapping a note toggles the full text (notifNoteTap). */
-.ndetail .nnote{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
-.ndetail .nnote.open{display:block; overflow:visible;}
+   by default; tapping a note toggles the full text (notifNoteTap).
+   v5.82.180: the clamp is a plain max-height now, not
+   -webkit-line-clamp — on his iPhone the WebKit line-clamp box
+   painted the clipped text over the rows below (the doubled /
+   tripled print he filmed in the notification list). 69px is
+   the measured 3-line height (13.5px x 1.7 x 3), identical
+   geometry to the clamp it replaces. */
+.ndetail .nnote{display:block; max-height:69px; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.ndetail .nnote.open{max-height:none; overflow:visible;}
 .npagebtn{margin-top:10px; width:100%; min-height:48px; border-radius:12px; border:1px solid var(--accent); background:none; color:var(--accent); font-size:14px; font-weight:600; font-family:var(--sans);}
 .nmember{display:block; width:100%; text-align:left; min-height:44px; padding:9px 2px; border:0; border-top:1px solid var(--line); background:none; color:var(--text); font-size:14px; font-family:var(--sans); cursor:pointer;}
 .nmember:first-child{border-top:0;}
@@ -2995,9 +3027,19 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
    notification rows now opt into the flex row the design always
    assumed (the history tab's .uprow rows and the no-thumb
    summary row do not carry .nflex and are unchanged). */
-.uprow.nflex{display:flex; align-items:flex-start;}
+.uprow.nflex{display:flex; align-items:flex-start; flex-wrap:wrap;}
 .nthumb{display:block;}
 .nhead{flex:1; min-width:0;}
+/* v5.82.180 (his report, 2026-12-03: 通知開封で「ガタン」と
+   ズレる): the expanded .ndetail is a child of the flex row,
+   so as a third nowrap flex item it squeezed .nhead to width
+   0 — the name/date column collapsed into a 267px-tall sliver
+   and the row ballooned 73px -> 294px on open (measured). The
+   row now wraps, and the detail takes its own full-width line
+   under the head: opening grows the row by exactly the
+   detail's height and nothing else moves. Collapsed rows have
+   no .ndetail child, so their geometry is unchanged. */
+.uprow.nflex .ndetail{flex:1 1 100%; min-width:0;}
 /* figure blocks in articles (item 14) */
 .bizfig{margin:16px 0 6px;}
 .bizfig .figcap{font-size:12.5px; color:var(--muted); margin:0 2px 8px; line-height:1.5;}
@@ -3112,6 +3154,11 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
 .mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:170px; align-items:flex-start;}
+/* v5.82.180: the materials head wrapper is layout-transparent
+   in portrait (display:contents — the back button keeps its
+   page-long sticky run inside main, exactly as before); the
+   landscape block above turns it into one sticky band. */
+.mathead{display:contents;}
 .mattabs{margin:0 0 12px;}
 .txcats{margin:0 0 10px;}
 .txgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px; margin-top:4px;}
@@ -12405,19 +12452,60 @@ else im.addEventListener('load', ()=> phFit(im));
 const PCOLS_N = { wide:1, def:2, compact:3, mini:4, micro:5 };
 /* v5.82.179: 横向き（ランドスケープ）では packed 列も CSS
    グリッドと同じ列数に広げる。判定は CSS 側の media query と
-   同一条件。packEst の 358px 基準は推定専用のまま。 */
+   同一条件。（v5.82.180: packEst の横向き見積もりは実幅基準に
+   変わった — packBasisW の注記参照。） */
 const PCOLS_N_LS = { wide:2, def:3, compact:4, mini:6, micro:8 };
+const LS_PACK_MQ = '(orientation: landscape) and (max-height: 500px)';
+function lsPack(){
+return !!(window.matchMedia && window.matchMedia(LS_PACK_MQ).matches);
+}
 function pcolsN(mode){
-if(window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches) return PCOLS_N_LS[mode] || 3;
+if(lsPack()) return PCOLS_N_LS[mode] || 3;
 return PCOLS_N[mode] || 2;
 }
-function packEst(cap, mode, extra){
+/* v5.82.180: the landscape estimate basis is the REAL content
+   width of the visible main (measured, briefly cached), not
+   the 358px portrait fiction. The v5.82.179 landscape pass fed
+   the windowed exhibition packer estimates computed at a 358px
+   basis whose line count saturated at the 9-line cap, so every
+   card estimated an identical 292px while real cards measure
+   413–516px — the spacers were ~140px short on average and the
+   window jumped / overlapped on device. Portrait keeps the
+   legacy formula byte-for-byte. The landscape 'ex' profiles
+   are calibrated on measured cards (check-land180 probes):
+   with a poster frame the frame is ~0.94 of the column width
+   and the caption runs 185–305px (note clamped at 3 lines);
+   a text-only exhibition card measures ~275px. */
+let _packBasisW = 0, _packBasisAt = 0;
+function packBasisW(){
+const now = performance.now();
+if(_packBasisW && now - _packBasisAt < 400) return _packBasisW;
+let w = 0;
+const m = document.querySelector('main:not(.hidden)');
+if(m && m.clientWidth > 200){
+const cs = getComputedStyle(m);
+w = m.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+}
+if(!(w > 200)) w = Math.min(window.innerWidth || 852, 1120) - 98;
+_packBasisW = w; _packBasisAt = now;
+return w;
+}
+function packEst(cap, mode, extra, kind){
 const n = pcolsN(mode);
 const gap = (mode === 'compact')? 7: (mode === 'mini')? 6: (mode === 'micro')? 5: 9;
+if(!lsPack()){
 const colW = Math.max(36, (358 - (n - 1) * gap) / n);
 const per = Math.max(5, Math.floor(colW / 11.5));
 const lines = Math.min(9, Math.ceil(String(cap || '').length / per));
 return colW + lines * 16.5 + (extra || 10);
+}
+const colW = Math.max(60, (packBasisW() - (n - 1) * gap) / n);
+const len = String(cap || '').length;
+if(kind === 'eximg') return colW * 0.94 + 185 + Math.min(120, len * 0.35) + (extra || 10);
+if(kind === 'extext') return 275 + (extra || 10);
+const per = Math.max(5, Math.floor(colW / 11.5));
+const lines = Math.min(9, Math.ceil(len / per));
+return colW * 0.75 + lines * 16.5 + (extra || 10);
 }
 function packCols(cards, n){
 const cols = [];
@@ -12486,7 +12574,7 @@ grid.innerHTML = '';
    design. */
 if(n <= 1){ cards.forEach(c=> grid.appendChild(c)); return; }
 if(!cards.length) return;
-const items = cards.map(el=> { const e = packEst(el.textContent, mode, 30); return { h: el, e: e }; });
+const items = cards.map(el=> { const e = packEst(el.textContent, mode, 30, el.querySelector('.ph')? 'eximg': 'extext'); return { h: el, e: e }; });
 const wrap = document.createElement('div');
 wrap.className = 'pcols wm-' + mode;
 packCols(items, n).forEach(colItems=>{
@@ -13456,6 +13544,33 @@ tbRafPending = true;
 requestAnimationFrame(()=>{ tbRafPending = false; updateSlimTools(); });
 }, { passive:true });
 window.addEventListener('resize', ()=>{ fitToolbarTop(); if(view==='timeline'){ layoutTlSpine(); layoutTlTickLabels(); } });
+/* v5.82.180: rotating the phone flips the packed surfaces'
+   column count and estimate basis (pcolsN / packBasisW), but
+   structures built at render time keep the old geometry —
+   measured in check-land180: after a portrait->landscape
+   rotation the detail page stayed at 2 packed columns while
+   pcolsN wanted 3, and the windowed exhibition grids kept
+   portrait estimates. On a flip of the landscape condition,
+   re-pack the surfaces that cache geometry. CSS grids follow
+   the media query on their own and need nothing. */
+let _lsPackWas = lsPack();
+function onLsPackFlip(){
+const now = lsPack(); if(now === _lsPackWas) return; _lsPackWas = now;
+_packBasisW = 0;
+fitToolbarTop();
+document.querySelectorAll('.exgrid').forEach(g=>{
+  if(g._exWin) exWinSetMode(g, g._exWin.mode);
+  else { const md = ['wide', 'def', 'compact', 'mini', 'micro'].find(c=> g.classList.contains(c)) || 'def'; packGridEl(g, md); }
+});
+if(view === 'detail'){ try{ renderDetail(); }catch(e){} }
+if(view === 'museum'){ try{ renderMuseum(); }catch(e){} }
+if(view === 'timeline'){ try{ tlBarPaint(); }catch(e){} }
+}
+if(window.matchMedia){
+const _lsMq = window.matchMedia(LS_PACK_MQ);
+if(_lsMq.addEventListener) _lsMq.addEventListener('change', onLsPackFlip);
+}
+window.addEventListener('resize', ()=>{ onLsPackFlip(); });
 /* ---------- pill nav positioning (v2.22): plain position:fixed ----------
    The v1.15-diary-port pinNav mechanism is GONE, removed structurally in
    v2.22 after the pill/FAB double-draw recurred on the user's device
@@ -22073,7 +22188,7 @@ function exWinStepCore(W){
     const fig = exWinTmp.firstElementChild;
     const txt = fig? fig.textContent: '';
     W.text[i] = txt;
-    const e = packEst(txt, W.mode, 30);
+    const e = packEst(txt, W.mode, 30, /class="ph"/.test(h)? 'eximg': 'extext');
     W.est[i] = e;
     let best = 0;
     for(let c = 1; c < W.n; c++) if(W.colH[c] < W.colH[best]) best = c;
@@ -22201,7 +22316,7 @@ function exWinSetMode(grid, mode){
   W.cols = []; W.colH = []; W.tops = []; W.topDirty = [];
   for(let i = 0; i < W.n; i++){ W.cols.push([]); W.colH.push(0); W.tops.push(null); W.topDirty.push(true); }
   for(let i = 0; i < W.built; i++){
-    const e = packEst(W.text[i] || '', mode, 30);
+    const e = packEst(W.text[i] || '', mode, 30, /class="ph"/.test(W.html[i] || '')? 'eximg': 'extext');
     W.est[i] = e;
     let best = 0;
     for(let c = 1; c < W.n; c++) if(W.colH[c] < W.colH[best]) best = c;
@@ -23145,12 +23260,23 @@ function notifRefreshTabPills(){
    press of the bell or of the already-active tab (his rule).
    Per-dataset, like everything else in this panel: the other
    book's unread items are untouched. */
+/* v5.82.180 (his report, 2026-12-03: the badge toggled —
+   cleared on one open, back at 180 on the next): the read
+   sets here and in reqMarkOneRead were capped at the last 300
+   ids (slice(-300)). Once a book's completed requests passed
+   300 (artists: ~480), "mark all read" physically could not
+   hold them all: the newest 180 stayed unread (480-300 — his
+   exact badge number), and every further mark-all rotated
+   WHICH 300 survived, so the unread band kept moving and the
+   badge appeared to switch back on. Read state is one-way:
+   the sets now keep every id (a few KB in IDB — the cap was
+   never buying anything worth this). Do not re-cap. */
 function reqMarkAllReadForDS(){
   try{
     const d = reqSeenIdsLoad(); let ch = false;
     const set = new Set(d[DS] || []);
     reqDoneForDS(DS).forEach(r=>{ if(!set.has(r.id)){ set.add(r.id); ch = true; } });
-    if(ch){ d[DS] = [...set].slice(-300); const s = JSON.stringify(d); REQSEEN_SRC = s; kvSet(LS_REQ_SEEN2, s); }
+    if(ch){ d[DS] = [...set]; const s = JSON.stringify(d); REQSEEN_SRC = s; kvSet(LS_REQ_SEEN2, s); }
   }catch(e){}
   const a = regNotifsLoad(); let rch = false;
   a.forEach(n=>{ if(n.dataset === DS && !n.seen){ n.seen = true; rch = true; } });
@@ -23251,7 +23377,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -23376,7 +23502,7 @@ function reqMarkOneRead(r){
     const d = reqSeenIdsLoad(); let ch = false;
     reqItemDatasets(r).forEach(k=>{
       const set = new Set(d[k] || []);
-      if(!set.has(r.id)){ set.add(r.id); d[k] = [...set].slice(-300); ch = true; }
+      if(!set.has(r.id)){ set.add(r.id); d[k] = [...set]; ch = true; }
     });
     if(ch){ const s = JSON.stringify(d); REQSEEN_SRC = s; kvSet(LS_REQ_SEEN2, s); }
   }catch(e){}
@@ -23953,12 +24079,12 @@ function matList(){
    view at his call). One shared header builder keeps the three
    tabs on the same scaffold. */
 function matHeadHTML(segHTML){
-  return '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
+  return '<div class="mathead"><button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
     + '<div class="mattabs"><span class="seg" role="group" aria-label="資料の種類">'
     + '<button class="' + (MAT.tab === 'photos'? 'on': '') + '" onclick="matSetTab(\'photos\')">写真</button>'
     + '<button class="' + (MAT.tab === 'textures'? 'on': '') + '" onclick="matSetTab(\'textures\')">テクスチャ</button>'
     + '<button class="' + (MAT.tab === 'random'? 'on': '') + '" onclick="matSetTab(\'random\')">ランダム</button>'
-    + '</span></div>';
+    + '</span></div></div>';
 }
 function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function renderMaterials(){
@@ -27700,7 +27826,17 @@ function tlBarPaint(){
 const knob = $('tlbarKnob'), fill = $('tlbarFill'), yv = $('tlbarYear'), tv = $('tlbarTitle');
 const n = tlBarItems.length; if(!knob || !n) return;
 const pct = (tlBar.frac * 100).toFixed(2) + '%';
+/* v5.82.180: in landscape the knob (36px, centred on its left
+   offset) overhangs the track by 18px at both ends — at the
+   right end it printed outside the bar (his video). Clamp the
+   centre's travel to [18px, 100%-18px] there; portrait keeps
+   the exact legacy positioning. */
+if(lsPack()){
+const clamped = 'calc(' + pct + ' + ' + (18 - tlBar.frac * 36).toFixed(1) + 'px)';
+knob.style.left = clamped; if(fill) fill.style.width = clamped;
+} else {
 knob.style.left = pct; if(fill) fill.style.width = pct;
+}
 const e = tlBarItems[Math.max(0, Math.min(n - 1, tlBar.idx || 0))] || tlBarItems[0];
 if(yv) yv.textContent = tlBarYearLabel(e);
 if(tv) tv.textContent = (e && e.title) || '';
@@ -28135,6 +28271,13 @@ tlMapDecodeLand().forEach(poly => {
     let mn = Infinity, mx = -Infinity;
     ring.forEach(p => { if(p[0] < mn) mn = p[0]; if(p[0] > mx) mx = p[0]; });
     for(let off = -360; off <= 360; off += 360){
+      /* v5.82.180: when the whole world fits inside the canvas
+         (ox >= 0 — the landscape small map, whose box is wide
+         and short), the wrap copies only duplicate the world
+         into the sea margins (his 「地図が二重」 report). They
+         are needed solely when the world overflows the width
+         and the edges must wrap around. */
+      if(off !== 0 && xf.ox >= 0) continue;
       if(xf.ox + (mx + off) * xf.s < 0 || xf.ox + (mn + off) * xf.s > w) continue;
       ring.forEach((p, i) => {
         const X = xf.ox + (p[0] + off) * xf.s, Y = xf.oy + p[1] * xf.s;
@@ -31249,7 +31392,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.179';
+const APP_VERSION = '5.82.180';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
