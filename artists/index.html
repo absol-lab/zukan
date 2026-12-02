@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.161">
+<meta name="app-version" content="5.82.162">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25151,6 +25151,11 @@ function renderCharmActress(){
    name-keyed Drive fileIds), a 好き toggle and the missav
    button. One photo alone does not tell him enough (his
    words), so the gallery is the point of the sheet. */
+function actressGenreOpen(url){
+  if(!url) return;
+  location.href = 'brave://open-url?url=' + encodeURIComponent(url) + '&private=true';
+  setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(url, '_blank'); }, 1200);
+}
 function actressMissavOpenById(id){
   const m = actressById[id]; if(!m) return;
   const target = 'https://missav.ws/ja/actresses/' + encodeURIComponent(m.name);
@@ -25194,6 +25199,16 @@ function renderActressDetail(m, subSeg, checks){
     html += '<figure class="work actcard"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div></figure>';
   });
   html += '</div>';
+  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+  gw.forEach(g=>{
+    html += '<h3 class="dname" style="font-size:17px;margin:18px 4px 8px">' + esc(g.genre) + '（' + g.items.length + '）</h3><div class="grid ' + actressMode + ' actgrid">';
+    (g.items || []).forEach(it=>{
+      const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
+      if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
+      html += '<figure class="work actcard" onclick="actressGenreOpen(\'' + (it.url || '') + '\')"><div class="ph">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+    });
+    html += '</div>';
+  });
   return { html, wiring: [], actWiring, actNames, actMembers, actImgs, actDetailMode: true, actMainWork: keyWork(mainImg, m.name) };
 }
 function actressFavsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressfav.v1') || '[]'); return Array.isArray(j)? j.filter(f=> f && f.name): []; }catch(e){ return []; } }
@@ -30887,7 +30902,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.161';
+const APP_VERSION = '5.82.162';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
