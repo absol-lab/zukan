@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.181">
+<meta name="app-version" content="5.82.182">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -294,6 +294,40 @@ body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; po
 body .mathead .backbtn{position:static}
 body .mathead .tlhead{margin-top:0; flex:1 1 auto}
 body .mathead .mattabs{margin:0}
+/* v5.82.182 (1): 横向きの一覧は操作の山を畳む（本人の実機
+   スクショ「画面の半分がタブ」）。ツールバーは検索行＋時代行
+   だけになり、ファセット／サイズ／並び替え／地域のクラスタは
+   検索行の「絞り込み」ボタンから開くシートに収まる。シートは
+   #toolbar の堆積文脈の中で backdrop の上に固定表示される。 */
+body .lsfilterbtn{display:inline-flex}
+body .toolbar .lscluster{display:none}
+body .toolbar.lsopen .lsbackdrop{display:block; position:fixed; inset:0; z-index:0; background:rgba(0,0,0,.38)}
+body .toolbar.lsopen .lscluster{display:block; position:fixed; z-index:1; left:calc(env(safe-area-inset-left, 0px) + 98px); right:calc(env(safe-area-inset-right, 0px) + 14px); top:calc(var(--hdrh, 48px) + 56px); max-height:calc(100dvh - var(--hdrh, 48px) - 70px); overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:10px 12px 12px; box-shadow:0 16px 38px rgba(0,0,0,.5)}
+body #toolbar.lsopen .lscluster #tbwTags{display:grid}
+body #toolbar.lsopen .lscluster .moderow{display:flex}
+body #toolbar.lsopen .lscluster #sortRow{display:flex}
+body #mktoolbar.slim .tbwrap{grid-template-rows:1fr; opacity:1; visibility:visible}
+/* v5.82.182 (2): 横向きのフラット一覧は横スクロール（本人の
+   提案）。カードは段を縦に積んで横へ流れる。段数は実寸で
+   調整した：def を2段にすると画像高が約26pxまで潰れるため
+   def は1段（「潰れないことを優先」の合意の範囲内）。
+   画像は .pcols と同じく全体表示（contain）で、フレームは
+   段の高さいっぱいに伸びる。年代別（セクション表示）と
+   立役者のセクション表示は対象外で、従来通り縦組み。 */
+body .grid.hflow{grid-template-columns:none; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; height:calc(100dvh - var(--hdrh, 48px) - 106px); overscroll-behavior-x:contain}
+body .grid.hflow::-webkit-scrollbar{display:none}
+body .grid.hflow.wide{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(1, minmax(0,1fr)); grid-auto-columns:328px}
+body .grid.hflow.def{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(1, minmax(0,1fr)); grid-auto-columns:222px}
+body .grid.hflow.compact{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(2, minmax(0,1fr)); grid-auto-columns:170px}
+body .grid.hflow.mini{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(2, minmax(0,1fr)); grid-auto-columns:136px}
+body .grid.hflow.micro{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(3, minmax(0,1fr)); grid-auto-columns:110px}
+body .grid.hflow > figure.work{align-self:stretch; height:100%; display:flex; flex-direction:column}
+body .grid.hflow figure.work .ph{flex:1 1 auto; aspect-ratio:auto; min-height:0}
+body .grid.hflow figure.work .ph.noplate{aspect-ratio:auto; height:auto}
+body .grid.hflow figure.work .ph img{object-fit:contain}
+body .grid.hflow figure.work figcaption{flex:none}
+body .grid.hflow.compact figure.work .fkana, body .grid.hflow.compact figure.work .fsyms{display:none}
+body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .fsyms, body .grid.hflow.micro figure.work .yrs{display:none}
 }
 /* v20.1: デザイナー図鑑 (7 chars) overflowed the header row and
    wrapped — title, count and even the 年表 label broke to two
@@ -487,6 +521,21 @@ html[lang="en"] .sortrow .seg button{font-size:11.5px; padding:5px 10px;} html[l
    Per-book, persisted (zukan.uicluster.<ds>). */
 #toolbar.clustoff #tbwTags{display:none;}
 #toolbar.clustoff .moderow, #toolbar.clustoff .sortrow, #toolbar.clustoff .erarow{display:none;}
+/* v5.82.182: landscape list compaction — the control cluster
+   (facet row / mode row / sort+region row) folds into a sheet
+   opened from the search row's 絞り込み button (see the
+   landscape block for the sheet geometry). In portrait the
+   wrap is layout-transparent (display:contents) and the
+   button / backdrop never render, so the portrait layout is
+   exactly the pre-.182 one. The cluster nodes are never moved
+   or rebuilt — only their box changes — so every control
+   keeps its state, its scroll memory and its JS wiring. */
+.lscluster{display:contents;}
+.lsfilterbtn{display:none; flex:none; height:48px; padding:0 14px; border-radius:12px; background:var(--card); border:1px solid var(--line); color:var(--text); font-size:13px; letter-spacing:.04em; align-items:center; gap:6px; position:relative; cursor:pointer; font-family:var(--sans);}
+.lsfilterbtn.on{border-color:var(--accent); color:var(--accent);}
+.lsfilterbtn .fcount{position:absolute; top:-6px; right:-6px; background:var(--accent); color:var(--bg); border-radius:999px; font-size:10.5px; font-weight:700; min-width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; padding:0 5px;}
+.lsfilterbtn .fcount.hidden{display:none;}
+.lsbackdrop{display:none;}
 @media (prefers-reduced-motion: reduce){
   .tbwrap{transition:none;}
   .toolbar.slim .tbwrap{transition:none;}
@@ -3275,10 +3324,11 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
         <input type="search" id="searchbox" placeholder="名前・分野・タグ・本文から検索" oninput="onSearch(this.value)">
         <button id="searchclear" class="searchclear hidden" onclick="clearSearch()" aria-label="検索をクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
+        <button id="lsFilterBtn" class="lsfilterbtn" onclick="toggleLsSheet()" aria-label="絞り込みと表示設定を開く">絞り込み<span class="fcount hidden" id="lsFilterCount"></span></button>
         <button class="tbcollapse hidden" id="tbCollapse" onclick="toggleUiCluster()" aria-label="操作パネルを隠す" title="操作パネルを隠す／出す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14.5l7-7 7 7"/></svg></button>
       </div>
     </div></div>
-    <div class="tbwrap tbw-tags" id="tbwTags"><div class="tbin">
+    <div class="lscluster" id="lscluster"><div class="tbwrap tbw-tags" id="tbwTags"><div class="tbin">
       <div class="tagrow" id="tagrow"></div>
     </div></div>
     <div class="moderow">
@@ -3308,10 +3358,12 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
         <button data-r="west" onclick="setListRegion('west')" aria-pressed="false">海外</button>
       </div>
     </div>
+    </div>
     <div class="erarow" id="erarow">
       <span class="eraname" id="eraName">一覧</span>
       <span class="erachips" id="eraChips"></span>
     </div>
+    <div class="lsbackdrop" id="lsbackdrop" onclick="closeLsSheet()"></div>
   </div>
   <div id="listbody"></div>
 </main>
@@ -12880,6 +12932,7 @@ function backToListSync(){
   if(tb) tb.classList.add('tbnoanim');
   Object.keys(VIEW_EL).forEach(k=>{ const el = $(VIEW_EL[k]); if(el) el.classList.toggle('hidden', k!=='list'); });
   window.scrollTo(0, y);
+  const gx = CTX[DS].scrollX || 0; if(gx){ const g = lsGridEl(); if(g) g.scrollLeft = gx; } /* v5.82.182: same landing, sideways axis */
   updateToolbarSlim();
   requestAnimationFrame(()=>{ const t2 = $('toolbar'); if(t2) t2.classList.remove('tbnoanim'); });
   ensurePillAnchor(true);
@@ -13152,6 +13205,7 @@ if(swipeSt && swipeSt.engaged){ const st = swipeSt; swipeSt = null; teardownSwip
 const prev = view;
 if(prev === 'bizch' && v !== 'bizch') xBizReturn = null; /* v5.48.0: leaving the chapter by any other route drops the 藝大・美大 return */
 if(prev === 'makerdetail' && v !== 'makerdetail') xMakerReturn = null; /* v5.49.0: same for the schools-entered maker page (xMakerBack reads the frame BEFORE restoring, so the restore path itself is safe) */
+if(prev !== v) closeLsSheet(); /* v5.82.182: an open landscape filter sheet never follows the user onto another view */
 if(v!=='settings') document.body.classList.remove('notifopen');
 syncTimelineBtn(v);
 /* v2.70: record the pill-trail — entering the list from a hub view
@@ -13211,6 +13265,7 @@ if(v!=='settings' && v!=='makers' && v!=='makerdetail') CTX[DS].lastView = v;
    top of the list. The restore is deferred to the slide's finish
    (vtAfterFinish) or applied directly on the instant path. */
 if(prev==='list' && v!=='list') CTX[DS].scrollY = window.scrollY || 0;
+if(prev==='list' && v!=='list'){ const g = lsGridEl(); CTX[DS].scrollX = g? (g.scrollLeft || 0): 0; } /* v5.82.182: the sideways grid's offset rides with scrollY */
 const restoreListY = (v==='list' && prev && prev!=='list')? (CTX[DS].scrollY || 0): 0;
 /* v27.7: EVERY arrival at the list from another view takes the
    synchronous return path below (backToListSync) — the slide /
@@ -13476,6 +13531,7 @@ if(hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight+'p
 var tbSlim = false, tbRafPending = false;
 function toolbarIsSlimWanted(){
 if(view!=='list') return false;
+if(lsPack()) return false; /* v5.82.182: in landscape the search row never folds — the cluster lives in the 絞り込み sheet instead */
 const ae = document.activeElement;
 if(ae && ae.id==='searchbox') return false;
 return tbSlim;
@@ -13563,6 +13619,33 @@ uiClusterHidden[DS] = !uiClusterOn();
 try{ storeSet('zukan.uicluster.' + DS, uiClusterHidden[DS]? '1': '0'); }catch(e){}
 syncUiCluster();
 }
+/* ---------- landscape list sheet + sideways grid (v5.82.182) ----------
+   In landscape the list toolbar keeps only the search row and
+   the era row; the control cluster (facets / mode / sort /
+   region) opens as a sheet from the search row's 絞り込み
+   button (the cluster nodes themselves are restyled in place
+   by the landscape CSS — never moved, never rebuilt). The
+   button's badge counts the active narrowing: selected facet
+   tags + the favourites filter + a non-all region. The flat
+   person grid (.grid.hflow, stamped by renderListBody on the
+   flat paths only — era sections and search side-sections keep
+   the vertical build) flows sideways; its scroll offset is
+   saved/restored through CTX[DS].scrollX at exactly the places
+   scrollY is (showView save, backToListSync, dataset switch,
+   the swipe path). */
+function lsGridEl(){ return document.querySelector('#listbody .grid.hflow'); }
+function syncLsFilterBtn(){
+const b = $('lsFilterBtn'); if(!b) return;
+const n = (state.tags? state.tags.size: 0) + (favFilter? 1: 0) + (regionOn() !== 'all'? 1: 0);
+const c = $('lsFilterCount');
+if(c){ c.textContent = n? String(n): ''; c.classList.toggle('hidden', !n); }
+b.classList.toggle('on', n > 0);
+}
+function toggleLsSheet(){ const tb = $('toolbar'); if(tb) tb.classList.toggle('lsopen'); }
+function closeLsSheet(){
+const tb = $('toolbar'); if(tb) tb.classList.remove('lsopen');
+const mk = $('mktoolbar'); if(mk) mk.classList.remove('lsopen');
+}
 window.addEventListener('scroll', ()=>{
 if(tbRafPending) return;
 tbRafPending = true;
@@ -13581,6 +13664,9 @@ window.addEventListener('resize', ()=>{ fitToolbarTop(); if(view==='timeline'){ 
 let _lsPackWas = lsPack();
 function onLsPackFlip(){
 const now = lsPack(); if(now === _lsPackWas) return; _lsPackWas = now;
+closeLsSheet(); /* v5.82.182: the filter sheet is a landscape-only surface */
+if(!now && lsListIO){ lsListIO.disconnect(); lsListIO = null; lsListIOGrid = null; } /* v5.82.182: the container-rooted image observer belongs to the sideways grid */
+if(now && view === 'list'){ try{ lsObserveListGrid($('listbody')); }catch(e){} } /* v5.82.182: a list rendered in portrait gains the container observer on rotation */
 _packBasisW = 0;
 fitToolbarTop();
 document.querySelectorAll('.exgrid').forEach(g=>{
@@ -15695,7 +15781,7 @@ pillRecMute = false;
 const shOpen = $('symsheet'); if(shOpen && !shOpen.classList.contains('hidden')) openSymSheet();
 const esOpen = $('erasheet'); if(esOpen && !esOpen.classList.contains('hidden')) openEraSheet();
 if(v==='detail') renderDetail();
-if(v==='list' && CTX[DS].scrollY){ const y = CTX[DS].scrollY; requestAnimationFrame(()=>window.scrollTo(0,y)); }
+if(v==='list' && CTX[DS].scrollY){ const y = CTX[DS].scrollY; requestAnimationFrame(()=>{ window.scrollTo(0,y); const g = lsGridEl(); if(g && CTX[DS].scrollX) g.scrollLeft = CTX[DS].scrollX; }); }
 }
 /* 設定画面から、表示中データセットを切り替えて操作するための束縛 */
 function bindSettingsCtx(kind){
@@ -15830,9 +15916,26 @@ const y = window.scrollY || 0;
 let anchorId = null, anchorTop = 0;
 const cards = document.querySelectorAll('#listbody figure.work[data-aid]');
 for(const f of cards){ const r = f.getBoundingClientRect(); if(r.bottom > 0){ anchorId = f.dataset.aid; anchorTop = r.top; break; } }
+/* v5.82.182: in the sideways grid the anchor is horizontal —
+   the first card touching the grid's visible box, kept at the
+   same offset from the box's left edge across the re-render
+   (the vertical anchor below cannot see this axis: every card
+   shares the same few row tops there). */
+const hfGrid = lsPack()? lsGridEl(): null;
+let hfAnchorId = null, hfOff = 0;
+if(hfGrid){
+const gr = hfGrid.getBoundingClientRect();
+const hcards = hfGrid.querySelectorAll('figure.work[data-aid]');
+for(const f of hcards){ const r = f.getBoundingClientRect(); if(r.right > gr.left + 4){ hfAnchorId = f.dataset.aid; hfOff = r.left - gr.left; break; } }
+}
 (renderFn || renderList)();
 let placed = false;
-if(anchorId){
+if(hfGrid && hfAnchorId){
+const ng = lsGridEl();
+const nf2 = ng? ng.querySelector('figure.work[data-aid="' + String(hfAnchorId).replace(/"/g, '\\"') + '"]'): null;
+if(ng && nf2){ const gr2 = ng.getBoundingClientRect(); const dx = (nf2.getBoundingClientRect().left - gr2.left) - hfOff; if(dx) ng.scrollLeft += dx; placed = true; }
+}
+if(anchorId && !hfGrid){
 const nf = document.querySelector('#listbody figure.work[data-aid="' + String(anchorId).replace(/"/g, '\\"') + '"]');
 if(nf){ const dy = nf.getBoundingClientRect().top - anchorTop; if(dy) window.scrollBy(0, dy); placed = true; }
 }
@@ -17488,6 +17591,35 @@ if(!a) return;
 ph._work = thumbOf(a);
 const span = ph.querySelector('.imgholder'); if(span){ span._work = ph._work; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, ph._work);}
 });
+lsObserveListGrid(body);
+syncLsFilterBtn();
+}
+/* v5.82.182: in the sideways list grid the shared image
+   observer's root is the VIEWPORT, so its 800px preload margin
+   never reaches along the horizontal axis (the container clips
+   the intersection). A second observer rooted at the grid
+   itself restores the margin on that axis; hydrateImg's own
+   guards (imgdone / _imgJob) make the double observation
+   harmless — whichever observer fires first starts the one
+   state machine. The observer is rebuilt whenever the grid
+   element is (every list render) and dropped on rotation back
+   to portrait (see onLsPackFlip). */
+let lsListIO = null, lsListIOGrid = null;
+function lsObserveListGrid(scope){
+if(!scope || !scope.querySelector) return;
+const grid = scope.querySelector('.grid.hflow');
+if(!grid || !grid.closest || !grid.closest('#listbody')) return;
+if(!lsPack() || !('IntersectionObserver' in window)) return;
+if(lsListIOGrid !== grid){
+if(lsListIO) lsListIO.disconnect();
+lsListIOGrid = grid;
+lsListIO = new IntersectionObserver(entries=>{
+entries.forEach(en=>{
+if(en.isIntersecting){ const el = en.target; if(lsListIO) lsListIO.unobserve(el); hydrateImg(el, el._work); }
+});
+}, { root: grid, rootMargin: '800px' });
+}
+grid.querySelectorAll('.imgholder').forEach(span=>{ if(span._work) lsListIO.observe(span); });
 }
 function renderListBody(){
 listDirty = false; /* v27.7: the list DOM now matches data+state (see markListDirty) */
@@ -17497,6 +17629,7 @@ if(favFilter && favTab === 'works'){
   const b0 = $('listbody');
   b0.innerHTML = favSegHTML() + favWorksHTML() + reqFootHTML();
   wireFavWorkImages(b0);
+  syncLsFilterBtn();
   queueEraName();
   return;
 }
@@ -17524,7 +17657,7 @@ if(searching){
    name-ranked list — no section headings — so the closest
    name match is literally the first card on screen (his
    recording: the obvious hit surfaced only at the very end). */
-html += '<div class="grid '+state.mode+'">';
+html += '<div class="grid hflow '+state.mode+'">';
 rankByName(arr).forEach(a=>{ html += personCardHTML(a, null); });
 html += '</div>';
 } else if(lmode === 'era') {
@@ -17604,7 +17737,7 @@ const flat = cast.slice();
 if(lmode === 'reg' && listClockDir[DS] === 'new') flat.reverse(); /* v5.82.37: 登録順 + ▼ = reverse registration order */
 if(!flat.length) html += '<div class="empty">該当する項目がありません</div>';
 else {
-html += '<div class="grid '+state.mode+'">';
+html += '<div class="grid hflow '+state.mode+'">';
 flat.forEach(a=>{ html += personCardHTML(a, null); });
 html += '</div>';
 }
@@ -23402,7 +23535,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -31184,6 +31317,12 @@ function engageSwipe(st){
        only un-pins and hides. */
     st.listY = CTX[DS].scrollY || 0;
     listScrollPre(window, st.listY);
+    /* v5.82.182: the sideways grid's offset is pre-positioned
+       with the window scroll (the list element is already
+       unhidden here) and read back once at teardown, exactly
+       like listY. */
+    st.listX = CTX[DS].scrollX || 0;
+    const lg = lsGridEl(); if(lg && st.listX) lg.scrollLeft = st.listX;
   } else {
     window.scrollTo(0,0);
   }
@@ -31248,6 +31387,7 @@ function teardownSwipe(st, commit){
     if(view==='list'){
       const wantY = (st.listY != null)? st.listY: (CTX[DS].scrollY || 0);
       if(Math.abs((window.scrollY || 0) - wantY) > 4) window.scrollTo(0, wantY);
+      if(st.listX != null){ const g = lsGridEl(); if(g && Math.abs((g.scrollLeft || 0) - st.listX) > 4) g.scrollLeft = st.listX; } /* v5.82.182: the single read-back rescue, sideways axis */
     } else window.scrollTo(0,0);
     /* v30.10: a committed swipe landing on the timeline
        restores a remembered map sheet too — showView is not
@@ -31417,7 +31557,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.181';
+const APP_VERSION = '5.82.182';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32664,6 +32804,7 @@ function syncMakerRegionSeg(){
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on? 'true': 'false');
   });
+  syncMkLsBtn();
 }
 function buildMakersView(d){
   const v = $('viewMakers'); if(!v) return;
@@ -32672,8 +32813,10 @@ function buildMakersView(d){
     + '<div class="tbwrap"><div class="tbin"><div class="searchrow"><div class="searchwrap">'
     + '<input type="search" id="mkq" placeholder="名前・分野・タグ・本文から検索" oninput="onMakerQuery(this.value)">'
     + '<button id="mksearchclear" class="searchclear hidden" onclick="clearMakerQuery()" aria-label="検索をクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-    + '</div></div></div></div>'
-    + '<div class="tbwrap tbw-tags"><div class="tbin"><div class="tagrow" id="mktagrow">'
+    + '</div>'
+    + '<button id="mkLsFilterBtn" class="lsfilterbtn" onclick="toggleMkLsSheet()" aria-label="絞り込みと表示設定を開く">絞り込み<span class="fcount hidden" id="mkLsFilterCount"></span></button>'
+    + '</div></div></div>'
+    + '<div class="lscluster" id="mklscluster"><div class="tbwrap tbw-tags"><div class="tbin"><div class="tagrow" id="mktagrow">'
     + '<div class="facetbar" role="group" aria-label="タグの分類">'
     + '<button data-mf="bunrui" onclick="toggleMakerFacet(\'bunrui\')">分類<span class="fsel" style="display:none"></span><span class="fchev">▾</span></button>'
     + '<button data-mf="yakuwari" onclick="toggleMakerFacet(\'yakuwari\')">役割<span class="fsel" style="display:none"></span><span class="fchev">▸</span></button>'
@@ -32691,11 +32834,12 @@ function buildMakersView(d){
     + '</span><div class="regseg" id="mkRegSeg" role="group" aria-label="表示する地域">'
     + '<button data-mr="all" onclick="setMakerRegion(\'all\')" aria-label="全部（海外と日本を一緒に表示）" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17M5 7.2h14M5 16.8h14"/></svg></button>'
     + '<button data-mr="jp" onclick="setMakerRegion(\'jp\')" aria-pressed="false">日本</button>'
-    + '<button data-mr="west" onclick="setMakerRegion(\'west\')" aria-pressed="false">海外</button></div></div>'
+    + '<button data-mr="west" onclick="setMakerRegion(\'west\')" aria-pressed="false">海外</button></div></div></div>'
     + '<div class="erarow" id="mkerarow"><span class="eraname" id="mkEraName">一覧</span><span class="erachips" id="mkEraChips">'
     + legendBtnHTML()
     + (d.sections || []).map(sec => '<button class="mksecbtn" onclick="jumpMakerSection(\'' + escA(sec) + '\')">' + esc(sec) + '</button>').join('')
     + '</span></div>'
+    + '<div class="lsbackdrop" onclick="closeLsSheet()"></div>'
     + '</div>'
     + '<div id="mklistbody"></div>';
   v.innerHTML = h;
@@ -32723,8 +32867,24 @@ function syncMakerFacets(){
     const f = c.closest('.facetpanel').dataset.mfacet;
     c.classList.toggle('on', xMakerSel[f].has(c.dataset.mtag));
   });
+  syncMkLsBtn();
 }
 function toggleMakerFacet(f){ xMakerFacetOpen = (xMakerFacetOpen === f)? null : f; syncMakerFacets(); }
+/* v5.82.182: the makers toolbar compacts in landscape exactly
+   like the person lists' (its list stays sectioned, so no
+   sideways flow there) — the cluster opens as a sheet from
+   the search row's 絞り込み button, whose badge counts the
+   selected facet tags plus a narrowed region. */
+function syncMkLsBtn(){
+  const b = $('mkLsFilterBtn'); if(!b) return;
+  let n = 0;
+  try{ n = (xMakerSel.bunrui.size || 0) + (xMakerSel.yakuwari.size || 0); }catch(e){}
+  if(typeof mkRegion !== 'undefined' && mkRegion !== 'all') n++;
+  const c = $('mkLsFilterCount');
+  if(c){ c.textContent = n? String(n): ''; c.classList.toggle('hidden', !n); }
+  b.classList.toggle('on', n > 0);
+}
+function toggleMkLsSheet(){ const tb = $('mktoolbar'); if(tb) tb.classList.toggle('lsopen'); }
 function toggleMakerTag(f, val){ if(xMakerSel[f].has(val)) xMakerSel[f].delete(val); else xMakerSel[f].add(val); syncMakerFacets(); renderMakersBody(); }
 function onMakerQuery(val){ xMakerQuery = val; const c = $('mksearchclear'); if(c) c.classList.toggle('hidden', !val); renderMakersBody(); }
 function clearMakerQuery(){ xMakerQuery = ''; const i = $('mkq'); if(i) i.value = ''; const c = $('mksearchclear'); if(c) c.classList.add('hidden'); renderMakersBody(); }
