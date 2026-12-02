@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.166">
+<meta name="app-version" content="5.82.167">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3028,9 +3028,14 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .rndmat:disabled{opacity:.45;}
 .rndhead{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
 .rndhistbtn{flex:none; margin-top:2px; min-height:33px; padding:0 14px; background:var(--bg2); color:var(--text); border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer;}
-.rndgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
-.rndcell{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; padding:0; font-family:inherit;}
-.rndcell img{display:block; width:100%; height:132px; object-fit:cover; background:var(--bg2);}
+.rndgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; --rhH:170px;}
+.rndgrid.m-wide{--rhH:250px;}
+.rndgrid.m-def{--rhH:170px;}
+.rndgrid.m-compact{--rhH:115px;}
+.rndgrid.m-mini{--rhH:85px;}
+.rndgrid.m-micro{--rhH:62px;}
+.rndcell{flex:var(--r,1.5) 1 0; height:var(--rhH); background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; padding:0; font-family:inherit;}
+.rndcell img{display:block; width:100%; height:100%; object-fit:cover; background:var(--bg2);}
 .rndclear{margin-top:14px; min-height:40px; padding:0 16px; background:none; color:var(--muted); border:1px solid var(--line); border-radius:10px; font-size:13px; font-family:inherit; cursor:pointer;}
 .rndnote{margin-top:12px; font-size:12px; color:var(--muted); line-height:1.7;}
 /* 資料 (v5.82.107): his own collected materials — photos he took and
@@ -23746,7 +23751,8 @@ function openRandom(){ MAT.tab = 'random'; showView('materials'); }
    and the draw continues. Nothing here touches the zukan data or
    Drive sync. Content is whatever Imgur holds — unfiltered by
    design (his call, 2026-11-29). */
-let RAND = { url:'', busy:false, hist:false };
+let RAND = { url:'', busy:false, hist:false, histMode:'def' };
+try{ const hm = storeGet('zukan.rndHistMode'); if(MODES.indexOf(hm) >= 0) RAND.histMode = hm; }catch(e){}
 /* v5.82.105: history of photos actually shown (his call). Device
    local only — like the rest of this page it never touches the
    zukan data or Drive sync. Newest first, duplicates move to the
@@ -24108,6 +24114,24 @@ function renderMatZoom(){
   z.style.display = 'flex';
   if(MATZOOM.edit){ const inp = $('mtzIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; } }
 }
+function randHistSegHTML(){
+  /* v5.82.167: the history grid gets the same .modebar segment
+     switch as everywhere else (his standing unification rule). */
+  return '<div class="modebar" role="group" aria-label="表示の大きさ">'
+    + MODES.map(mo=>'<button class="'+(RAND.histMode===mo?'on':'')+'" onclick="randHistSetMode(\''+mo+'\')" aria-label="'+modeLabel(mo)+'">'+modeIcon(mo)+'</button>').join('')
+    + '</div>';
+}
+function randHistSetMode(m){ if(MODES.indexOf(m) < 0) m = 'def'; RAND.histMode = m; try{ storeSet('zukan.rndHistMode', m); }catch(e){} renderRandom(); }
+function randHistRatio(img){
+  /* v5.82.167: tiles flex by the photo's own aspect ratio (the
+     materials grid's --r technique), so nothing is cropped into
+     a uniform box. Extreme ratios are clamped so one panorama
+     or one sliver cannot wreck a row. */
+  if(img && img.naturalWidth && img.naturalHeight){
+    const c = img.closest('.rndcell');
+    if(c) c.style.setProperty('--r', Math.max(0.45, Math.min(2.6, img.naturalWidth / img.naturalHeight)).toFixed(3));
+  }
+}
 function randHistOpen(){ RAND.hist = true; renderRandom(); window.scrollTo(0, 0); }
 function randHistBack(){ RAND.hist = false; renderRandom(); window.scrollTo(0, 0); }
 function randHistShow(url){ RAND.url = url; RAND.hist = false; renderRandom(); window.scrollTo(0, 0); }
@@ -24125,8 +24149,9 @@ function renderRandom(){
     if(!RANDHIST.length){
       hh += '<div class="rndmsg">まだ履歴がありません。<br>写真が表示されると、ここに残ります。</div>';
     }else{
-      hh += '<div class="rndgrid">';
-      for(const u of RANDHIST) hh += '<button class="rndcell" onclick="randHistShow(\'' + u + '\')"><img src="' + u + '" alt="" loading="lazy"></button>';
+      hh += '<div class="smodewrap">' + randHistSegHTML() + '</div>';
+      hh += '<div class="rndgrid m-' + RAND.histMode + '">';
+      for(const u of RANDHIST) hh += '<button class="rndcell" onclick="randHistShow(\'' + u + '\')"><img src="' + u + '" alt="" loading="lazy" onload="randHistRatio(this)"></button>';
       hh += '</div>';
       hh += '<button class="rndclear" onclick="randHistClear()">履歴を消す</button>';
       hh += '<div class="rndnote">履歴はこの端末の中だけに保存されます（最大100件、新しい順）。タップするとその写真を大きく表示します。</div>';
@@ -31038,7 +31063,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.166';
+const APP_VERSION = '5.82.167';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
