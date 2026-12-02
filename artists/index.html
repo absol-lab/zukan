@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.167">
+<meta name="app-version" content="5.82.168">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25304,7 +25304,7 @@ function renderCharmActress(){
    button. One photo alone does not tell him enough (his
    words), so the gallery is the point of the sheet. */
 let actressGwItems = [];
-function actressGenreZoom(i){ const it = actressGwItems[i]; if(!it || !it.img) return; openViewer([{ img: it.img, caption: it.title || it.code || '' }], 0, null); }
+function actressGenreZoom(i){ const it = actressGwItems[i]; if(!it || !it.img) return; openViewer([keyWork(it.img, it.title || it.code || '')], 0, null); }
 function actressGenreOpen(url){
   if(!url) return;
   location.href = 'brave://open-url?url=' + encodeURIComponent(url) + '&private=true';
@@ -31063,7 +31063,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.167';
+const APP_VERSION = '5.82.168';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
