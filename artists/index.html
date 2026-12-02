@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.176">
+<meta name="app-version" content="5.82.177">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2689,6 +2689,8 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actnmrow{display:flex; align-items:baseline; gap:6px;}
 .actnmrow .nm{flex:1 1 auto; min-width:0;}
 .actage{flex:0 0 auto; font-size:11.5px; color:var(--muted); white-space:nowrap;}
+/* v5.82.177 (his ask): actress name line on playlist cards */
+.plwho{font-size:11.5px; line-height:1.35; color:var(--accent); white-space:nowrap; overflow:hidden; margin-top:2px;}
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -10903,7 +10905,7 @@ function escA(s){ return esc(s);}
    pinned to the wall clock so every marquee on screen shares one
    phase (they all start moving together). */
 const MQ_CYCLE = 16000;
-const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname';
+const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname, figure.work .plwho';
 let mqIO = null, mqTimer = 0;
 function mqEnsureIO(){
   if(mqIO) return;
@@ -25583,7 +25585,8 @@ function renderActressPlaylists(subSeg){
   eff.items.forEach((it, ii)=>{
     if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); actPlRecIdx.push(null); actPlCodes.push(it.code); }
     const CHKED = true;
-    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
+    const who1 = (guideData && guideData.actressCasts && it.code && Array.isArray(guideData.actressCasts[it.code]))? guideData.actressCasts[it.code].map(c=> c.name).filter(Boolean).join('、'): '';
+    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who1? '<div class="plwho">' + esc(who1) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
   });
   html += '</div>';
   if(recs.length){
@@ -25591,7 +25594,8 @@ function renderActressPlaylists(subSeg){
     recs.forEach((it, ii)=>{
       if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); actPlCodes.push(it.code); }
       const CHKED = false;
-      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
+      const who2 = (guideData && guideData.actressCasts && it.code && Array.isArray(guideData.actressCasts[it.code]))? guideData.actressCasts[it.code].map(c=> c.name).filter(Boolean).join('、'): '';
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who2? '<div class="plwho">' + esc(who2) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
     });
     html += '</div>';
   }
@@ -31187,7 +31191,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.176';
+const APP_VERSION = '5.82.177';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
