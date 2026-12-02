@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.165">
+<meta name="app-version" content="5.82.166">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -620,8 +620,9 @@ figure.work .fkana{font-size:10px; color:var(--muted); line-height:1.35; margin-
    as a marquee with one shared phase: hold at the start, drift
    slowly until the end is fully shown, hold briefly, return. */
 .mq{overflow:hidden; white-space:nowrap;}
-.mq .mqin{display:inline-block; white-space:nowrap; will-change:transform;}
-.mq.on .mqin{animation:mqmove 16s linear infinite;}
+.mq .mqin{display:inline-block; white-space:nowrap;}
+.mq.on .mqin{animation:mqmove 16s linear infinite; will-change:transform;}
+html.mqpause .mq .mqin{animation-play-state:paused;}
 @keyframes mqmove{
   0%,15%{transform:translateX(0);}
   73%{transform:translateX(var(--mqx,0px));}
@@ -1327,6 +1328,10 @@ h3.subhead:first-child{margin-top:8px;}
    below, the surface's own 5-mode switch swapping grid classes).
    The old .exitem horizontal rows are retired. */
 .exgridcard .calbadge{vertical-align:2px; margin-left:6px;}
+.extrow{display:flex; align-items:flex-start; gap:6px;}
+.extrow .nm{flex:1 1 auto; min-width:0;}
+.extrow .calbadge{flex:none; margin-left:0; margin-top:1px;}
+#viewEx .exgridcard .exnote{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
 .exgridcard .exartist{font-family:var(--serif); font-size:13.5px; font-weight:600; margin-top:2px;}
 .exgridcard .exvenue{font-size:12.5px; color:var(--muted); margin-top:2px;}
 .exgridcard .exvenue .linkbtn{font-size:12.5px; min-height:0; padding:0; text-decoration:underline;}
@@ -10906,6 +10911,16 @@ function mqScan(){
 function mqBoot(){
   mqScan();
   new MutationObserver(()=>{ clearTimeout(mqTimer); mqTimer = setTimeout(mqScan, 150); }).observe(document.body, {childList:true, subtree:true});
+  /* v5.82.166: pause every marquee while the page is scrolling —
+     dozens of running transforms were a real share of the
+     exhibition list's scroll jank. Resume shortly after the
+     scroll settles. */
+  let mqScrollTm = 0;
+  window.addEventListener('scroll', ()=>{
+    document.documentElement.classList.add('mqpause');
+    clearTimeout(mqScrollTm);
+    mqScrollTm = setTimeout(()=> document.documentElement.classList.remove('mqpause'), 200);
+  }, { capture: true, passive: true });
 }
 if(document.body) mqBoot(); else document.addEventListener('DOMContentLoaded', mqBoot);
 function toast(msg, ms){
@@ -21533,7 +21548,7 @@ function exGridCardHTML(e, o){
   const exRefA = exArtistRef(e);
   const exArtistDisp = exRefA? dispName(exRefA.a): (e.artist_name || '');
   return '<figure class="work exgridcard">' + ph + '<figcaption>'
-    + '<div class="nm">' + esc(e.title || '') + (o.badge || '') + '</div>'
+    + '<div class="extrow"><div class="nm">' + esc(e.title || '') + '</div>' + (o.badge || '') + '</div>'
     + (exArtistDisp? '<div class="exartist">' + esc(exArtistDisp) + '</div>': '')
     + (o.venueHTML || '')
     + (o.dates? '<div class="exdmeta dates exdates">' + esc(o.dates) + '</div>': '')
@@ -31023,7 +31038,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.165';
+const APP_VERSION = '5.82.166';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
