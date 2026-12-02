@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.168">
+<meta name="app-version" content="5.82.169">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25157,7 +25157,26 @@ function actressSortedList(list){
   }
   return list;
 }
-function setActressGenreTab(t){ actressGenreTab = t; renderHumor(); }
+function setActressGenreTab(t){
+  /* v5.82.169: keep the genre tab strip where his finger left it.
+     renderHumor rebuilds the strip, which used to reset its
+     scroll to the far left on every tap (his 2026-12-02 report:
+     「タブ押すと一番左に戻って使いづらい」). Capture the strip's
+     scrollLeft before the rebuild, restore it after, and only
+     nudge when the active pill would sit outside the strip. */
+  const ob = document.querySelector('#viewHumor .detailhead .dtabs');
+  const sl = ob? ob.scrollLeft: null;
+  actressGenreTab = t; renderHumor();
+  if(sl != null){
+    const nb = document.querySelector('#viewHumor .detailhead .dtabs');
+    if(nb){ nb.scrollLeft = sl;
+      const on = nb.querySelector('button.on');
+      if(on){ const br = nb.getBoundingClientRect(), r = on.getBoundingClientRect();
+        if(r.left < br.left + 2 || r.right > br.right - 2) nb.scrollLeft = Math.max(0, nb.scrollLeft + (r.left - br.left) - 12); }
+      if(nb._fadeUpd) nb._fadeUpd();
+    }
+  }
+}
 function openActressDetail(id, imgSel){
   if(actressDetailId !== id) actressListScrollY = window.scrollY;
   actressDetailId = id; actressDetailImg = imgSel || null;
@@ -31063,7 +31082,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.168';
+const APP_VERSION = '5.82.169';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
