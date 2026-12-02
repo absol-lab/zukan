@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.171">
+<meta name="app-version" content="5.82.172">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1175,6 +1175,15 @@ h3.subhead:first-child{margin-top:8px;}
 #intvreader.hidden{display:none;}
 #intvreader .irhead{flex:none; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; align-items:center;}
 #intvreader .irbody{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 16px calc(22px + env(safe-area-inset-bottom));}
+/* v5.82.172: stock full-text reader — the #intvreader shell for
+   言葉の在庫 full texts (Dan Koe). Body blocks reuse the digest
+   reader's .drp/.drh/.drquote. */
+#stockreader{position:fixed; inset:0; z-index:700; background:var(--bg); display:flex; flex-direction:column;}
+#stockreader.hidden{display:none;}
+#stockreader .irhead{flex:none; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; align-items:center;}
+#stockreader .irbody{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 16px calc(22px + env(safe-area-inset-bottom));}
+.srtitle{font-family:var(--serif); font-size:19px; font-weight:700; line-height:1.5; margin:4px 0 4px;}
+.srmeta{font-size:12px; color:var(--muted); margin:0 0 14px;}
 /* v5.82.11: book digest reader — the #intvreader shell carrying
    the Space prototype's reading design (overview with the book's
    arc, one screen per chapter, quote panels, badge,
@@ -3222,6 +3231,10 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <div id="intvreader" class="hidden" role="dialog" aria-label="インタビュー本文">
   <div class="irhead"><button class="backbtn" onclick="closeIntvReader()">‹ 戻る</button></div>
   <div class="irbody" id="irbody"></div>
+</div>
+<div id="stockreader" class="hidden" role="dialog" aria-label="言葉の在庫 全文">
+  <div class="irhead"><button class="backbtn" onclick="closeStockReader()">‹ 戻る</button></div>
+  <div class="irbody" id="srbody"></div>
 </div>
 <div id="digestreader" class="hidden" role="dialog" aria-label="書籍ダイジェスト">
   <div class="drhead"><button class="backbtn" onclick="digestReaderBack()">‹ 戻る</button></div>
@@ -13776,7 +13789,7 @@ function guideSectionBodyHTML(sec){
   const byAfter = {}, byCase = {}, tail = [];
   figs.forEach(f=>{ if(!f) return; if(f.beforeCase != null && cases[f.beforeCase]) (byCase[f.beforeCase] = byCase[f.beforeCase] || []).push(f); else if(f.after != null && paras[f.after] != null) (byAfter[f.after] = byAfter[f.after] || []).push(f); else tail.push(f); });
   let h = '';
-  paras.forEach((p, i)=>{ h += guideParasHTML([p]); if(byAfter[i]) h += bizFigsHTML(byAfter[i]); });
+  paras.forEach((p, i)=>{ h += guideParasHTML([p]); if(byAfter[i]) h += bizFigsHTML(byAfter[i]); if(sec.fulltext && sec.fulltext.after === i) h += '<div style="margin:0 0 12px"><button class="bookread" onclick="openStockReader(\'' + escA(sec.fulltext.src) + '\')">' + esc(sec.fulltext.label) + ' ›</button></div>'; });
   cases.forEach((c, i)=>{ if(byCase[i]) h += bizFigsHTML(byCase[i]); h += guideCasesHTML([c]); });
   h += bizFigsHTML(tail);
   return h;
@@ -19929,6 +19942,29 @@ function quoteWorkTap(idx){
 const a = artistById(state.detailId); if(!a) return;
 viewerReturn = { kind: 'page', y: window.scrollY };
 openWorksViewer(a, displayWorks(a)[idx]);
+}
+let stockData = null, stockLoading = null;
+function openStockReader(src){
+  const render = ()=>{
+    if(!stockData) return;
+    const body = $('srbody'); if(!body) return;
+    let h = '<div class="srtitle">' + esc(stockData.title) + '</div>';
+    if(stockData.meta) h += '<div class="srmeta">' + esc(stockData.meta) + '</div>';
+    h += (stockData.blocks || []).map(b=>{
+      if(b.t === 'h') return '<h3 class="drh">' + esc(b.text) + '</h3>';
+      if(b.t === 'q') return '<blockquote class="drquote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>';
+      return '<p class="drp">' + esc(b.text).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+    body.innerHTML = h;
+    body.scrollTop = 0;
+    const ov = $('stockreader'); if(ov) ov.classList.remove('hidden');
+  };
+  if(stockData){ render(); return; }
+  if(!stockLoading) stockLoading = fetch(src, { cache: 'no-cache' }).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(d=>{ stockData = d; }).catch(()=>{ stockData = { title: '読み込めませんでした', meta: '', blocks: [] }; });
+  stockLoading.then(render);
+}
+function closeStockReader(){
+  const ov = $('stockreader'); if(ov) ov.classList.add('hidden');
 }
 function openIntvReader(idx){
 const a = artistById(state.detailId); if(!a) return;
@@ -31121,7 +31157,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.171';
+const APP_VERSION = '5.82.172';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
