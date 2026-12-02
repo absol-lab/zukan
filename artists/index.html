@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.163">
+<meta name="app-version" content="5.82.165">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2520,8 +2520,8 @@ h2.sechead{font-family:var(--headfont); letter-spacing:.07em;}
    invisible between the smiley and the hub (his 2026-11-29
    report 「みえない」; measured here: rect 8x33, svg 0x0).
    Same 36x33 icon pill as #navHumor / #navHub. */
-#navRandom{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
-#navRandom svg{width:17px; height:17px; display:block;}
+#navMaterials{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
+#navMaterials svg{width:17px; height:17px; display:block;}
 /* v5.82.50: the Instagram button on the artists-home toolbar row —
    the same 36x33 icon pill as #navHumor, inline SVG centred. */
 #navInsta{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none; align-self:center; cursor:pointer;}
@@ -3037,6 +3037,22 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
 .mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:170px; align-items:flex-start;}
+.mattabs{margin:0 0 12px;}
+.txcats{margin:0 0 10px;}
+.txgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px; margin-top:4px;}
+.txcard{min-width:0;}
+.txcard img{width:100%; aspect-ratio:770/592; object-fit:cover; border-radius:8px; display:block; background:var(--bg2);}
+.txcode{font-size:11px; font-weight:600; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.txname{font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.txmore{display:block; width:100%; margin-top:14px; min-height:48px; background:var(--bg2); color:var(--text); border:1px solid var(--line); border-radius:12px; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;}
+.txnote{margin-top:14px; font-size:12px; line-height:1.7; color:var(--muted);}
+#txZoom{position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.93); display:none; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;}
+#txZoom .mtzbox{max-width:100%; text-align:center;}
+#txZoom .mtzbox img{max-width:100%; max-height:76vh; object-fit:contain; border-radius:8px;}
+.txzname{margin-top:10px; color:#f2ead8; font-size:15px; font-weight:600;}
+.txzmeta{margin-top:3px; color:#b9b09a; font-size:12.5px;}
+.txzrow{margin-top:12px;}
+.txzbtn{display:inline-block; padding:10px 18px; background:#e6b93d; color:#191204; border-radius:999px; font-size:13.5px; font-weight:700; text-decoration:none;}
 .mtgrid.m-wide{--mtH:10000px;}
 .mtgrid.m-compact{--mtH:115px;}
 .mtgrid.m-mini{--mtH:85px;}
@@ -3098,7 +3114,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <span class="topcount" id="topcount"></span>
     <span class="topsp"></span>
     <button class="txtbtn" id="navHumor" onclick="openHumor()" aria-label="人間的魅力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 14.2Q12 17.4 15.8 14.2"/></svg></button>
-    <button class="txtbtn" id="navRandom" onclick="openRandom()" aria-label="ランダム写真"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></button>
     <button class="txtbtn" id="navHub" onclick="openHub()" aria-label="メニュー（通知・アートビジネス・制作ガイド・年表・系譜・作家の言葉）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
   </div>
   <button id="syncbar" onclick="onSyncBarTap()"><span>読み込み中…</span></button>
@@ -23707,7 +23723,8 @@ function newsDateLabel(iso){
    human appeal can sit beside it. The artist-page tab stays
    「ユーモア」. Nothing renders for sections that have no data. */
 function openHumor(){ showView('humor'); }
-function openRandom(){ showView('random'); }
+function openMaterials(){ MAT.tab = 'photos'; showView('materials'); }
+function openRandom(){ MAT.tab = 'random'; showView('materials'); }
 /* ランダム写真 (v5.82.101): draws random 5-char Imgur IDs until a
    real image answers. Imgur's "removed" placeholder is a fixed
    161x81 image, so a load landing on exactly that size is a miss
@@ -23736,7 +23753,7 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { mode: 'wide', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null };
+let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null };
 const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
 try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
@@ -23784,11 +23801,27 @@ function matList(){
   a.sort((x, y)=> String(y.at || '').localeCompare(String(x.at || '')));
   return a;
 }
+/* v5.82.164: the materials page carries three tabs — 写真 (the
+   original photo store), テクスチャ (the Texture Labs catalog)
+   and ランダム (the random-photo draw, moved in from its own
+   view at his call). One shared header builder keeps the three
+   tabs on the same scaffold. */
+function matHeadHTML(segHTML){
+  return '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
+    + '<div class="mattabs"><span class="seg" role="group" aria-label="資料の種類">'
+    + '<button class="' + (MAT.tab === 'photos'? 'on': '') + '" onclick="matSetTab(\'photos\')">写真</button>'
+    + '<button class="' + (MAT.tab === 'textures'? 'on': '') + '" onclick="matSetTab(\'textures\')">テクスチャ</button>'
+    + '<button class="' + (MAT.tab === 'random'? 'on': '') + '" onclick="matSetTab(\'random\')">ランダム</button>'
+    + '</span></div>';
+}
+function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
+  if(MAT.tab === 'random'){ renderRandom(); return; }
+  if(MAT.tab === 'textures'){ renderTextures(); return; }
   const items = matList();
   MAT.items = items;
-  let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '</div>'
+  let h = matHeadHTML(matSegHTML())
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -23839,6 +23872,61 @@ function matSegHTML(){
     + '</div>';
 }
 function matSetMode(m){ if(MODES.indexOf(m) < 0) m = 'def'; MAT.mode = m; try{ storeSet('zukan.matMode', m); }catch(e){} renderMaterials(); }
+/* v5.82.164: the テクスチャ tab — the whole Texture Labs catalog
+   (2,037 free textures) absorbed as textures.json and lazy-fetched
+   only when this tab first opens. Thumbnails ride the site's own
+   CDN; the zoom shows the S preview and links out to the texture's
+   page, where the full sizes live. */
+const TX = { data: null, loading: false, err: false, cat: 'All', sub: 'All', shown: 120, list: [] };
+function txLoad(){
+  if(TX.loading || TX.data) return;
+  TX.loading = true;
+  fetch('textures.json', { cache: 'no-cache' }).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { TX.data = Array.isArray(d)? d: []; TX.loading = false; if(MAT.tab === 'textures' && view === 'materials') renderTextures(); })
+    .catch(() => { TX.err = true; TX.loading = false; if(MAT.tab === 'textures' && view === 'materials') renderTextures(); });
+}
+function txCats(){ const m = new Map(); (TX.data || []).forEach(t => m.set(t.cat, (m.get(t.cat) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+function txSubs(){ const m = new Map(); (TX.data || []).forEach(t => { if(t.cat === TX.cat && t.sub) m.set(t.sub, (m.get(t.sub) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+function txFiltered(){ return (TX.data || []).filter(t => (TX.cat === 'All' || t.cat === TX.cat) && (TX.sub === 'All' || t.sub === TX.sub)); }
+function txSetCat(c){ TX.cat = c; TX.sub = 'All'; TX.shown = 120; renderTextures(); }
+function txSetSub(s){ TX.sub = s; TX.shown = 120; renderTextures(); }
+function txMore(){ TX.shown += 120; renderTextures(); }
+function renderTextures(){
+  const v = $('viewMaterials'); if(!v) return;
+  let h = matHeadHTML('');
+  if(TX.err){ v.innerHTML = h + '<div class="mtmsg">テクスチャ一覧を読み込めませんでした。</div>'; return; }
+  if(!TX.data){ v.innerHTML = h + '<div class="mtmsg">読み込み中…</div>'; txLoad(); return; }
+  h += '<div class="txcats"><span class="seg mini" role="group" aria-label="カテゴリ">'
+    + '<button class="' + (TX.cat === 'All'? 'on': '') + '" onclick="txSetCat(\'All\')">全部 ' + TX.data.length + '</button>'
+    + txCats().map(([c, n]) => '<button class="' + (TX.cat === c? 'on': '') + '" onclick="txSetCat(\'' + escA(c) + '\')">' + esc(c) + ' ' + n + '</button>').join('')
+    + '</span></div>';
+  if(TX.cat !== 'All'){
+    const subs = txSubs();
+    if(subs.length > 1) h += '<div class="txcats"><span class="seg mini" role="group" aria-label="サブカテゴリ">'
+      + '<button class="' + (TX.sub === 'All'? 'on': '') + '" onclick="txSetSub(\'All\')">全部</button>'
+      + subs.map(([s, n]) => '<button class="' + (TX.sub === s? 'on': '') + '" onclick="txSetSub(\'' + escA(s) + '\')">' + esc(s) + ' ' + n + '</button>').join('')
+      + '</span></div>';
+  }
+  const list = txFiltered();
+  TX.list = list;
+  h += '<div class="txgrid">' + list.slice(0, TX.shown).map((t, i) => '<div class="txcard"><img src="' + escA(t.thumb) + '" alt="" loading="lazy" onclick="txZoom(' + i + ')"><div class="txcode">' + esc(t.code) + '</div><div class="txname">' + esc(t.name) + '</div></div>').join('') + '</div>';
+  if(list.length > TX.shown) h += '<button class="txmore" onclick="txMore()">もっと見る（残り' + (list.length - TX.shown) + '件）</button>';
+  if(!list.length) h += '<div class="mtmsg">該当するテクスチャがありません。</div>';
+  h += '<div class="txnote">Texture Labs（texturelabs.org）のフリー素材、全' + TX.data.length + '点のカタログ。タップで拡大。フルサイズは各素材のページから落とせます。</div>';
+  v.innerHTML = h;
+}
+function txZoom(i){
+  const t = TX.list[i]; if(!t) return;
+  let z = $('txZoom');
+  if(!z){ z = document.createElement('div'); z.id = 'txZoom'; z.onclick = function(){ z.style.display = 'none'; }; document.body.appendChild(z); }
+  const big = String(t.thumb).replace('thumbnail.jpg', 'S.jpg');
+  z.innerHTML = '<div class="mtzbox"><img src="' + escA(big) + '" alt="">'
+    + '<div class="txzname">' + esc(t.name) + '</div>'
+    + '<div class="txzmeta">' + esc(t.code) + ' ・ ' + esc(t.cat) + (t.sub? ' / ' + esc(t.sub): '') + '</div>'
+    + '<div class="txzrow"><a class="txzbtn" href="https://texturelabs.org/textures/' + escA(t.slug) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Texture Labsで開く（フルサイズ）</a></div>'
+    + '</div>';
+  z.style.display = 'flex';
+}
 /* v5.82.146: the + box at the top-left opens the photo library
    in one tap (his call — the 資料に追加 button is gone). */
 function matAddTap(){ const i = $('mtFileTop'); if(i) i.click(); }
@@ -24016,7 +24104,7 @@ function randImgurId(){
   return s;
 }
 function renderRandom(){
-  const v = $('viewRandom'); if(!v) return;
+  const v = $('viewMaterials'); if(!v) return;
   if(RAND.hist){
     let hh = '<button class="backbtn" onclick="randHistBack()">‹ ランダム写真へ戻る</button><div class="tlhead"><h2>履歴</h2></div>';
     if(!RANDHIST.length){
@@ -24031,7 +24119,7 @@ function renderRandom(){
     v.innerHTML = hh;
     return;
   }
-  let html = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="rndhead"><div class="tlhead"><h2>ランダム写真</h2></div><button class="rndhistbtn" id="rndHistBtn" onclick="randHistOpen()">履歴（' + RANDHIST.length + '）</button></div>';
+  let html = matHeadHTML('') + '<div class="rndhead"><span class="topsp"></span><button class="rndhistbtn" id="rndHistBtn" onclick="randHistOpen()">履歴（' + RANDHIST.length + '）</button></div>';
   html += '<div class="rndstage" id="rndStage">' + (RAND.url? '<img src="' + RAND.url + '" alt="">': '<div class="rndmsg">抽選中…</div>') + '</div>';
   html += '<div class="rndurl" id="rndUrl">' + (RAND.url? 'URL：<a href="' + RAND.url + '" target="_blank" rel="noopener">' + RAND.url + '</a>': '') + '</div>';
   html += '<div class="rndrow"><button class="rndnext" id="rndNext" onclick="randNext()"><span class="rndspin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span id="rndNextLabel">次の1枚</span></button><button class="rndsave" id="rndSave" onclick="randSave()">画像を保存</button><button class="rndmat" id="rndMat" onclick="randMatSave()">資料に保存</button></div>';
@@ -24120,7 +24208,7 @@ function randDraw(){
   randSyncBtn();
   let tries = 0;
   const attempt = () => {
-    if(view !== 'random'){ RAND.busy = false; return; }
+    if(view !== 'materials'){ RAND.busy = false; return; }
     tries++;
     if(tries > 80){
       RAND.busy = false;
@@ -24740,11 +24828,31 @@ let actressQuery = '';
 function onActressSearch(q){
   actressQuery = q.trim();
   const b = document.getElementById('actsearchclear'); if(b) b.classList.toggle('hidden', !actressQuery);
-  const nq = actressQuery.toLowerCase();
-  document.querySelectorAll('.actgrid figure.actcard').forEach(f=>{
-    const nm = (f.getAttribute('data-aname') || '').toLowerCase();
-    f.style.display = (!nq || nm.indexOf(nq) >= 0)? '': 'none';
+  const grid = document.querySelector('.actgrid');
+  const cards = Array.prototype.slice.call(document.querySelectorAll('.actgrid figure.actcard'));
+  if(!actressQuery){ cards.forEach(f=>{ f.style.display = ''; }); if(grid) cards.slice().sort((a, b)=> (+a.getAttribute('data-aord') || 0) - (+b.getAttribute('data-aord') || 0)).forEach(f=> grid.appendChild(f)); return; }
+  const toks = actressQuery.split(/\s+/).map(normSearch).filter(Boolean);
+  const scored = cards.map((f, i)=>{
+    const fields = [normSearch(f.getAttribute('data-aname') || ''), normSearch(f.getAttribute('data-akana') || '')].filter(Boolean);
+    let score = -1;
+    const allHit = toks.every(t=>{
+      if(fields.some(x=> x.indexOf(t) >= 0)) return true;
+      return romajiToKanaVariants(t).some(kv=>{ const nk = normSearch(kv); return nk && fields.some(x=> x.indexOf(nk) >= 0); });
+    });
+    if(allHit){
+      score = 0;
+      const qn = normSearch(actressQuery);
+      fields.forEach(x=>{
+        if(x === qn) score = Math.max(score, 100);
+        else if(x.indexOf(qn) === 0) score = Math.max(score, 80);
+        else if(x.indexOf(qn) >= 0) score = Math.max(score, 60);
+      });
+      if(!score) score = 40;
+    }
+    return { f, i, score };
   });
+  scored.forEach(o=>{ o.f.style.display = o.score >= 0? '': 'none'; });
+  if(grid) scored.slice().sort((a, b)=> (b.score - a.score) || (a.i - b.i)).forEach(o=> grid.appendChild(o.f));
 }
 function clearActressSearch(){ const s = document.getElementById('actsearchbox'); if(!s) return; s.value = ''; onActressSearch(''); try{ s.focus({ preventScroll:true }); }catch(e){ try{ s.focus(); }catch(e2){} } }
 function toggleActressCheck(id){
@@ -25127,16 +25235,17 @@ function renderCharmActress(){
     + '<button onclick="toggleActressSortDir()">' + (actressSortDir === 'asc'? '昇順 ▲': '降順 ▼') + '</button>'
     + '</div></div>';
   html += '<div class="grid ' + actressMode + ' actgrid">';
-  items.forEach(m=>{
+  items.forEach((m, mord)=>{
     const on = !!checks[m.id];
     const meta = (guideData && guideData.actressMeta && guideData.actressMeta[m.name]) || {};
     const age = actressAge(meta.birth);
     const star = '<button class="actstar' + (on? ' on': '') + '" onclick="event.stopPropagation(); toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button>';
     const cap = '<figcaption><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<div class="sub">' + age + '歳</div>': '') + '</figcaption>';
-    const ahide = actressQuery && m.name.toLowerCase().indexOf(actressQuery.toLowerCase()) < 0;
-    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '"' + (ahide? ' style="display:none"': '') + '><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
+    const kana = meta.kana || '';
+    const ahide = actressQuery && !(()=>{ const fs = [normSearch(m.name), normSearch(kana)].filter(Boolean); return actressQuery.split(/\s+/).map(normSearch).filter(Boolean).every(t=> fs.some(x=> x.indexOf(t) >= 0) || romajiToKanaVariants(t).some(kv=>{ const nk = normSearch(kv); return nk && fs.some(x=> x.indexOf(nk) >= 0); })); })();
+    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
     const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m);
-    html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '"' + (ahide? ' style="display:none"': '') + '><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
+    html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
   });
   html += '</div>';
   html += '<div class="actrefreshwrap"><button class="actrefresh" onclick="toggleActressReqForm()">女優をリクエスト</button>'
@@ -25154,6 +25263,8 @@ function renderCharmActress(){
    name-keyed Drive fileIds), a 好き toggle and the missav
    button. One photo alone does not tell him enough (his
    words), so the gallery is the point of the sheet. */
+let actressGwItems = [];
+function actressGenreZoom(i){ const it = actressGwItems[i]; if(!it || !it.img) return; openViewer([{ img: it.img, caption: it.title || it.code || '' }], 0, null); }
 function actressGenreOpen(url){
   if(!url) return;
   location.href = 'brave://open-url?url=' + encodeURIComponent(url) + '&private=true';
@@ -25208,11 +25319,14 @@ function renderActressDetail(m, subSeg, checks){
     html += '</div>';
   } else {
     const g = gw[activeTab];
+    actressGwItems = [];
     html += '<div class="grid ' + actressMode + ' actgrid" style="margin-top:12px">';
     (g.items || []).forEach(it=>{
       const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
       if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
-      html += '<figure class="work actcard" onclick="actressGenreOpen(\'' + (it.url || '') + '\')"><div class="ph">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+      actressGwItems.push(it);
+      const gwi = actressGwItems.length - 1;
+      html += '<figure class="work actcard"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
     });
     html += '</div>';
   }
@@ -30909,7 +31023,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.163';
+const APP_VERSION = '5.82.165';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
