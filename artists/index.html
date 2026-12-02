@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.170">
+<meta name="app-version" content="5.82.171">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24925,6 +24925,7 @@ function setActressSubTab(t){
 let actressDetailId = null;
 let actressDetailImg = null;
 let actressGenreTab = null;
+let actressDetailMember = null;
 let actressListScrollY = 0;
 let actressSort = storeGet('zukan.actresssort') || 'reg';
 if(['reg','name','age','debut'].indexOf(actressSort) < 0) actressSort = 'reg';
@@ -25168,26 +25169,72 @@ function actressSortedList(list){
   }
   return list;
 }
-function setActressGenreTab(t){
-  /* v5.82.169: keep the genre tab strip where his finger left it.
-     renderHumor rebuilds the strip, which used to reset its
-     scroll to the far left on every tap (his 2026-12-02 report:
-     「タブ押すと一番左に戻って使いづらい」). Capture the strip's
-     scrollLeft before the rebuild, restore it after, and only
-     nudge when the active pill would sit outside the strip. */
-  const ob = document.querySelector('#viewHumor .detailhead .dtabs');
-  const sl = ob? ob.scrollLeft: null;
-  actressGenreTab = t; renderHumor();
-  if(sl != null){
-    const nb = document.querySelector('#viewHumor .detailhead .dtabs');
-    if(nb){ nb.scrollLeft = sl;
-      const on = nb.querySelector('button.on');
-      if(on){ const br = nb.getBoundingClientRect(), r = on.getBoundingClientRect();
-        if(r.left < br.left + 2 || r.right > br.right - 2) nb.scrollLeft = Math.max(0, nb.scrollLeft + (r.left - br.left) - 12); }
-      if(nb._fadeUpd) nb._fadeUpd();
-    }
+function actressDetailSection(m, all, mainImg, activeTab){
+  const actWiring = [], actNames = [], actMembers = [], actImgs = [];
+  let html = '';
+  if(activeTab === 'photo'){
+    html += '<div class="actressmainph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
+      + '<div style="margin:12px 4px 16px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>'
+      + '<div class="grid ' + actressMode + ' actgrid">';
+    all.filter(g=> g !== mainImg).forEach(g=>{
+      const w = keyWork(g, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m); actImgs.push(g);
+      html += '<figure class="work actcard"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div></figure>';
+    });
+    html += '</div>';
+  } else {
+    const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+    const g = gw[activeTab];
+    actressGwItems = [];
+    html += '<div class="grid ' + actressMode + ' actgrid" style="margin-top:12px">';
+    ((g && g.items) || []).forEach(it=>{
+      const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
+      if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
+      actressGwItems.push(it);
+      const gwi = actressGwItems.length - 1;
+      html += '<figure class="work actcard"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+    });
+    html += '</div>';
   }
+  return { html, actWiring, actNames, actMembers, actImgs, actMainWork: keyWork(mainImg, m.name) };
 }
+function wireActressSection(root, out){
+  root.querySelectorAll('.actgrid .imgholder').forEach((span, k)=>{
+    const w = (out.actWiring || [])[k]; if(!w) return;
+    span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w);
+    const ph = span.closest('.ph');
+    if(ph){ ph.style.cursor = 'pointer'; ph.addEventListener('click', ()=>{ const g = (out.actImgs || [])[k]; const mem = (out.actMembers || [])[k]; if(mem && g) setActressMain(mem.id, g); }); }
+  });
+  root.querySelectorAll('.actmainph .imgholder').forEach((span)=>{
+    const w = out.actMainWork; if(!w) return;
+    span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w);
+  });
+}
+function setActressGenreTab(t){
+  /* v5.82.171: partial swap — rebuild ONLY the section under the
+     tab strip instead of the whole detail view. The full rebuild
+     re-created the header, profile photo and strip on every tap,
+     which flickered at the switch moment (his 2026-12-02 video
+     report). The strip is left untouched, so its scroll position
+     can no longer reset either (the v5.82.169 capture/restore is
+     unnecessary now). Falls back to a full render when the
+     section container is absent. */
+  actressGenreTab = t;
+  const body = document.getElementById('actsecbody');
+  const m = actressDetailMember;
+  if(!body || !m){ renderHumor(); return; }
+  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+  const eff = (t === 'photo' || (typeof t === 'number' && gw[t]))? t: (gw.length? 0: 'photo');
+  const strip = document.querySelector('#viewHumor .detailhead .dtabs');
+  if(strip){ const btns = strip.querySelectorAll('button'); btns.forEach((b, i)=>{ const on = (eff === 'photo')? (i === btns.length - 1): (i === eff); b.classList.toggle('on', !!on); }); if(strip._fadeUpd) strip._fadeUpd(); }
+  const gal = (guideData && guideData.actressGallery && Array.isArray(guideData.actressGallery[m.name]))? guideData.actressGallery[m.name]: [];
+  const all = [m.img].concat(gal.filter((g, i)=> g && g !== m.img && gal.indexOf(g) === i));
+  const mainImg = (actressDetailImg && all.indexOf(actressDetailImg) >= 0)? actressDetailImg: m.img;
+  const sec = actressDetailSection(m, all, mainImg, eff);
+  body.innerHTML = sec.html;
+  wireActressSection(body, sec);
+  if(typeof mqScan === 'function') mqScan();
+}
+
 function openActressDetail(id, imgSel){
   if(actressDetailId !== id) actressListScrollY = window.scrollY;
   actressDetailId = id; actressDetailImg = imgSel || null;
@@ -25212,7 +25259,7 @@ function setActressMain(id, img){
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
 function closeActressDetail(){
-  actressDetailId = null; actressDetailImg = null;
+  actressDetailId = null; actressDetailImg = null; actressDetailMember = null;
   renderHumor(); window.scrollTo(0, actressListScrollY || 0);
 }
 function setActressTab(t){
@@ -25355,6 +25402,7 @@ function actressMissavOpenById(id){
    sheet's cover crop was 「アップすぎ」) and the photo grid.
    Tapping a grid photo makes it the large one. */
 function renderActressDetail(m, subSeg, checks){
+  actressDetailMember = m;
   const gal = (guideData && guideData.actressGallery && Array.isArray(guideData.actressGallery[m.name]))? guideData.actressGallery[m.name]: [];
   const all = [m.img].concat(gal.filter((g, i)=> g && g !== m.img && gal.indexOf(g) === i));
   const mainImg = (actressDetailImg && all.indexOf(actressDetailImg) >= 0)? actressDetailImg: m.img;
@@ -25378,29 +25426,9 @@ function renderActressDetail(m, subSeg, checks){
     + '</div>'
     + (m.memo? '<div class="small" style="margin:6px 4px 0">' + esc(m.memo) + '</div>': '')
     + '<div class="dtabs">' + gw.map((g, gi)=> '<button class="' + (activeTab === gi? 'on': '') + '" onclick="setActressGenreTab(' + gi + ')">' + esc(g.genre) + '</button>').join('') + '<button class="' + (activeTab === 'photo'? 'on': '') + '" onclick="setActressGenreTab(\'photo\')">写真（' + all.length + '）</button></div></div>';
-  if(activeTab === 'photo'){
-    html += '<div class="actressmainph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
-      + '<div style="margin:12px 4px 16px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>'
-      + '<div class="grid ' + actressMode + ' actgrid">';
-    all.filter(g=> g !== mainImg).forEach(g=>{
-      const w = keyWork(g, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m); actImgs.push(g);
-      html += '<figure class="work actcard"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div></figure>';
-    });
-    html += '</div>';
-  } else {
-    const g = gw[activeTab];
-    actressGwItems = [];
-    html += '<div class="grid ' + actressMode + ' actgrid" style="margin-top:12px">';
-    (g.items || []).forEach(it=>{
-      const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
-      if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
-      actressGwItems.push(it);
-      const gwi = actressGwItems.length - 1;
-      html += '<figure class="work actcard"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
-    });
-    html += '</div>';
-  }
-  return { html, wiring: [], actWiring, actNames, actMembers, actImgs, actDetailMode: true, actMainWork: keyWork(mainImg, m.name) };
+  const sec = actressDetailSection(m, all, mainImg, activeTab);
+  html += '<div id="actsecbody">' + sec.html + '</div>';
+  return { html, wiring: [], actWiring: sec.actWiring, actNames: sec.actNames, actMembers: sec.actMembers, actImgs: sec.actImgs, actDetailMode: true, actMainWork: sec.actMainWork };
 }
 function actressFavsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressfav.v1') || '[]'); return Array.isArray(j)? j.filter(f=> f && f.name): []; }catch(e){ return []; } }
 function actressFavsSet(l){ try{ localStorage.setItem('zukan.actressfav.v1', JSON.stringify(l)); }catch(e){} }
@@ -31093,7 +31121,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.170';
+const APP_VERSION = '5.82.171';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
