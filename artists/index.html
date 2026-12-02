@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.174">
+<meta name="app-version" content="5.82.175">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1462,6 +1462,10 @@ button.linkbtn{background:none; border:none; color:var(--accent); font-size:13px
 .uprow .nexp.open{transform:rotate(90deg);}
 .ndetail{margin-top:9px; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:11px 12px;}
 .ndetail .nnote{font-size:13.5px; line-height:1.7; white-space:pre-wrap; margin-top:4px;}
+/* v5.82.175 (his ask): long notification notes clamp to 3 lines
+   by default; tapping a note toggles the full text (notifNoteTap). */
+.ndetail .nnote{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.ndetail .nnote.open{display:block; overflow:visible;}
 .npagebtn{margin-top:10px; width:100%; min-height:48px; border-radius:12px; border:1px solid var(--accent); background:none; color:var(--accent); font-size:14px; font-weight:600; font-family:var(--sans);}
 .nmember{display:block; width:100%; text-align:left; min-height:44px; padding:9px 2px; border:0; border-top:1px solid var(--line); background:none; color:var(--text); font-size:14px; font-family:var(--sans); cursor:pointer;}
 .nmember:first-child{border-top:0;}
@@ -23495,6 +23499,9 @@ function armPanelOrigin(panelDs){
    expands in place. Expansion state lives for one panel
    opening and survives the panel's background re-renders. */
 let notifOpen = {};
+/* v5.82.175: a clamped notification note toggles full/short on
+   tap, without collapsing the row it lives in. */
+function notifNoteTap(ev, el){ ev.stopPropagation(); el.classList.toggle('open'); }
 function toggleNotifDetail(key){
   notifOpen[key] = !notifOpen[key];
   /* v27.10 (his ask, 2026-11-14 15:39): expanding a row IS the
@@ -23671,7 +23678,7 @@ function renderRequestNotifs(targetId){
       let d = '';
       if(r.kind!=='works' && resolved && resolved !== r.name) d += '<div class="upat">リクエスト：「'+esc(r.name)+'」</div>';
       if(r.requested_at) d += '<div class="upat">依頼：'+esc(notifWhen(r.requested_at))+'</div>';
-      if(r.note) d += '<div class="nnote">'+esc(r.note)+'</div>';
+      if(r.note) d += '<div class="nnote" onclick="notifNoteTap(event,this)">'+esc(r.note)+'</div>';
       detail = '<div class="ndetail">'+d+'</div>';
     }
     /* v32.4.0 (item 13): a person row carries the person's
@@ -23687,8 +23694,10 @@ function renderRequestNotifs(targetId){
       const gopen = !!notifOpen[gkey];
       let gdetail = '';
       if(gopen){
-        let gd = members.map(m => '<div class="upat">' + esc(notifWhen(m.resolved_at)) + '</div>' + (m.note? '<div class="nnote">' + esc(m.note) + '</div>': '')).join('');
-        gd += '<button class="nmember" onclick="event.stopPropagation(); reqNotifGroupJump(\'' + escA(r.id) + '\')">作家ページを開く ›</button>';
+        /* v5.82.175 (his ask): the artist-page button leads the
+           detail instead of trailing the whole note list. */
+        let gd = '<button class="nmember" onclick="event.stopPropagation(); reqNotifGroupJump(\'' + escA(r.id) + '\')">作家ページを開く ›</button>';
+        gd += members.map(m => '<div class="upat">' + esc(notifWhen(m.resolved_at)) + '</div>' + (m.note? '<div class="nnote" onclick="notifNoteTap(event,this)">' + esc(m.note) + '</div>': '')).join('');
         gdetail = '<div class="ndetail">' + gd + '</div>';
       }
       const ghead = '<div class="nhead"><div class="nrow"><span class="nname">' + esc(dispName) + '</span><span class="nkind">追加</span><span class="upat">全' + members.length + '件</span></div>'
@@ -31174,7 +31183,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.174';
+const APP_VERSION = '5.82.175';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
