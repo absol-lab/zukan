@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.169">
+<meta name="app-version" content="5.82.170">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25142,7 +25142,18 @@ function actressAge(birth){
 function actressSortedList(list){
   const dir = actressSortDir === 'asc'? 1: -1;
   if(actressSort === 'reg') return dir === 1? list: list.slice().reverse();
-  if(actressSort === 'name') return list.slice().sort((a, b)=> dir * a.name.localeCompare(b.name, 'ja'));
+  if(actressSort === 'name'){
+    /* v5.82.170: sort by the READING (actressMeta kana, added for
+       search in v5.82.165), not by the kanji string — localeCompare
+       on kanji orders by a default reading that often differs from
+       the person's actual name reading, so 名前順 was not really
+       name order (his 2026-12-02 check). Kana is stored hiragana;
+       normSearch folds it to katakana so mixed entries compare
+       consistently. Names without kana fall back to the name. */
+    const meta = (guideData && guideData.actressMeta) || {};
+    const key = (m)=>{ const k = (meta[m.name] || {}).kana; return k? normSearch(k): m.name; };
+    return list.slice().sort((a, b)=> dir * key(a).localeCompare(key(b), 'ja') || a.name.localeCompare(b.name, 'ja'));
+  }
   if(actressSort === 'age' || actressSort === 'debut'){
     const meta = (guideData && guideData.actressMeta) || {};
     return list.slice().sort((a, b)=>{
@@ -31082,7 +31093,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.169';
+const APP_VERSION = '5.82.170';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
