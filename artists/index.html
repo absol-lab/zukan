@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.175">
+<meta name="app-version" content="5.82.176">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2685,6 +2685,10 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .actgrid figure.work{ -webkit-touch-callout:none; }
 /* v5.82.174: actresses whose genre works are not collected yet get a blue frame */
 .actgrid figure.actcard.gwnone .ph{ box-shadow:0 0 0 2px #3f8cff; }
+/* v5.82.176 (his ask): age sits beside the name on actress cards, age only */
+.actnmrow{display:flex; align-items:baseline; gap:6px;}
+.actnmrow .nm{flex:1 1 auto; min-width:0;}
+.actage{flex:0 0 auto; font-size:11.5px; color:var(--muted); white-space:nowrap;}
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -25418,7 +25422,7 @@ function renderCharmActress(){
     const meta = (guideData && guideData.actressMeta && guideData.actressMeta[m.name]) || {};
     const age = actressAge(meta.birth);
     const star = '<button class="actstar' + (on? ' on': '') + '" onclick="event.stopPropagation(); toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button>';
-    const cap = '<figcaption><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<div class="sub">' + age + '歳</div>': '') + '</figcaption>';
+    const cap = '<figcaption><div class="actnmrow"><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<span class="actage">' + age + '歳</span>': '') + '</div></figcaption>';
     const kana = meta.kana || '';
     const gwNone = !(guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]) && guideData.actressGenreWorks[m.name].length);
     const ahide = actressQuery && !(()=>{ const fs = [normSearch(m.name), normSearch(kana)].filter(Boolean); return actressQuery.split(/\s+/).map(normSearch).filter(Boolean).every(t=> fs.some(x=> x.indexOf(t) >= 0) || romajiToKanaVariants(t).some(kv=>{ const nk = normSearch(kv); return nk && fs.some(x=> x.indexOf(nk) >= 0); })); })();
@@ -31183,7 +31187,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.175';
+const APP_VERSION = '5.82.176';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
