@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.162">
+<meta name="app-version" content="5.82.163">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24776,6 +24776,7 @@ function setActressSubTab(t){
 }
 let actressDetailId = null;
 let actressDetailImg = null;
+let actressGenreTab = null;
 let actressListScrollY = 0;
 let actressSort = storeGet('zukan.actresssort') || 'reg';
 if(['reg','name','age','debut'].indexOf(actressSort) < 0) actressSort = 'reg';
@@ -25008,9 +25009,11 @@ function actressSortedList(list){
   }
   return list;
 }
+function setActressGenreTab(t){ actressGenreTab = t; renderHumor(); }
 function openActressDetail(id, imgSel){
   if(actressDetailId !== id) actressListScrollY = window.scrollY;
   actressDetailId = id; actressDetailImg = imgSel || null;
+  actressGenreTab = null;
   renderHumor(); window.scrollTo(0, 0);
 }
 /* His call (2026-11-30): tapping a photo in the detail grid makes it
@@ -25183,6 +25186,9 @@ function renderActressDetail(m, subSeg, checks){
   if(meta.debut) rows.push(['デビュー', String(meta.debut).slice(0, 4) + '年']);
   const on = !!checks[m.id];
   const actWiring = [], actNames = [], actMembers = [], actImgs = [];
+  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+  let activeTab = 'photo';
+  if(gw.length){ activeTab = (actressGenreTab === 'photo' || (typeof actressGenreTab === 'number' && gw[actressGenreTab]))? actressGenreTab: 0; }
   let html = subSeg
     + '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="closeActressDetail()">‹ 一覧へ戻る</button><div style="float:right"><button class="favbtn" style="' + (on? 'color:var(--accent)': '') + '" onclick="toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button></div></div>'
     + '<h2 class="dname">' + esc(m.name) + '</h2>'
@@ -25190,25 +25196,26 @@ function renderActressDetail(m, subSeg, checks){
     + (rows.length? '<div class="pfrows">' + rows.map(r=> '<span class="pfk">' + r[0] + '</span><span class="pfv">' + esc(r[1]) + '</span>').join('') + '</div>': '')
     + '</div>'
     + (m.memo? '<div class="small" style="margin:6px 4px 0">' + esc(m.memo) + '</div>': '')
-    + '<div class="dtabs"><button class="on">写真（' + all.length + '）</button></div></div>'
-    + '<div class="actressmainph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
-    + '<div style="margin:12px 4px 16px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>'
-    + '<div class="grid ' + actressMode + ' actgrid">';
-  all.filter(g=> g !== mainImg).forEach(g=>{
-    const w = keyWork(g, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m); actImgs.push(g);
-    html += '<figure class="work actcard"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div></figure>';
-  });
-  html += '</div>';
-  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
-  gw.forEach(g=>{
-    html += '<h3 class="dname" style="font-size:17px;margin:18px 4px 8px">' + esc(g.genre) + '（' + g.items.length + '）</h3><div class="grid ' + actressMode + ' actgrid">';
+    + '<div class="dtabs">' + gw.map((g, gi)=> '<button class="' + (activeTab === gi? 'on': '') + '" onclick="setActressGenreTab(' + gi + ')">' + esc(g.genre) + '</button>').join('') + '<button class="' + (activeTab === 'photo'? 'on': '') + '" onclick="setActressGenreTab(\'photo\')">写真（' + all.length + '）</button></div></div>';
+  if(activeTab === 'photo'){
+    html += '<div class="actressmainph actmainph">' + imgHTML(keyWork(mainImg, m.name), IMG_SIZE.plate) + '</div>'
+      + '<div style="margin:12px 4px 16px"><button class="actrefresh" onclick="actressMissavOpenById(\'' + m.id + '\')">missav で開く（Brave）</button></div>'
+      + '<div class="grid ' + actressMode + ' actgrid">';
+    all.filter(g=> g !== mainImg).forEach(g=>{
+      const w = keyWork(g, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m); actImgs.push(g);
+      html += '<figure class="work actcard"><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + '</div></figure>';
+    });
+    html += '</div>';
+  } else {
+    const g = gw[activeTab];
+    html += '<div class="grid ' + actressMode + ' actgrid" style="margin-top:12px">';
     (g.items || []).forEach(it=>{
       const w = it.img? keyWork(it.img, it.title || it.code || ''): null;
       if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
       html += '<figure class="work actcard" onclick="actressGenreOpen(\'' + (it.url || '') + '\')"><div class="ph">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span></div></figcaption></figure>';
     });
     html += '</div>';
-  });
+  }
   return { html, wiring: [], actWiring, actNames, actMembers, actImgs, actDetailMode: true, actMainWork: keyWork(mainImg, m.name) };
 }
 function actressFavsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressfav.v1') || '[]'); return Array.isArray(j)? j.filter(f=> f && f.name): []; }catch(e){ return []; } }
@@ -30902,7 +30909,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.162';
+const APP_VERSION = '5.82.163';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
