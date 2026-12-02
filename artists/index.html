@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.160">
+<meta name="app-version" content="5.82.161">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -23789,7 +23789,7 @@ function renderMaterials(){
   const items = matList();
   MAT.items = items;
   let h = '<button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + matSegHTML() + '</div>'
-    + '<input type="file" id="mtFileTop" accept="image/*" style="display:none" onchange="matPhotoPick(this)">';
+    + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
      after it). Justified flex: each card's flex grows with
@@ -23913,41 +23913,57 @@ function matPromoNew(){
    the next flush, exactly like the random-photos save; the
    photo itself stays as the data URL in that entry. */
 function matPhotoPick(inp){
-  const f = inp && inp.files && inp.files[0];
+  const files = (inp && inp.files)? Array.prototype.slice.call(inp.files): [];
   try{ inp.value = ''; }catch(e){}
-  if(!f) return;
-  const objUrl = URL.createObjectURL(f);
-  const im = new Image();
-  im.onload = function(){
-    let dataUrl = null;
-    try{
-      const MAX = 1600;
-      let w = im.naturalWidth || im.width, hgt = im.naturalHeight || im.height;
-      if(w > MAX || hgt > MAX){ const s = MAX / Math.max(w, hgt); w = Math.round(w * s); hgt = Math.round(hgt * s); }
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
-      cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
-      dataUrl = cv.toDataURL('image/jpeg', 0.85);
-    }catch(e){ dataUrl = null; }
-    try{ URL.revokeObjectURL(objUrl); }catch(e){}
-    if(!dataUrl){ toast('写真を読み込めませんでした'); return; }
-    matSavePhoto(dataUrl);
+  if(!files.length) return;
+  const urls = [];
+  let idx = 0, failed = 0;
+  const step = function(){
+    if(idx >= files.length){
+      if(urls.length) matSavePhotos(urls, failed);
+      else toast('写真を読み込めませんでした');
+      return;
+    }
+    const f = files[idx++];
+    const objUrl = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = function(){
+      let dataUrl = null;
+      try{
+        const MAX = 1600;
+        let w = im.naturalWidth || im.width, hgt = im.naturalHeight || im.height;
+        if(w > MAX || hgt > MAX){ const s = MAX / Math.max(w, hgt); w = Math.round(w * s); hgt = Math.round(hgt * s); }
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
+        cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
+        dataUrl = cv.toDataURL('image/jpeg', 0.85);
+      }catch(e){ dataUrl = null; }
+      try{ URL.revokeObjectURL(objUrl); }catch(e){}
+      if(dataUrl) urls.push(dataUrl); else failed++;
+      step();
+    };
+    im.onerror = function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} failed++; step(); };
+    im.src = objUrl;
   };
-  im.onerror = function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} toast('写真を読み込めませんでした'); };
-  im.src = objUrl;
+  step();
 }
-function matSavePhoto(dataUrl){
-  MATADDS.push({
-    id: 'mt' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36),
-    img: { url: dataUrl },
-    title: '',
-    memo: '',
-    at: matNowISO()
+function matSavePhotos(urls, failed){
+  const base = Date.now();
+  const n = urls.length;
+  urls.forEach((dataUrl, i) => {
+    MATADDS.push({
+      id: 'mt' + (base + i).toString(36) + Math.floor(Math.random()*1e6).toString(36),
+      img: { url: dataUrl },
+      title: '',
+      memo: '',
+      at: new Date(base + (n - 1 - i) * 1000 + 9*3600*1000).toISOString().replace('Z', '+09:00')
+    });
   });
   matAddsSave();
   flushArtistRequests();
-  toast('資料に保存しました', 2600);
+  toast(n > 1? ('資料に' + n + '枚保存しました' + (failed? '（' + failed + '枚は読み込めませんでした）': '')): '資料に保存しました', 2600);
   renderMaterials();
 }
+function matSavePhoto(dataUrl){ matSavePhotos([dataUrl], 0); }
 /* v5.82.151: memos live on the zoom screen now (his call —
    the grid cards carry no button strip). A tap opens the
    photo; a double-tap opens it with the memo editor up; on
@@ -30871,7 +30887,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.160';
+const APP_VERSION = '5.82.161';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
