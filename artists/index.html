@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.183">
+<meta name="app-version" content="5.82.184">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -315,7 +315,13 @@ body #mktoolbar.slim .tbwrap{grid-template-rows:1fr; opacity:1; visibility:visib
    compact 3／mini 4／micro 5。画像は contain（全体表示）だと
    横向きで小さく見えたため、縦画面と同じ cover に戻した。
    あわせて横向きカードのキャプションを小型化した（名前・年・
-   余白を詰め、mini では年を落とす）。 */
+   余白を詰め、mini では年を落とす）。
+   v5.82.184: それでも実機では画像が細い帯状の切り抜きになり
+   作品と分からなかった（本人の実機写真）。横向きカードを
+   横組みに変えた：画像は左に固定幅（wide 150／def 96／
+   compact 62／mini 46／micro 36px、高さは段いっぱい）、
+   名前・年は右に並ぶ。cover の切り抜きがほぼ正方形の
+   枠にかかるようになり、帯状のスライスは解消する。 */
 body .grid.hflow{grid-template-columns:none; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; height:calc(100dvh - var(--hdrh, 48px) - 106px); overscroll-behavior-x:contain}
 body .grid.hflow::-webkit-scrollbar{display:none}
 body .grid.hflow.wide{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(1, minmax(0,1fr)); grid-auto-columns:328px}
@@ -323,11 +329,15 @@ body .grid.hflow.def{grid-template-columns:none; grid-auto-flow:column; grid-tem
 body .grid.hflow.compact{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(3, minmax(0,1fr)); grid-auto-columns:170px}
 body .grid.hflow.mini{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(4, minmax(0,1fr)); grid-auto-columns:136px}
 body .grid.hflow.micro{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(5, minmax(0,1fr)); grid-auto-columns:110px}
-body .grid.hflow > figure.work{align-self:stretch; height:100%; display:flex; flex-direction:column}
-body .grid.hflow figure.work .ph{flex:1 1 auto; aspect-ratio:auto; min-height:0}
+body .grid.hflow > figure.work{align-self:stretch; height:100%; display:flex; flex-direction:row}
+body .grid.hflow figure.work .ph{flex:none; aspect-ratio:auto; min-height:0; align-self:stretch; width:96px}
+body .grid.hflow.wide figure.work .ph{width:150px}
+body .grid.hflow.compact figure.work .ph{width:62px}
+body .grid.hflow.mini figure.work .ph{width:46px}
+body .grid.hflow.micro figure.work .ph{width:36px}
 body .grid.hflow figure.work .ph.noplate{aspect-ratio:auto; height:auto}
 body .grid.hflow figure.work .ph img{object-fit:cover}
-body .grid.hflow figure.work figcaption{flex:none; padding:4px 4px 2px}
+body .grid.hflow figure.work figcaption{flex:1 1 auto; min-width:0; padding:4px 4px 2px; display:flex; flex-direction:column; justify-content:center}
 body .grid.hflow figure.work .nm{font-size:13px; line-height:1.25}
 body .grid.hflow.compact figure.work .nm{font-size:11.5px}
 body .grid.hflow.mini figure.work .nm{font-size:10px}
@@ -13642,6 +13652,23 @@ syncUiCluster();
    scrollY is (showView save, backToListSync, dataset switch,
    the swipe path). */
 function lsGridEl(){ return document.querySelector('#listbody .grid.hflow'); }
+/* v5.82.184: the sideways grid's height is measured, not
+   computed. The calc() formula (100dvh - hdrh - 106px) left a
+   ~55px dead band under the grid on the user's iPhone (his
+   screenshots 2026-12-03: content ended at y=338 of 393) —
+   the device's dvh / header arithmetic does not match the
+   formula's assumptions. Measure the grid's top after layout
+   and stretch it to the window's bottom edge instead. The
+   inline height is cleared outside the landscape pack so a
+   stale value can never leak into portrait. */
+function fitHflow(){
+const g = lsGridEl(); if(!g) return;
+if(!lsPack()){ if(g.style.height) g.style.height = ''; return; }
+const top = g.getBoundingClientRect().top;
+const h = Math.max(120, Math.round(window.innerHeight - top - 6));
+g.style.height = h + 'px';
+}
+window.addEventListener('resize', ()=>{ try{ fitHflow(); }catch(e){} });
 function syncLsFilterBtn(){
 const b = $('lsFilterBtn'); if(!b) return;
 const n = (state.tags? state.tags.size: 0) + (favFilter? 1: 0) + (regionOn() !== 'all'? 1: 0);
@@ -13684,6 +13711,7 @@ document.querySelectorAll('.exgrid').forEach(g=>{
 if(view === 'detail'){ try{ renderDetail(); }catch(e){} }
 if(view === 'museum'){ try{ renderMuseum(); }catch(e){} }
 if(view === 'timeline'){ try{ tlBarPaint(); }catch(e){} }
+try{ fitHflow(); }catch(e){}
 }
 if(window.matchMedia){
 const _lsMq = window.matchMedia(LS_PACK_MQ);
@@ -17600,6 +17628,7 @@ ph._work = thumbOf(a);
 const span = ph.querySelector('.imgholder'); if(span){ span._work = ph._work; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, ph._work);}
 });
 lsObserveListGrid(body);
+try{ fitHflow(); }catch(e){}
 syncLsFilterBtn();
 }
 /* v5.82.182: in the sideways list grid the shared image
@@ -23543,7 +23572,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -31565,7 +31594,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.183';
+const APP_VERSION = '5.82.184';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
