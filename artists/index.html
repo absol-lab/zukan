@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.173">
+<meta name="app-version" content="5.82.174">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2679,6 +2679,8 @@ figure.work.actcard .ph img{object-fit:contain;} /* v5.82.85: specificity raised
 .caststar.on{color:var(--accent);}
 .actx{left:6px; right:auto;}
 .actgrid figure.work{ -webkit-touch-callout:none; }
+/* v5.82.174: actresses whose genre works are not collected yet get a blue frame */
+.actgrid figure.actcard.gwnone .ph{ box-shadow:0 0 0 2px #3f8cff; }
 .modelname{font-family:var(--serif); font-size:16.5px; font-weight:600; line-height:1.4;}
 .modelwho{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.55;}
 .modelpts{margin:6px 0 0; padding:0; list-style:none;}
@@ -25409,10 +25411,11 @@ function renderCharmActress(){
     const star = '<button class="actstar' + (on? ' on': '') + '" onclick="event.stopPropagation(); toggleActressCheck(\'' + m.id + '\')" aria-label="好き">' + (on? '★': '☆') + '</button>';
     const cap = '<figcaption><div class="nm">' + esc(m.name) + '</div>' + (age != null? '<div class="sub">' + age + '歳</div>': '') + '</figcaption>';
     const kana = meta.kana || '';
+    const gwNone = !(guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]) && guideData.actressGenreWorks[m.name].length);
     const ahide = actressQuery && !(()=>{ const fs = [normSearch(m.name), normSearch(kana)].filter(Boolean); return actressQuery.split(/\s+/).map(normSearch).filter(Boolean).every(t=> fs.some(x=> x.indexOf(t) >= 0) || romajiToKanaVariants(t).some(kv=>{ const nk = normSearch(kv); return nk && fs.some(x=> x.indexOf(nk) >= 0); })); })();
-    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
+    if(!m.img){ html += '<figure class="work actcard' + (on? ' on': '') + (gwNone? ' gwnone': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph noplate">' + noPhotoHTML() + star + '</div>' + cap + '</figure>'; return; }
     const w = keyWork(m.img, m.name); actWiring.push(w); actNames.push(m.name); actMembers.push(m);
-    html += '<figure class="work actcard' + (on? ' on': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
+    html += '<figure class="work actcard' + (on? ' on': '') + (gwNone? ' gwnone': '') + '" data-aname="' + esc(m.name) + '" data-akana="' + esc(kana) + '" data-aord="' + mord + '"' + (ahide? ' style="display:none"': '') + '><div class="ph">' + imgHTML(w, IMG_SIZE.thumb) + star + '</div>' + cap + '</figure>';
   });
   html += '</div>';
   html += '<div class="actrefreshwrap"><button class="actrefresh" onclick="toggleActressReqForm()">女優をリクエスト</button>'
@@ -31171,7 +31174,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.173';
+const APP_VERSION = '5.82.174';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
