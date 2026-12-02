@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.184">
+<meta name="app-version" content="5.82.185">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -321,23 +321,34 @@ body #mktoolbar.slim .tbwrap{grid-template-rows:1fr; opacity:1; visibility:visib
    横組みに変えた：画像は左に固定幅（wide 150／def 96／
    compact 62／mini 46／micro 36px、高さは段いっぱい）、
    名前・年は右に並ぶ。cover の切り抜きがほぼ正方形の
-   枠にかかるようになり、帯状のスライスは解消する。 */
+   枠にかかるようになり、帯状のスライスは解消する。
+   v5.82.185: 横組みも本人が却下（実機写真）。最終形は本人の
+   指示通り：カードは縦組みに戻し、画像の枠は全カード
+   横長で統一（段の高さから決まる共通の横長枠）、写真は
+   切り抜かず比率のまま枠内に収める（contain）。名前・年・
+   英名は作品の下に1行で並べる（読み仮名・記号・抜粋は
+   横向きでは落とす）。写真ごとの比率に合わせると縦長の
+   カードが生まれて棚が揃わないため、枠で統一する形。 */
 body .grid.hflow{grid-template-columns:none; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; height:calc(100dvh - var(--hdrh, 48px) - 106px); overscroll-behavior-x:contain}
 body .grid.hflow::-webkit-scrollbar{display:none}
 body .grid.hflow.wide{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(1, minmax(0,1fr)); grid-auto-columns:328px}
 body .grid.hflow.def{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(2, minmax(0,1fr)); grid-auto-columns:222px}
 body .grid.hflow.compact{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(3, minmax(0,1fr)); grid-auto-columns:170px}
-body .grid.hflow.mini{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(4, minmax(0,1fr)); grid-auto-columns:136px}
-body .grid.hflow.micro{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(5, minmax(0,1fr)); grid-auto-columns:110px}
-body .grid.hflow > figure.work{align-self:stretch; height:100%; display:flex; flex-direction:row}
-body .grid.hflow figure.work .ph{flex:none; aspect-ratio:auto; min-height:0; align-self:stretch; width:96px}
-body .grid.hflow.wide figure.work .ph{width:150px}
-body .grid.hflow.compact figure.work .ph{width:62px}
-body .grid.hflow.mini figure.work .ph{width:46px}
-body .grid.hflow.micro figure.work .ph{width:36px}
+body .grid.hflow.mini{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(4, minmax(0,1fr)); grid-auto-columns:112px}
+body .grid.hflow.micro{grid-template-columns:none; grid-auto-flow:column; grid-template-rows:repeat(5, minmax(0,1fr)); grid-auto-columns:88px}
+body .grid.hflow > figure.work{align-self:stretch; height:100%; display:flex; flex-direction:column}
+body .grid.hflow figure.work .ph{flex:1 1 auto; aspect-ratio:auto; min-height:0; width:auto; align-self:stretch}
 body .grid.hflow figure.work .ph.noplate{aspect-ratio:auto; height:auto}
-body .grid.hflow figure.work .ph img{object-fit:cover}
-body .grid.hflow figure.work figcaption{flex:1 1 auto; min-width:0; padding:4px 4px 2px; display:flex; flex-direction:column; justify-content:center}
+body .grid.hflow figure.work .ph img{object-fit:contain}
+body .grid.hflow figure.work figcaption{flex:none; display:flex; flex-direction:row; align-items:baseline; gap:8px; padding:4px 4px 3px; overflow:hidden}
+body .grid.hflow figure.work figcaption > div{white-space:nowrap}
+body .grid.hflow figure.work .nm{flex:0 1 auto; min-width:0}
+body .grid.hflow figure.work .yrs{flex:none}
+body .grid.hflow figure.work .sub{flex:0 1 auto; min-width:0; overflow:hidden}
+body .grid.hflow figure.work .fkana, body .grid.hflow figure.work .fsyms, body .grid.hflow figure.work .lvid, body .grid.hflow figure.work .snip{display:none}
+body .grid.hflow.mini figure.work figcaption, body .grid.hflow.micro figure.work figcaption{padding:2px 2px 1px}
+body .grid.hflow.mini figure.work .cardfav{width:20px; height:20px; min-width:20px; min-height:20px; font-size:11px; line-height:20px; top:1px; right:1px}
+body .grid.hflow.micro figure.work .cardfav{width:14px; height:14px; min-width:14px; min-height:14px; font-size:8.5px; line-height:14px; top:0; right:0}
 body .grid.hflow figure.work .nm{font-size:13px; line-height:1.25}
 body .grid.hflow.compact figure.work .nm{font-size:11.5px}
 body .grid.hflow.mini figure.work .nm{font-size:10px}
@@ -23572,7 +23583,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -31594,7 +31605,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.184';
+const APP_VERSION = '5.82.185';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
