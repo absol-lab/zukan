@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.180">
+<meta name="app-version" content="5.82.181">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -168,13 +168,13 @@ a{color:var(--accent);}
    go position:fixed themselves with explicit tops, so nothing
    double-counts. */
 header.top{position:fixed; top:0; left:0; right:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line);}
-.toprow{display:flex; align-items:center; gap:5px; padding:calc(env(safe-area-inset-top, 0px) + 10px) 10px 4px; max-width:720px; margin:0 auto;}
+.toprow{display:flex; align-items:center; gap:3px; padding:calc(env(safe-area-inset-top, 0px) + 10px) 10px 4px; max-width:720px; margin:0 auto;}
 h1.appname{font-family:var(--sans); font-size:16px; font-weight:700; letter-spacing:.02em; margin:0; white-space:nowrap; flex:none;}
 /* v2.49: sync status dot, the diary app's exact pattern (8px circle
    beside the title; green #46a758 = connected & no error, red
    #e5484d = disconnected or error) — always visible in the header
    so an unnoticed disconnect cannot happen again. */
-#syncdot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:3px; background:#e5484d; vertical-align:2px; flex:none;}
+#syncdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#e5484d; vertical-align:2px; flex:none;}
 .topcount{font-size:12px; color:var(--muted); white-space:nowrap; flex:none;}
 .topsp{flex:1;}
 button.txtbtn{background:none; border:none; font-size:13px; letter-spacing:.06em; color:var(--accent); font-weight:600; padding:6px 4px;}
@@ -200,9 +200,34 @@ button.txtbtn{background:none; border:none; font-size:13px; letter-spacing:.06em
    pill's rect never moves and its self-heal guard stays calm. */
 body.notifopen #pillnav{opacity:0; pointer-events:none;}
 #navEx.on, #navTimeline.on, #navBiz.on, #navGuide.on{background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600;}
-#syncbar{display:block; width:100%; background:none; border:none; text-align:center; font-size:13px; color:var(--muted); padding:0 16px 6px; min-height:1.2em; letter-spacing:.03em; font-family:inherit; cursor:pointer;}
+/* v5.82.181: the sync status moved up into the title row (his
+   idea: put the 同期済み display on the same line as 作家図鑑
+   and pack the band further). #syncbar keeps its id, its
+   innerHTML writer (renderSyncStatus) and its tap handler —
+   only the box changed: inline in .toprow, one line, allowed
+   to shrink with an ellipsis so a long state (error text) can
+   never wrap or break the row. */
+#syncbar{display:block; background:none; border:none; text-align:left; font-size:11px; color:var(--muted); padding:2px; min-height:0; letter-spacing:.02em; font-family:inherit; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto;}
 #syncbar .err{color:var(--danger);}
 #syncbar .sbhint{color:var(--accent);}
+/* v5.82.181: on narrow screens the tap hint gives its width to
+   the state label itself (the dot + label carry the state; the
+   full text, incl. error detail, lives in the settings Drive
+   panel). The separator lives inside .sbhint so hiding it
+   leaves no dangling ' ・ '. Wide screens and landscape keep
+   the hint. */
+@media (max-width: 560px){
+#syncbar .sbhint{display:none}
+/* and the row gives the label a few more px: tighter side
+   padding, the 15px title size landscape already uses, and
+   no letter-spacing on the status — the everyday labels
+   (同期済み（HH:MM）/ 接続済み（中継・未同期）) then fit whole.
+   Only the pathological ones (never-connected, long error
+   strings) still ellipsize. */
+.toprow{padding-left:8px; padding-right:8px}
+h1.appname{font-size:15px}
+#syncbar{font-size:10.5px; letter-spacing:0; padding-left:0; padding-right:0}
+}
 /* v5.82.178: 横向き（ランドスケープ）の電話では固定ヘッダーを
    上に詰める（彼の指摘：一番上の黒い帯がもっと上に詰めれる
    はず）。縦向きには一切触らない。帯が縮めば --hdrh は JS が
@@ -211,7 +236,7 @@ body.notifopen #pillnav{opacity:0; pointer-events:none;}
 #verBadge{display:none}
 .toprow{padding-top:calc(env(safe-area-inset-top, 0px) + 3px); padding-bottom:1px}
 h1.appname{font-size:15px}
-#syncbar{font-size:12px; padding-bottom:3px; min-height:0}
+#syncbar{font-size:12px}
 /* v5.82.179: 横向き全体版——幅を広げ、下部ピルを左レールにし、
    グリッドの列数を増やす。body 接頭辞は、このブロックより
    後ろで定義される素のルール（main／#pillnav／.grid 等）に
@@ -3234,12 +3259,12 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
   <div class="toprow">
     <h1 class="appname" id="appname">作家図鑑</h1><span id="syncdot" title="Drive同期の状態（緑＝接続OK／赤＝未接続・エラー）"></span>
     <span class="topcount" id="topcount"></span>
+    <button id="syncbar" onclick="onSyncBarTap()"><span>読み込み中…</span></button>
     <span class="topsp"></span>
     <button class="txtbtn" id="navHumor" onclick="openHumor()" aria-label="人間的魅力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 14.2Q12 17.4 15.8 14.2"/></svg></button>
     <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></button>
     <button class="txtbtn" id="navHub" onclick="openHub()" aria-label="メニュー（通知・アートビジネス・制作ガイド・年表・系譜・作家の言葉）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
   </div>
-  <button id="syncbar" onclick="onSyncBarTap()"><span>読み込み中…</span></button>
 </header>
 
 <main id="viewList">
@@ -23377,7 +23402,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全835人中563人。残り272人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,078点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -29840,9 +29865,9 @@ function renderSyncStatus(){
   if(bar){
     let hint = '';
     if(!appSyncRunning){
-      if(cur.cls==='err') hint = ' ・ <span class="sbhint">タップで再試行</span>';
-      else if(getValidToken() || relayReady()) hint = ' ・ <span class="sbhint">タップで再同期</span>';
-      else hint = ' ・ <span class="sbhint">タップで接続</span>';
+      if(cur.cls==='err') hint = '<span class="sbhint"> ・ タップで再試行</span>';
+      else if(getValidToken() || relayReady()) hint = '<span class="sbhint"> ・ タップで再同期</span>';
+      else hint = '<span class="sbhint"> ・ タップで接続</span>';
     }
     bar.innerHTML = '<span class="'+cur.cls+'">'+esc(cur.label)+'</span>'+hint;
   }
@@ -31392,7 +31417,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.180';
+const APP_VERSION = '5.82.181';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
