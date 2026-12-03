@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.188">
+<meta name="app-version" content="5.82.189">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1384,6 +1384,16 @@ h3.subhead:first-child{margin-top:8px;}
    ships in this file: it is fetched from the Drive-side
    book-digests.json (see xLoadDigests). */
 #digestreader{position:fixed; inset:0; z-index:700; background:var(--bg); display:flex; flex-direction:column;}
+/* v5.82.189: genre-edit popup (long-press a genre work card) */
+#gweditpop{position:fixed; inset:0; z-index:800;}
+#gweditpop .gwedbackdrop{position:absolute; inset:0; background:rgba(0,0,0,.45);}
+#gweditpop .gwedsheet{position:absolute; left:0; right:0; bottom:0; max-height:78dvh; display:flex; flex-direction:column; background:var(--bg); border-top:1px solid var(--line); border-radius:16px 16px 0 0; padding:14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -12px 32px rgba(0,0,0,.35);}
+#gweditpop .gwedcode{font-weight:700; color:var(--accent); font-size:14px;}
+#gweditpop .gwedtitle{font-size:12px; color:var(--muted); margin:2px 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+#gweditpop .gwedlist{overflow-y:auto; -webkit-overflow-scrolling:touch;}
+#gweditpop .gwedrow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:15px; -webkit-touch-callout:none; user-select:none; touch-action:manipulation; cursor:pointer;}
+#gweditpop .gwedrow input{width:22px; height:22px; accent-color:var(--accent); flex:none;}
+#gweditpop .gweddone{margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font-size:15px; -webkit-touch-callout:none; user-select:none; touch-action:manipulation;}
 #digestreader.hidden{display:none;}
 #digestreader .drhead{flex:none; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; display:flex; align-items:center;}
 #digestreader .drbody{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 16px calc(22px + env(safe-area-inset-bottom));}
@@ -25840,7 +25850,7 @@ function actressDetailSection(m, all, mainImg, activeTab){
     });
     html += '</div>';
   } else {
-    const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+    const gw = actressGwFor(m.name);
     const g = gw[activeTab];
     actressGwItems = [];
     html += '<div class="grid ' + actressMode + ' actgrid" style="margin-top:12px">';
@@ -25849,7 +25859,7 @@ function actressDetailSection(m, all, mainImg, activeTab){
       if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
       actressGwItems.push(it);
       const gwi = actressGwItems.length - 1;
-      html += '<figure class="work actcard"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+      html += '<figure class="work actcard" data-gwi="' + gwi + '"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
     });
     html += '</div>';
   }
@@ -25880,7 +25890,7 @@ function setActressGenreTab(t){
   const body = document.getElementById('actsecbody');
   const m = actressDetailMember;
   if(!body || !m){ renderHumor(); return; }
-  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+  const gw = actressGwFor(m.name);
   const eff = (t === 'photo' || (typeof t === 'number' && gw[t]))? t: (gw.length? 0: 'photo');
   const strip = document.querySelector('#viewHumor .detailhead .dtabs');
   if(strip){ const btns = strip.querySelectorAll('button'); btns.forEach((b, i)=>{ const on = (eff === 'photo')? (i === btns.length - 1): (i === eff); b.classList.toggle('on', !!on); }); if(strip._fadeUpd) strip._fadeUpd(); }
@@ -26039,9 +26049,88 @@ function renderCharmActress(){
    name-keyed Drive fileIds), a 好き toggle and the missav
    button. One photo alone does not tell him enough (his
    words), so the gallery is the point of the sheet. */
+/* v5.82.189: long-press a work in an actress's genre list to edit
+   which of his genres it belongs to. The popup lists ALL 28 genres
+   with checkboxes; memberships are stored on-device
+   (zukan.actressgwedit.v1 = {name: {CODE: [genre,...]}}) and merged
+   over the shipped data by actressGwFor, so the shipped shelves stay
+   the base and his edits ride on top. */
+const ACTRESS_GENRES_ALL = ['乳首責め','姉','妹','媚薬','快楽堕ち','痴女','誘惑','NTR','逆NTR','浮気不倫','尺八','小悪魔','発情','乳首舐め騎乗位','射精管理','わからせ','奉仕','甘々','オナホ','家庭教師','先輩','後輩','同窓会','サークル','中出し','ナース','エステ','上司'];
+let actressGwLpAt = 0;
+function actressGwEditsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressgwedit.v1') || '{}'); return (j && typeof j === 'object')? j: {}; }catch(e){ return {}; } }
+function actressGwEditsSet(o){ try{ localStorage.setItem('zukan.actressgwedit.v1', JSON.stringify(o)); }catch(e){} }
+function actressGwBase(name){ return (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[name]))? guideData.actressGenreWorks[name]: []; }
+function actressGwFor(name){
+  const base = actressGwBase(name);
+  const edits = (actressGwEditsGet()[name]) || {};
+  if(!Object.keys(edits).length) return base;
+  const itemByCode = {};
+  base.forEach(g=> (g.items || []).forEach(it=>{ const c = (it.code || '').toUpperCase(); if(c && !itemByCode[c]) itemByCode[c] = it; }));
+  const out = [];
+  ACTRESS_GENRES_ALL.forEach(genre=>{
+    const items = [];
+    base.forEach(g=>{ if(g.genre !== genre) return; (g.items || []).forEach(it=>{ const c = (it.code || '').toUpperCase(); if(!(c in edits)) items.push(it); }); });
+    Object.keys(edits).forEach(c=>{ if(edits[c].indexOf(genre) >= 0 && itemByCode[c]) items.push(itemByCode[c]); });
+    if(items.length) out.push({ genre: genre, items: items });
+  });
+  return out;
+}
+function actressGwGenresOf(name, code){
+  const c = (code || '').toUpperCase(); const set = [];
+  actressGwFor(name).forEach(g=>{ if((g.items || []).some(it=> (it.code || '').toUpperCase() === c)) set.push(g.genre); });
+  return set;
+}
+let actressGwEditCtx = null;
+function openActressGwEdit(gwi){
+  const m = actressDetailMember; const it = actressGwItems[gwi];
+  if(!m || !it) return;
+  actressGwLpAt = Date.now();
+  const code = (it.code || '').toUpperCase();
+  actressGwEditCtx = { name: m.name, code: code, set: actressGwGenresOf(m.name, code) };
+  let pop = document.getElementById('gweditpop');
+  if(pop) pop.remove();
+  pop = document.createElement('div'); pop.id = 'gweditpop';
+  const rows = ACTRESS_GENRES_ALL.map(g=> '<label class="gwedrow"><span>' + esc(g) + '</span><input type="checkbox" data-g="' + esc(g) + '"' + (actressGwEditCtx.set.indexOf(g) >= 0? ' checked': '') + '></label>').join('');
+  pop.innerHTML = '<div class="gwedbackdrop" onclick="closeActressGwEdit()"></div><div class="gwedsheet"><div class="gwedhead"><div class="gwedcode">' + esc(code) + '</div><div class="gwedtitle">' + esc(it.title || '') + '</div></div><div class="gwedlist">' + rows + '</div><button class="gweddone" onclick="closeActressGwEdit()">完了</button></div>';
+  document.body.appendChild(pop);
+  pop.querySelectorAll('input[type=checkbox]').forEach(cb=> cb.addEventListener('change', ()=> toggleActressGwGenre(cb.getAttribute('data-g'), cb.checked)));
+}
+function toggleActressGwGenre(genre, on){
+  const ctx = actressGwEditCtx; if(!ctx) return;
+  const i = ctx.set.indexOf(genre);
+  if(on && i < 0) ctx.set.push(genre);
+  if(!on && i >= 0) ctx.set.splice(i, 1);
+  ctx.set = ACTRESS_GENRES_ALL.filter(g=> ctx.set.indexOf(g) >= 0);
+  const baseSet = []; actressGwBase(ctx.name).forEach(g=>{ if((g.items || []).some(it=> (it.code || '').toUpperCase() === ctx.code)) baseSet.push(g.genre); });
+  const edits = actressGwEditsGet();
+  const same = baseSet.length === ctx.set.length && baseSet.every(g=> ctx.set.indexOf(g) >= 0);
+  if(same){ if(edits[ctx.name]) delete edits[ctx.name][ctx.code]; }
+  else { if(!edits[ctx.name]) edits[ctx.name] = {}; edits[ctx.name][ctx.code] = ctx.set.slice(); }
+  if(edits[ctx.name] && !Object.keys(edits[ctx.name]).length) delete edits[ctx.name];
+  actressGwEditsSet(edits);
+}
+function closeActressGwEdit(){
+  const pop = document.getElementById('gweditpop'); if(pop) pop.remove();
+  actressGwEditCtx = null;
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
+/* delegated long-press on genre work cards */
+(function(){
+  let timer = null;
+  const clear = ()=>{ if(timer){ clearTimeout(timer); timer = null; } };
+  document.addEventListener('pointerdown', e=>{
+    const f = e.target && e.target.closest? e.target.closest('#actsecbody figure[data-gwi]'): null;
+    if(!f) return;
+    clear();
+    const gwi = parseInt(f.getAttribute('data-gwi'), 10);
+    timer = setTimeout(()=>{ timer = null; openActressGwEdit(gwi); }, 550);
+  }, { passive: true });
+  ['pointerup','pointercancel','pointermove'].forEach(ev=> document.addEventListener(ev, clear, { passive: true }));
+  document.addEventListener('contextmenu', e=>{ if(e.target && e.target.closest && e.target.closest('#actsecbody figure[data-gwi]')) e.preventDefault(); });
+})();
 let actressGwItems = [];
-function actressGenreZoom(i){ const it = actressGwItems[i]; if(!it || !it.img) return; openViewer([keyWork(it.img, it.title || it.code || '')], 0, null); }
-function actressGenreOpen(url){
+function actressGenreZoom(i){ if(Date.now() - actressGwLpAt < 900) return; const it = actressGwItems[i]; if(!it || !it.img) return; openViewer([keyWork(it.img, it.title || it.code || '')], 0, null); }
+function actressGenreOpen(url){ if(Date.now() - actressGwLpAt < 900) return;
   if(!url) return;
   location.href = 'brave://open-url?url=' + encodeURIComponent(url) + '&private=true';
   setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(url, '_blank'); }, 1200);
@@ -26074,7 +26163,7 @@ function renderActressDetail(m, subSeg, checks){
   if(meta.debut) rows.push(['デビュー', String(meta.debut).slice(0, 4) + '年']);
   const on = !!checks[m.id];
   const actWiring = [], actNames = [], actMembers = [], actImgs = [];
-  const gw = (guideData && guideData.actressGenreWorks && Array.isArray(guideData.actressGenreWorks[m.name]))? guideData.actressGenreWorks[m.name]: [];
+  const gw = actressGwFor(m.name);
   let activeTab = 'photo';
   if(gw.length){ activeTab = (actressGenreTab === 'photo' || (typeof actressGenreTab === 'number' && gw[actressGenreTab]))? actressGenreTab: 0; }
   let html = subSeg
@@ -31806,7 +31895,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.188';
+const APP_VERSION = '5.82.189';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
