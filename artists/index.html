@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.206">
+<meta name="app-version" content="5.82.207">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -169,13 +169,17 @@ a{color:var(--accent);}
    double-counts. */
 header.top{position:fixed; top:0; left:0; right:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line);}
 .toprow{display:flex; align-items:center; gap:3px; padding:calc(env(safe-area-inset-top, 0px) + 10px) 10px 4px; max-width:720px; margin:0 auto;}
-h1.appname{font-family:var(--sans); font-size:16px; font-weight:700; letter-spacing:.02em; margin:0; white-space:nowrap; flex:none;}
+h1.appname{font-family:var(--sans); font-size:19px; font-weight:700; letter-spacing:.12em; margin:0; white-space:nowrap; flex:none;}
 /* v2.49: sync status dot, the diary app's exact pattern (8px circle
    beside the title; green #46a758 = connected & no error, red
    #e5484d = disconnected or error) — always visible in the header
    so an unnoticed disconnect cannot happen again. */
 #syncdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#e5484d; vertical-align:2px; flex:none;}
 .topcount{font-size:12px; color:var(--muted); white-space:nowrap; flex:none;}
+/* v5.82.207: the gold subtitle beside the wordmark — Musilabo's
+   header format transplanted (his call: 左上のタイトルを
+   Arcanum に、フォーマットはいいところ取りで揃える). */
+.appsub{font-family:var(--sans); font-size:11px; font-weight:700; letter-spacing:.22em; color:var(--accent); white-space:nowrap; flex:none;}
 .topsp{flex:1;}
 button.txtbtn{background:none; border:none; font-size:13px; letter-spacing:.06em; color:var(--accent); font-weight:600; padding:6px 4px;}
 #navEx, #navTimeline, #navReqNotif, #navBiz, #navGuide{border:1px solid var(--line); background:var(--bg2); border-radius:999px; padding:7px 12px; font-size:12.5px; color:var(--text); font-weight:400; letter-spacing:.06em; white-space:nowrap; flex:none;}
@@ -224,8 +228,13 @@ body.notifopen #pillnav{opacity:0; pointer-events:none;}
    (同期済み（HH:MM）/ 接続済み（中継・未同期）) then fit whole.
    Only the pathological ones (never-connected, long error
    strings) still ellipsize. */
-.toprow{padding-left:8px; padding-right:8px}
-h1.appname{font-size:15px}
+.toprow{padding-left:8px; padding-right:8px; gap:2px}
+h1.appname{font-size:17px; letter-spacing:.10em}
+.appsub{font-size:10px; letter-spacing:.16em}
+/* v5.82.207: on narrow screens the header count gives its width
+   to the sync label — Musilabo carries no count in its header
+   either, and the same roster number stands above the grid. */
+.topcount{display:none}
 #syncbar{font-size:10.5px; letter-spacing:0; padding-left:0; padding-right:0}
 }
 /* v5.82.178: 横向き（ランドスケープ）の電話では固定ヘッダーを
@@ -235,7 +244,7 @@ h1.appname{font-size:15px}
 @media (orientation: landscape) and (max-height: 500px){
 #verBadge{display:none}
 .toprow{padding-top:calc(env(safe-area-inset-top, 0px) + 3px); padding-bottom:1px}
-h1.appname{font-size:15px}
+h1.appname{font-size:16px}
 #syncbar{font-size:12px}
 /* v5.82.179: 横向き全体版——幅を広げ、下部ピルを左レールにし、
    グリッドの列数を増やす。body 接頭辞は、このブロックより
@@ -2721,7 +2730,7 @@ button.zseg.on{background:var(--accent); color:var(--bg); border-color:var(--acc
    so display type follows the font setting like reading text.
    Weights soften where Mincho carries the size on its own
    (800-weight Mincho turns blobby). */
-h1.appname{font-family:var(--headfont); font-weight:700; letter-spacing:.07em;}
+h1.appname{font-family:var(--sans); font-weight:700; letter-spacing:.12em;}
 .dname{font-family:var(--headfont);}
 figure.work .nm{font-family:var(--headfont);}
 figure.work .yrs{font-family:var(--headfont); letter-spacing:.05em;}
@@ -3427,7 +3436,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <div id="veil" aria-hidden="true"></div>
 <header class="top">
   <div class="toprow">
-    <h1 class="appname" id="appname">作家図鑑</h1><span id="syncdot" title="Drive同期の状態（緑＝接続OK／赤＝未接続・エラー）"></span>
+    <h1 class="appname" id="appname">Arcanum</h1><span id="syncdot" title="Drive同期の状態（緑＝接続OK／赤＝未接続・エラー）"></span><span class="appsub" id="appsub">ART ATLAS</span>
     <span class="topcount" id="topcount"></span>
     <button id="syncbar" onclick="onSyncBarTap()"><span>読み込み中…</span></button>
     <span class="topsp"></span>
@@ -13413,10 +13422,10 @@ const isListReturn = v==='list' && !!prev && prev!=='list';
 updatePill();
 syncBizBar(v);
 /* v2.48: entering その他 renames the header; leaving restores it */
-if(v==='settings'){ $('appname').textContent = 'その他'; $('topcount').textContent = ''; }
-else if(v==='biz' || v==='bizch' || v==='bizp'){ $('appname').textContent = 'アートビジネス'; $('topcount').textContent = ''; }
-else if(v==='makers' || v==='makerdetail'){ $('appname').textContent = '立役者図鑑'; $('topcount').textContent = (typeof xMakerCountText==='function')? xMakerCountText(): ''; }
-else if(v==='size'){ $('appname').textContent = 'サイズ別'; $('topcount').textContent = ''; }
+if(v==='settings'){ $('appname').textContent = 'その他'; $('topcount').textContent = ''; hdrSub(false); }
+else if(v==='biz' || v==='bizch' || v==='bizp'){ $('appname').textContent = 'アートビジネス'; $('topcount').textContent = ''; hdrSub(false); }
+else if(v==='makers' || v==='makerdetail'){ $('appname').textContent = 'Arcanum'; $('topcount').textContent = (typeof xMakerCountText==='function')? xMakerCountText(): ''; hdrSub(true); }
+else if(v==='size'){ $('appname').textContent = 'サイズ別'; $('topcount').textContent = ''; hdrSub(false); }
 else updateHeader();
 if(v==='list' && (listDirty || listRenderedQuery !== state.query)) renderList(); /* v27.7: a clean list is reused exactly as left — nodes, images, heights */
 /* v27.7: for a list return, the toolbar fold is (re)computed
@@ -15865,6 +15874,11 @@ function openTimeline(){
 if(view==='timeline') return;
 showView('timeline');
 }
+/* v5.82.207: the header wordmark is the app name on every book
+   view (Musilabo format: wordmark + sync dot + gold subtitle);
+   the functional pages keep their own names and hide the
+   subtitle. */
+function hdrSub(show){ const s = $('appsub'); if(s) s.style.display = show? '': 'none'; }
 function updateHeader(){
 /* v5.82.15: the ☺︎ humour button belongs to the artists book
    only — designers records carry no humor field, so the button
@@ -15875,8 +15889,8 @@ const niBtn = $('navInsta'); if(niBtn) niBtn.style.display = (DS==='artists')? '
    header carries the view's own name (user's instruction), whatever
    path refreshes the header. */
 syncTimelineBtn();
-if(view==='settings'){ $('appname').textContent = 'その他'; $('topcount').textContent = ''; return; }
-if(view==='biz' || view==='bizch' || view==='bizp'){ $('appname').textContent = 'アートビジネス'; $('topcount').textContent = ''; return; }
+if(view==='settings'){ $('appname').textContent = 'その他'; $('topcount').textContent = ''; hdrSub(false); return; }
+if(view==='biz' || view==='bizch' || view==='bizp'){ $('appname').textContent = 'アートビジネス'; $('topcount').textContent = ''; hdrSub(false); return; }
 /* v32.17.0 (fix 4): the makers views own their header too.
    showView has carried this branch since v32.4.0, but
    updateHeader — called by the swipe-commit path and the
@@ -15884,8 +15898,8 @@ if(view==='biz' || view==='bizch' || view==='bizp'){ $('appname').textContent = 
    makers list via a swipe reverted the header to the current
    dataset's book (his 2026-11-16 23:24 screenshot: makers
    sections under a デザイナー図鑑・全240名 header). */
-if(view==='makers' || view==='makerdetail'){ $('appname').textContent = '立役者図鑑'; $('topcount').textContent = (typeof xMakerCountText==='function')? xMakerCountText(): ''; return; }
-$('appname').textContent = CONFIG.appName;
+if(view==='makers' || view==='makerdetail'){ $('appname').textContent = 'Arcanum'; $('topcount').textContent = (typeof xMakerCountText==='function')? xMakerCountText(): ''; hdrSub(true); return; }
+$('appname').textContent = 'Arcanum'; hdrSub(true);
 /* v2.30: the header count is shared chrome too. It used to be written
    only by renderList, so a dataset switch landing directly on a
    remembered detail view left the OTHER dataset's count in the
@@ -32321,7 +32335,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.206';
+const APP_VERSION = '5.82.207';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32633,7 +32647,7 @@ function themePreviewHTML(){
   const mock = '<div class="tp-card"><div class="tp-imgx"></div><div class="tp-nm">作家名</div><div class="tp-yr">1900–1970</div><div class="tp-tags"><span>タグ</span></div></div>';
   const cards = picks.length? picks.map(card).join(''): mock + mock + mock;
   return '<div class="themeprev" data-theme="' + escA(t.id) + '">'
-    + '<div class="tp-head"><span class="tp-title">' + (DS === 'designers'? 'デザイナー図鑑': '作家図鑑') + '</span><span class="tp-ver">v' + APP_VERSION + '</span><span class="tp-bell">' + SICON.bell + '</span></div>'
+    + '<div class="tp-head"><span class="tp-title">Arcanum</span><span class="tp-ver">v' + APP_VERSION + '</span><span class="tp-bell">' + SICON.bell + '</span></div>'
     + '<div class="tp-search">名前・読み・タグで検索</div>'
     + '<div class="tp-cards">' + cards + '</div>'
     + '<div class="tp-nav"><span class="on">作家</span><span>展示</span><span>年表</span><span>ガイド</span><span>その他</span></div>'
