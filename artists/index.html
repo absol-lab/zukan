@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.207">
+<meta name="app-version" content="5.82.208">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -174,7 +174,11 @@ h1.appname{font-family:var(--sans); font-size:19px; font-weight:700; letter-spac
    beside the title; green #46a758 = connected & no error, red
    #e5484d = disconnected or error) — always visible in the header
    so an unnoticed disconnect cannot happen again. */
-#syncdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#e5484d; vertical-align:2px; flex:none;}
+#syncdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:#e5484d; vertical-align:2px; flex:none; cursor:pointer;}
+/* v5.82.208: while syncing, the dot breathes — a soft fade in
+   and out, never a hard blink (his spec, both apps share it). */
+@keyframes syncpulse{0%,100%{opacity:1}50%{opacity:.3}}
+#syncdot.pulsing{animation:syncpulse 2.2s ease-in-out infinite;}
 .topcount{font-size:12px; color:var(--muted); white-space:nowrap; flex:none;}
 /* v5.82.207: the gold subtitle beside the wordmark — Musilabo's
    header format transplanted (his call: 左上のタイトルを
@@ -228,13 +232,8 @@ body.notifopen #pillnav{opacity:0; pointer-events:none;}
    (同期済み（HH:MM）/ 接続済み（中継・未同期）) then fit whole.
    Only the pathological ones (never-connected, long error
    strings) still ellipsize. */
-.toprow{padding-left:8px; padding-right:8px; gap:2px}
-h1.appname{font-size:17px; letter-spacing:.10em}
-.appsub{font-size:10px; letter-spacing:.16em}
-/* v5.82.207: on narrow screens the header count gives its width
-   to the sync label — Musilabo carries no count in its header
-   either, and the same roster number stands above the grid. */
-.topcount{display:none}
+.toprow{padding-left:8px; padding-right:8px}
+h1.appname{font-size:18px}
 #syncbar{font-size:10.5px; letter-spacing:0; padding-left:0; padding-right:0}
 }
 /* v5.82.178: 横向き（ランドスケープ）の電話では固定ヘッダーを
@@ -3436,9 +3435,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <div id="veil" aria-hidden="true"></div>
 <header class="top">
   <div class="toprow">
-    <h1 class="appname" id="appname">Arcanum</h1><span id="syncdot" title="Drive同期の状態（緑＝接続OK／赤＝未接続・エラー）"></span><span class="appsub" id="appsub">ART ATLAS</span>
+    <h1 class="appname" id="appname">Arcanum</h1><span id="syncdot" onclick="onSyncBarTap()" title="Drive同期の状態（緑＝同期済み／赤＝未接続・エラー／明滅＝同期中）"></span><span class="appsub" id="appsub">ART ATLAS</span>
     <span class="topcount" id="topcount"></span>
-    <button id="syncbar" onclick="onSyncBarTap()"><span>読み込み中…</span></button>
     <span class="topsp"></span>
     <button class="txtbtn" id="navHumor" onclick="openHumor()" aria-label="人間的魅力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 14.2Q12 17.4 15.8 14.2"/></svg></button>
     <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></button>
@@ -30765,11 +30763,14 @@ function onSyncBarTap(){
 function renderSyncStatus(){
   const dot = $('syncdot');
   if(dot){
-    /* diary semantics: green only with a live token and no error on
-       either dataset; red covers disconnected AND error, so the one
-       glance the user asked for never reads green on a broken link */
+    /* v5.82.208: the dot alone carries the state (Musilabo format,
+       his call — the header text bar is gone): green = synced,
+       red = not synced or error, red breathing softly = syncing.
+       Tapping the dot keeps the old bar's job (connect / re-sync /
+       retry). The settings Drive panel keeps the detailed text. */
     const ok = (!!getValidToken() || relayReady()) && CTX.artists.syncStatus!=='error' && CTX.designers.syncStatus!=='error';
-    dot.style.background = ok? '#46a758': '#e5484d';
+    if(appSyncRunning){ dot.style.background = '#e5484d'; dot.classList.add('pulsing'); dot.title = '同期中…'; }
+    else { dot.classList.remove('pulsing'); dot.style.background = ok? '#46a758': '#e5484d'; dot.title = ok? '同期済み（タップで再同期）': '未接続・エラー（タップで接続／再試行）'; }
   }
   const cur = ctxStatus(DS);
   const bar = $('syncbar');
@@ -32335,7 +32336,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.207';
+const APP_VERSION = '5.82.208';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
