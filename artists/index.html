@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.202">
+<meta name="app-version" content="5.82.203">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -12060,8 +12060,11 @@ function openWorksViewer(a, work){
   if(!a) return;
   const vl = worksViewerList(a);
   let ix = work? vl.indexOf(work): 0;
+  /* v5.82.203: callers may pass a bkW copy (plate-substituted);
+     fall back to matching by file so the tapped work still opens. */
+  if(ix < 0 && work && work.file) ix = vl.findIndex(x=> x && x.file === work.file);
   if(ix < 0) ix = 0;
-  openViewer(vl, ix, a.id);
+  openViewer(vl.map(bkW), ix, a.id);
 }
 function openWorksViewerAt(aid, dispIdx){
   const a = artistById(aid); if(!a) return;
@@ -19267,7 +19270,7 @@ function refreshWorksPanel(){
   const v = $('viewDetail');
   const panel = (a && v)? v.querySelector('[data-dtab="works"]'): null;
   if(!a || !panel || view !== 'detail'){ renderDetail(); return; }
-  const ws = displayWorks(a);
+  const ws = displayWorks(a).map(bkW);
   panel.innerHTML = buildWorksPanelHTML(a, ws);
   wireWorkTiles(panel, a, ws, workSeriesKeyOf(a));
   startWorksFill();
@@ -19284,10 +19287,14 @@ const a = artistById(state.detailId); if(!a){ showView('list'); return;}
    here, once. Designers are never held (the flag is
    artists-only and this gate also keys on the dataset). */
 if(DS==='artists' && isHeld(a)){ renderHeldDetail(a); return; }
-const ws = displayWorks(a);
+/* v5.82.203: on the artist page too, a work/drawing with a plate
+   (the trimmed, perspective-corrected cut) shows the plate —
+   the same rule as the book (bkW). Only records that carry a
+   plate field are affected. */
+const ws = displayWorks(a).map(bkW);
 /* v30.6: drawings （ドローイング) — shown as their own tab right
    after 作品， only for artists who have at least one. */
-const dws = drawingsOf(a);
+const dws = drawingsOf(a).map(bkW);
 /* v32.15.0: this artist's exhibitions (artists book only —
    exhibitionsOfArtist gates on DS), feeding the 展示 tab's
    button, its fallback and its panel from one result. */
@@ -20536,7 +20543,7 @@ if(ih && intvExWiring && intvExWiring.wobj){ ih._work = intvExWiring.wobj; hydra
 }
 function openViewerDrawings(a, idx){
 viewerKindNext = 'drawings';
-openViewer(drawingsOf(a), idx, a.id);
+openViewer(drawingsOf(a).map(bkW), idx, a.id);
 }
 function openViewerProc(a, idx){
 viewerKindNext = 'proc';
@@ -32229,7 +32236,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.202';
+const APP_VERSION = '5.82.203';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
