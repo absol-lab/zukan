@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.203">
+<meta name="app-version" content="5.82.204">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1419,6 +1419,12 @@ h3.subhead:first-child{margin-top:8px;}
 .draudio audio{width:100%; height:36px; display:block;}
 .srtitle{font-family:var(--serif); font-size:19px; font-weight:700; line-height:1.5; margin:4px 0 4px;}
 .srmeta{font-size:12px; color:var(--muted); margin:0 0 14px;}
+/* v5.82.204: Dan Koe protocol answer fields — the question sits
+   above its own textarea; answers save on-device only. */
+.dkq{font-size:14.5px; line-height:1.75; margin:16px 0 6px;}
+.dkta{min-height:84px;}
+.dkref{font-size:13.5px; line-height:1.8; color:var(--muted); margin:0 0 6px;}
+.dkref b{color:var(--text); font-weight:600;}
 /* v5.82.11: book digest reader — the #intvreader shell carrying
    the Space prototype's reading design (overview with the book's
    arc, one screen per chapter, quote panels, badge,
@@ -23708,7 +23714,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -25448,6 +25454,7 @@ function charmChapterNavHTML(ch, tabKey, skip){
 }
 const CHARM_SECTIONS = [
   { key:'status', label:'ステータス', hasData: ()=> true, render: renderCharmStatus },
+  { key:'dankoe', label:'Dan Koe', hasData: ()=> true, render: renderCharmDanKoe },
   { key:'humor', label:'ユーモア',
     hasData: ()=> CHARM_QUOTES.length > 0,
     render: renderCharmHumor },
@@ -25594,6 +25601,123 @@ function renderCharmMindset(){
   if(!ch) return { html: charmLoadingHTML(), wiring: [] };
   bizFigStore = [];
   return { html: charmChapterNavHTML(ch, 'mindset', null), wiring: [] };
+}
+/* v5.82.204 (his call via Social Labo, 2026-12-05): the Dan Koe
+   full text leaves the mindset stock and becomes its own tab,
+   second in the row, right after ステータス. The text itself is
+   unchanged — the same dankoe-fulltext.json the stock reader
+   fetched — split at its chapter headings into the charm tabs'
+   usual section pills, the full heading kept at the head of
+   each section and the narration at the top of its chapter.
+   Pill labels are shortened from the headings; the headings
+   themselves stay whole in the body. */
+let dankoeData = null, dankoeLoading = null;
+function dankoeEnsure(){
+  if(dankoeData || dankoeLoading) return;
+  dankoeLoading = fetch('dankoe-fulltext.json', { cache: 'no-cache' }).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d=>{ dankoeData = d; if(charmTab === 'dankoe') renderHumor(); })
+    .catch(()=>{ dankoeData = { title: '読み込めませんでした', meta: '', blocks: [] }; if(charmTab === 'dankoe') renderHumor(); });
+}
+const DAN_KOE_LABELS = ['はじめに', 'I 人間になっていない', 'II いたくない', 'III 怖い', 'IV 心のレベル', 'V 知性とは', 'VI 新しい人生へ発進', 'VII ビデオゲームに変えよ'];
+function renderCharmDanKoe(){
+  if(!dankoeData){ dankoeEnsure(); return { html: '<div class="empty" style="margin-top:26px">読み込み中…</div>', wiring: [] }; }
+  const d = dankoeData;
+  let h = '<div class="srtitle">' + esc(d.title) + '</div>';
+  if(d.meta) h += '<div class="srmeta">' + esc(d.meta) + '</div>';
+  const secs = [{ head: null, blocks: [] }];
+  (d.blocks || []).forEach(b=>{
+    if(b.t === 'h') secs.push({ head: b.text, blocks: [] });
+    else secs[secs.length - 1].blocks.push(b);
+  });
+  const au = d.audio || [];
+  const items = secs.map((s, i)=> ({ label: DAN_KOE_LABELS[i] || charmSecLabel(s.head), build: ()=>{
+    let x = '';
+    if(i > 0 && au[i - 1]) x += '<div class="draudio"><div class="draudiolab">朗読（' + esc(au[i - 1].dur || '') + '）</div><audio controls preload="none" src="' + escA(au[i - 1].src) + '" onplay="stockAudioPlay(this)"></audio></div>';
+    if(s.head) x += '<h3 class="drh">' + esc(s.head) + '</h3>';
+    x += s.blocks.map(b=> b.t === 'q'? '<blockquote class="drquote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>': '<p class="drp">' + esc(b.text).replace(/\n/g, '<br>') + '</p>').join('');
+    return x;
+  } }));
+  items.push({ label: 'プロトコル', build: dkProtocolHTML });
+  h += charmSubNavHTML('dankoe', items);
+  return { html: h, wiring: [] };
+}
+/* The chapter-VI protocol as a form (his call via Social Labo,
+   2026-12-05): every question from parts 1 and 3 with its own
+   answer field, grouped apart from the reading text so the set
+   can be pulled up on its own. Answers live only on this device
+   (zukan.dkAnswers, the same on-device manners as the status
+   tab's zukan.st* keys) and are never sent anywhere. The part-2
+   daytime interrupts are reminders, so they sit here as a
+   read-only reference between the two written parts. */
+const DK_PROTOCOL = [
+  { h: 'パート1　朝——心理的掘削', groups: [
+    { h: '不満の問い', qs: [
+      ['d1', '君がともに生きることを学んだ、鈍く持続的な不満とは何か？　深い苦しみではなく、君が耐えることを学んだものだ。（君がそれを嫌っていないなら、君はそれに耐えるだろう）'],
+      ['d2', '君が繰り返し不満を言いながら、実際には決して変えないものは何か？　過去1年間に最も頻繁に口にした3つの不満を書き出してほしい。'],
+      ['d3', 'それぞれの不満について：君の行動（言葉ではなく）を見た人は、君が実際に何を望んでいると結論づけるだろうか？'],
+      ['d4', '君が深く尊敬する人に認めるには耐え難い、君の現在の人生についての真実は何か？']
+    ] },
+    { h: 'アンチビジョンの問い', qs: [
+      ['a1', '今後5年間、絶対に何も変わらないとしたら、平均的な火曜日を描写してほしい。どこで目覚めるか？　体はどんな感じか？　最初に考えることは何か？　周りには誰がいるか？　午前9時から午後6時の間に何をするか？　午後10時にはどんな気分か？'],
+      ['a2', '次に、10年でやってほしい。何を逃したか？　どんな機会が閉ざされたか？　誰が君を見限ったか？　君がその場にいないとき、人々は君について何と言うか？'],
+      ['a3', '君は人生の終わりにいる。君は安全なバージョンを生きた。パターンを決して破らなかった。代償は何だったか？　君が決して自分に感じさせず、試させず、ならせなかったものは何か？'],
+      ['a4', '君の人生の中で、君が今描写した未来をすでに生きているのは誰か？　同じ軌道で5年、10年、20年先を行く人だ。その人になることを考えると、君はどう感じるか？'],
+      ['a5', '実際に変わるためには、君はどんなアイデンティティを手放さなければならないか？（「私はこういうタイプの人間だ……」）その人間でなくなることは、社会的に君に何を犠牲にさせるか？'],
+      ['a6', '君が変わっていない最も恥ずかしい理由は何か？　合理的ではなく、弱く、怖がりで、怠惰に聞こえるものだ。'],
+      ['a7', 'もし君の現在の行動が自己防衛の一形態だとしたら、君は正確には何を守っているのか？　そして、その防衛は君に何を犠牲にさせているのか？']
+    ] },
+    { h: 'ビジョンの問い', qs: [
+      ['v1', '実用性は1分間忘れてほしい。指を鳴らして3年後に違う人生を送れるとしたら、現実的なものではなく、君が実際に望むものは何か？　平均的な火曜日はどんな様子か？　アンチビジョンの最初の問いと同じレベルの詳細で。'],
+      ['v2', 'その人生が、強制されたものではなく自然に感じられるためには、君は自分について何を信じなければならないか？　アイデンティティの文を書いてほしい：「私はこういうタイプの人間だ……」'],
+      ['v3', 'もし君がすでにその人間だったら、今週することになる1つのことは何か？']
+    ] }
+  ] },
+  { h: 'パート3　夜——洞察の統合', groups: [
+    { h: '統合の問い', qs: [
+      ['n1', '今日を経て、君が行き詰まってきた理由について、最も真実だと感じることは何か？'],
+      ['n2', '本当の敵は何か？　明確に名付けよ。状況ではない。他人ではない。君の人生を牛耳ってきた内面のパターンや信念だ。'],
+      ['n3', '君の人生がなることを拒否するものを捉えた一文を書いてほしい。これは君のアンチビジョンを圧縮したものだ。読んだときに何か感じさせるものにすべきだ。'],
+      ['n4', 'それが進化すると知りながら、君が築き上げつつあるものを捉えた一文を書いてほしい。これが君のビジョンMVPだ。']
+    ] },
+    { h: '目標のレンズ', qs: [
+      ['g1', '1年のレンズ：1年後に、古いパターンを破ったと分かるためには、何が真実でなければならないか？　具体的なことを1つ。'],
+      ['g2', '1か月のレンズ：1年のレンズが可能なままでいるためには、1か月後に何が真実でなければならないか？'],
+      ['g3', '毎日のレンズ：君がなろうとしている人間なら単純にするであろう、明日にタイムブロックできる2〜3の行動は何か？']
+    ] }
+  ] }
+];
+const DK_INTERRUPTS = [
+  ['午前11時', '今していることをすることで、私は今何を避けているのか？'],
+  ['午後1時30分', '誰かが過去2時間を撮影したとしたら、その人は私が人生から何を望んでいると結論づけるだろうか？'],
+  ['午後3時15分', '私は嫌いな人生に向かって動いているか、望む人生に向かって動いているか？'],
+  ['午後5時', '私が重要ではないふりをしている最も重要なことは何か？'],
+  ['午後7時30分', '今日、本物の欲求ではなくアイデンティティの防衛からしたことは何か？（ヒント：君がすることのほとんどだ）'],
+  ['午後9時', '今日、いつ最も生きていると感じたか？　いつ最も死んでいると感じたか？'],
+  ['', '［アンチビジョンの問いで書いたアイデンティティ］として人々に見られる必要がなくなったら、何が変わるか？'],
+  ['', '人生のどこで、私は生き生きした感じを安全と交換しているか？'],
+  ['', '明日なれる、なりたい人間の最小のバージョンは何か？']
+];
+function dkAnswers(){ try{ return JSON.parse(storeGet('zukan.dkAnswers') || '{}'); }catch(e){ return {}; } }
+function dkSave(el){ const a = dkAnswers(); a[el.dataset.dk] = el.value; storeSet('zukan.dkAnswers', JSON.stringify(a)); }
+function dkPartHTML(part, ans){
+  let x = '<h3 class="subhead">' + esc(part.h) + '</h3>';
+  part.groups.forEach(g=>{
+    x += '<h3 class="drh">' + esc(g.h) + '</h3>';
+    g.qs.forEach(q=>{
+      x += '<div class="dkq">' + esc(q[1]) + '</div><textarea class="textin dkta" rows="4" data-dk="' + q[0] + '" oninput="dkSave(this)">' + esc(ans[q[0]] || '') + '</textarea>';
+    });
+  });
+  return x;
+}
+function dkProtocolHTML(){
+  const ans = dkAnswers();
+  let x = '<p class="bodytext bizp">第VI章のプロトコル。朝に掘り下げ、日中に割り込み、夜に統合する。答えは書くたびにこの端末の中だけに保存され、アプリの更新や同期で消えることはなく、外部に送られることもない。この熟考をAIに外注しないこと。</p>';
+  x += dkPartHTML(DK_PROTOCOL[0], ans);
+  x += '<h3 class="subhead">パート2　日中——オートパイロットへの割り込み（参照）</h3>';
+  x += '<p class="bodytext bizp">割り込みの問いはリマインダー用。携帯のリマインダーや予定に、時刻と問いをそのまま入れて使う。ランダムで、スケジュールと衝突しないものが多いほど良い。</p>';
+  x += DK_INTERRUPTS.map(q=> '<p class="dkref">' + (q[0]? '<b>' + esc(q[0]) + '</b>　': '') + esc(q[1]) + '</p>').join('');
+  x += dkPartHTML(DK_PROTOCOL[1], ans);
+  return x;
 }
 function renderCharmSelfProduce(){
   const ch = charmChapterById('guide-ch-self-produce');
@@ -32236,7 +32360,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.203';
+const APP_VERSION = '5.82.204';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
