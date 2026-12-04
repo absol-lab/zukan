@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.192">
+<meta name="app-version" content="5.82.193">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -11534,6 +11534,13 @@ if(w && w.video){ const nv = normalizeVideo(w.video); if(nv) o.video = nv; }
    series filter never sees it and a device write-back would
    erase it from the canonical — the name_kana lesson. */
 if(w && w.series) o.series = String(w.series);
+/* v5.82.193: the work's book plate — a trimmed, perspective-
+   corrected cut of the photo made for the 画集 surface, curated
+   on the data side only. Same advance-whitelist treatment as
+   held_by / hires: it must survive normalization, merges and
+   editor saves or the book falls back to the raw photo and a
+   device write-back would erase it from the canonical. */
+if(w && w.plate){ const np = normalizeImg(w.plate); if(np) o.plate = np; }
 return o;
 }).filter(w=>w.file || w.caption || w.img);
 const works = mapWorkItems(a.works);
@@ -24514,6 +24521,12 @@ function bkCap(w){
   const c = String((w && w.caption) || '').trim();
   return c || '無題';
 }
+/* v5.82.193: inside the book, a work with a plate (the trimmed,
+   perspective-corrected cut of its photo) shows the plate; a
+   work without one shows the photo as-is. */
+function bkW(w){
+  return (w && w.plate && w.plate.url)? Object.assign({}, w, { img: w.plate }): w;
+}
 function renderBook(){
   const v = $('viewBook'); if(!v) return;
   const a = artistById(BKID); if(!a){ v.innerHTML = ''; return; }
@@ -24536,7 +24549,7 @@ function renderBook(){
     if(p.t === 'cover'){
       const cw = ws.find(w=> w.file && a.work_image && w.file === a.work_image) || ws[0];
       h += '<section class="bkpage bkcover"><div class="bkcov-kicker">画　集</div>'
-        + (cw? '<figure class="bkcov-img">' + imgHTML(cw, IMG_SIZE.plate) + '</figure>': '')
+        + (cw? '<figure class="bkcov-img">' + imgHTML(bkW(cw), IMG_SIZE.plate) + '</figure>': '')
         + '<div class="bkcov-name">' + esc(dispName(a)) + '</div>'
         + (a.name_latin? '<div class="bkcov-latin">' + esc(String(a.name_latin).toUpperCase()) + '</div>': '')
         + '<div class="bkcov-meta">作品 ' + ws.length + '点　・　ドローイング ' + dws.length + '点</div></section>';
@@ -24549,11 +24562,11 @@ function renderBook(){
     } else if(p.t === 'sec'){
       h += '<section class="bkpage bksec"><div class="bksec-label">' + esc(p.label) + '</div><div class="bksec-sub">' + esc(p.sub) + '</div><div class="bksec-n">' + p.n + '点</div>' + pno(idx) + '</section>';
     } else if(p.t === 'work'){
-      h += '<section class="bkpage"><figure class="bkplate' + (p.no % 4 === 0? ' sm': '') + '" onclick="bkOpenWork(' + p.i + ')">' + imgHTML(p.w, IMG_SIZE.plate)
+      h += '<section class="bkpage"><figure class="bkplate' + (p.no % 4 === 0? ' sm': '') + '" onclick="bkOpenWork(' + p.i + ')">' + imgHTML(bkW(p.w), IMG_SIZE.plate)
         + '<figcaption class="bkcap"><span class="bkno">' + p.no + '.</span>' + esc(bkCap(p.w)) + '</figcaption></figure>' + pno(idx) + '</section>';
     } else if(p.t === 'draws'){
       h += '<section class="bkpage"><div class="bkdgrid">'
-        + p.items.map(it=> '<figure class="bkdcell" onclick="bkOpenDrawing(' + it.i + ')"><div class="bkdimg">' + imgHTML(it.w, IMG_SIZE.thumb) + '</div><figcaption class="bkcap sm"><span class="bkno">' + it.no + '.</span>' + esc(bkCap(it.w)) + '</figcaption></figure>').join('')
+        + p.items.map(it=> '<figure class="bkdcell" onclick="bkOpenDrawing(' + it.i + ')"><div class="bkdimg">' + imgHTML(bkW(it.w), IMG_SIZE.thumb) + '</div><figcaption class="bkcap sm"><span class="bkno">' + it.no + '.</span>' + esc(bkCap(it.w)) + '</figcaption></figure>').join('')
         + '</div>' + pno(idx) + '</section>';
     } else if(p.t === 'colo'){
       const now = new Date();
@@ -24577,11 +24590,12 @@ function bkJump(i){
 }
 function bkOpenWork(i){
   const a = artistById(BKID); if(!a) return;
-  openViewer(worksOf(a), i, a.id);
+  openViewer(worksOf(a).map(bkW), i, a.id);
 }
 function bkOpenDrawing(i){
   const a = artistById(BKID); if(!a) return;
-  openViewerDrawings(a, i);
+  viewerKindNext = 'drawings';
+  openViewer(drawingsOf(a).map(bkW), i, a.id);
 }
 /* ランダム写真 (v5.82.101): draws random 5-char Imgur IDs until a
    real image answers. Imgur's "removed" placeholder is a fixed
@@ -32065,7 +32079,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.192';
+const APP_VERSION = '5.82.193';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
