@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.200">
+<meta name="app-version" content="5.82.201">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2894,14 +2894,7 @@ button.quotewho{background:none; border:none; padding:0; cursor:pointer; font-fa
 .diagbtn{display:block; width:100%; min-height:52px; background:var(--accent); color:var(--bg); border:none; border-radius:12px; font-size:15px; font-weight:700; letter-spacing:.06em; cursor:pointer; font-family:var(--sans);}
 .diagmsg{font-size:12.5px; line-height:1.6; color:var(--text); margin-top:10px; text-align:center;}
 .diagstr{width:100%; box-sizing:border-box; margin-top:10px; min-height:64px; background:var(--bg2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:12px; font-family:var(--sans);}
-/* v5.82.200: 人間的魅力「ステータス」タブ — 実測ステータスのバーと、差し替え可能なミッション／デイリークエストの行 */
-.strows{margin:4px 0 2px;}
-.strow{display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid var(--line);}
-.strow:last-child{border-bottom:none;}
-.stname{flex:0 0 118px; font-size:13.5px;}
-.stbar{flex:1; height:5px; background:var(--line); border-radius:99px; overflow:hidden;}
-.stbar i{display:block; height:100%; background:var(--accent); border-radius:99px;}
-.stval{flex:0 0 36px; text-align:right; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums;}
+/* v5.82.199: 人間的魅力「ステータス」タブ — 差し替え可能なミッション／デイリークエストの行 */
 .stmain{border:1px solid var(--accent);}
 .stquest{display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line);}
 .stcheck{flex:0 0 auto; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--muted); background:none; color:var(--bg); cursor:pointer; font-size:13px; line-height:1; padding:0; -webkit-touch-callout:none; user-select:none;}
@@ -2913,6 +2906,8 @@ button.quotewho{background:none; border:none; padding:0; cursor:pointer; font-fa
 .staddrow{display:flex; gap:8px; margin-top:10px;}
 .stinput{flex:1; min-width:0; font-size:16px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg2); color:var(--text); font-family:var(--sans);}
 .staddbtn{flex:0 0 auto; background:none; border:1px solid var(--accent); color:var(--accent); border-radius:10px; padding:9px 14px; font-size:13.5px; cursor:pointer; font-family:var(--sans); -webkit-touch-callout:none; user-select:none;}
+.stedit{flex:0 0 auto; background:none; border:none; color:var(--muted); font-size:12px; cursor:pointer; padding:4px 2px; font-family:var(--sans); -webkit-touch-callout:none; user-select:none;}
+.sttext{width:100%; box-sizing:border-box; line-height:1.6; margin-top:6px;}
 /* v5.82.33: 人間的魅力 reading layer — cross-reference rows in the
    セルフプロデュース tab where the integrated sections sat, and
    the ロールモデル cards. Reading prose itself reuses the guide's
@@ -27554,20 +27549,15 @@ function renderCharmNerves(){
   ];
   return { html: charmSubNavHTML('nerves', items), wiring: [] };
 }
-/* v5.82.200: 人間的魅力「ステータス」タブ (his call via Social Labo,
-   2026-12-04). Dan Koe ch. VII 「人生をビデオゲームに変えよ」 frame —
-   vision / anti-vision / main mission / sub missions / daily quests —
-   built ONLY from his measured 300-question diagnostic
-   (2026-11-28, ~/workspace/personality-300/result-20261128.md) and
-   his own words. No invented stats. Sub missions and daily quests
-   are editable on-device (localStorage); daily done-marks reset
-   when the date changes. */
-const CHARM_STATUS = {
-  domains: [ ['開放性', 4.18], ['神経症傾向', 3.67], ['協調性', 3.32], ['外向性', 3.25], ['誠実性', 2.88] ],
-  strong: [ ['審美性', 4.60], ['新しい行動への開放性', 4.40] ],
-  weak: [ ['自己規律', 1.70], ['群居性', 2.40] ],
-  traits: [ ['自意識', 4.30], ['衝動性', 4.30], ['感情への敏感さ', 4.30] ]
-};
+/* v5.82.199: 人間的魅力「ステータス」タブ (his call via Social Labo,
+   2026-12-04; corrected same day — NO diagnostic numbers).
+   Dan Koe ch. VII 「人生をビデオゲームに変えよ」 frame only —
+   vision / anti-vision / main mission / sub missions / daily
+   quests — built from his own words and decisions, so the screen
+   shows his current configuration without any test-derived stats.
+   All wording is editable in-app by him (the shipped texts are
+   drafts); sub missions and daily quests are editable on-device
+   (localStorage); daily done-marks reset when the date changes. */
 const ST_SUB_DEF = ['バイトを辞める日を決める', '感謝を形で出す（名指しで返す）', '場慣れの反復——箱の外で歌う、次の段階へ', '髪を切る'];
 const ST_DAILY_DEF = ['その日の最初の一手は「判定の要らない工程」から——布張り・地塗り・トーン'];
 function stList(key, def){
@@ -27603,30 +27593,71 @@ function stAdd(kind){
   const arr = stArr(kind); arr.push({ t: t, done: false });
   storeSet(stKey(kind), JSON.stringify(arr)); stRerender();
 }
-function stBarRow(d){
-  return '<div class="strow"><span class="stname">' + esc(d[0]) + '</span><span class="stbar"><i style="width:' + Math.round(d[1] / 5 * 100) + '%"></i></span><span class="stval">' + d[1].toFixed(2) + '</span></div>';
-}
 function stQuestRows(kind, arr){
   if(!arr.length) return '<p class="bodytext bizp">（いまは何も置かれていない）</p>';
-  return arr.map((q, i)=> '<div class="stquest"><button class="stcheck' + (q.done? ' on': '') + '" onclick="stToggle(\'' + kind + '\',' + i + ')">' + (q.done? '✓': '') + '</button><span class="stqtxt' + (q.done? ' done': '') + '">' + esc(q.t) + '</span>' + (q.done? '<span class="sttag">済み</span>': '') + '<button class="stdel" onclick="stDel(\'' + kind + '\',' + i + ')">×</button></div>').join('');
+  return arr.map((q, i)=> {
+    if(stEditRow && stEditRow.kind === kind && stEditRow.i === i){
+      return '<div class="stquest"><input id="stRowIn" class="stinput" type="text" value="' + escA(q.t) + '"><button class="staddbtn" onclick="stEditSave(\'' + kind + '\',' + i + ')">保存</button><button class="staddbtn" onclick="stEditCancel()">やめる</button></div>';
+    }
+    return '<div class="stquest"><button class="stcheck' + (q.done? ' on': '') + '" onclick="stToggle(\'' + kind + '\',' + i + ')">' + (q.done? '✓': '') + '</button><span class="stqtxt' + (q.done? ' done': '') + '">' + esc(q.t) + '</span>' + (q.done? '<span class="sttag">済み</span>': '') + '<button class="stedit" onclick="stEdit(\'' + kind + '\',' + i + ')">編集</button><button class="stdel" onclick="stDel(\'' + kind + '\',' + i + ')">×</button></div>';
+  }).join('');
+}
+let stEditRow = null;
+function stEdit(kind, i){ stEditRow = { kind: kind, i: i }; stRerender(); }
+function stEditSave(kind, i){
+  const inp = $('stRowIn'); if(!inp) return;
+  const arr = stArr(kind); if(!arr[i]) return;
+  const t = inp.value.trim(); if(t) arr[i].t = t;
+  storeSet(stKey(kind), JSON.stringify(arr)); stEditRow = null; stRerender();
+}
+function stEditCancel(){ stEditRow = null; stRerender(); }
+/* Text fields (vision / anti-vision / main mission) — his own words,
+   editable in-app (his call via Social Labo, 2026-12-04 17:21).
+   Defaults are drafts only; whatever he writes is kept on-device
+   in the app's own storage keys (zukan.st*) and survives updates. */
+let stEditField = null;
+function stTextVal(key, def){ const v = storeGet(key); return (v === null || v === undefined || v === '')? def: v; }
+function stEditText(field){ stEditField = field; stRerender(); }
+function stCancelText(){ stEditField = null; stRerender(); }
+function stSaveText(field){
+  const inp = $('stTextIn'); if(!inp) return;
+  const key = { vision: 'zukan.stVision', anti: 'zukan.stAnti' }[field];
+  if(key) storeSet(key, inp.value);
+  stEditField = null; stRerender();
+}
+function stTextCard(field, label, val){
+  if(stEditField === field){
+    return '<div class="modelcard"><div class="modelname">' + label + '</div><textarea id="stTextIn" class="stinput sttext" rows="3">' + esc(val) + '</textarea><div class="staddrow"><button class="staddbtn" onclick="stSaveText(\'' + field + '\')">保存</button><button class="staddbtn" onclick="stCancelText()">やめる</button></div></div>';
+  }
+  return '<div class="modelcard"><div class="modelname">' + label + '</div><ul class="modelpts"><li>' + esc(val) + '</li></ul><div class="staddrow"><button class="staddbtn" onclick="stEditText(\'' + field + '\')">編集</button></div></div>';
+}
+function stSaveMain(){
+  const t = $('stMainTIn'), s = $('stMainSIn');
+  if(t) storeSet('zukan.stMainT', t.value);
+  if(s) storeSet('zukan.stMainSub', s.value);
+  stEditField = null; stRerender();
+}
+function stMainCard(){
+  const t = stTextVal('zukan.stMainT', '東京藝術大学 油画 合格');
+  const s = stTextVal('zukan.stMainSub', '共通テストは1月、二次は2〜3月／今年が最後の年');
+  if(stEditField === 'main'){
+    return '<div class="modelcard stmain"><div class="modelname">メインミッション</div><input id="stMainTIn" class="stinput" type="text" value="' + escA(t) + '"><input id="stMainSIn" class="stinput" type="text" value="' + escA(s) + '" style="margin-top:8px"><div class="staddrow"><button class="staddbtn" onclick="stSaveMain()">保存</button><button class="staddbtn" onclick="stCancelText()">やめる</button></div></div>';
+  }
+  return '<div class="modelcard stmain"><div class="modelname">' + esc(t) + '</div><ul class="modelpts"><li>' + esc(s) + '</li></ul><div class="staddrow"><button class="staddbtn" onclick="stEditText(\'main\')">編集</button></div></div>';
 }
 function stAddRow(kind){
   return '<div class="staddrow"><input id="' + (kind === 'daily'? 'stInDaily': 'stInSub') + '" class="stinput" type="text" placeholder="' + (kind === 'daily'? 'デイリークエストを追加': 'サブミッションを追加') + '"><button class="staddbtn" onclick="stAdd(\'' + kind + '\')">追加</button></div>';
 }
 function renderCharmStatus(){
-  let h = '<p class="bodytext bizp">人生をビデオゲームとして設計し直す——Dan Koe 第VII章「人生をビデオゲームに変えよ」の枠組みを、本人の実測と本人の言葉だけで組んだ画面。数値は300問診断（2026-11-28）の実測そのまま。盛っていない。</p>';
-  h += '<h3 class="subhead">ステータス——5つの領域</h3><div class="strows">' + CHARM_STATUS.domains.map(stBarRow).join('') + '</div>';
-  h += '<h3 class="subhead">最強の特性</h3><div class="strows">' + CHARM_STATUS.strong.map(stBarRow).join('') + '</div>';
-  h += '<h3 class="subhead">弱点</h3><div class="strows">' + CHARM_STATUS.weak.map(stBarRow).join('') + '</div>';
-  h += '<h3 class="subhead">特性——強みと詰まりの両方に効く</h3><div class="strows">' + CHARM_STATUS.traits.map(stBarRow).join('') + '</div>';
+  let h = '<p class="bodytext bizp">人生をビデオゲームとして設計し直す——Dan Koe 第VII章「人生をビデオゲームに変えよ」の枠組みで、いまの自分の配置を並べた画面。目指す先（ビジョン）、避ける先（アンチビジョン）、1年のメインミッション、進行中のサブミッション、毎日のデイリークエスト。文面は全部、この画面で書き換えられる。いま入っている文面は下書きだ。</p>';
   h += '<h3 class="subhead">ビジョン／アンチビジョン</h3>';
-  h += '<div class="modelcard"><div class="modelname">ビジョン</div><ul class="modelpts"><li>21世紀で最も重要な画家になる</li></ul></div>';
-  h += '<div class="modelcard"><div class="modelname">アンチビジョン</div><ul class="modelpts"><li>「貯金も努力もせず、なんとなく大丈夫だろとダラダラして、気づかぬうちに理想から遠のいていく」（本人の言葉、2026-12-02）</li></ul></div>';
+  h += stTextCard('vision', 'ビジョン', stTextVal('zukan.stVision', '21世紀で最も重要な画家になる'));
+  h += stTextCard('anti', 'アンチビジョン', stTextVal('zukan.stAnti', '貯金も努力もせず、なんとなく大丈夫だろとダラダラして、気づかぬうちに理想から遠のいていく'));
   h += '<h3 class="subhead">メインミッション——1年のレンズ</h3>';
-  h += '<div class="modelcard stmain"><div class="modelname">東京藝術大学 油画 合格</div><ul class="modelpts"><li>共通テストは1月、二次は2〜3月</li><li>今年が最後の年</li></ul></div>';
+  h += stMainCard();
   h += '<h3 class="subhead">サブミッション——進行中の課題</h3>' + stQuestRows('sub', stList('zukan.stSub', ST_SUB_DEF)) + stAddRow('sub');
   h += '<h3 class="subhead">デイリークエスト——毎日のレバー</h3>' + stQuestRows('daily', stDailyList()) + stAddRow('daily');
-  h += '<p class="bodytext bizp">デイリークエストの済み印は、日付が変わると自動で外れる。サブミッションとデイリークエストは、この端末の中で追加・削除・差し替えができる。</p>';
+  h += '<p class="bodytext bizp">デイリークエストの済み印は、日付が変わると自動で外れる。書き換えた内容はこの端末の中に保存され、アプリの更新で消えることはない。</p>';
   return { html: h, wiring: [] };
 }
 function renderCharmDiag(){
@@ -32198,7 +32229,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.200';
+const APP_VERSION = '5.82.201';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
