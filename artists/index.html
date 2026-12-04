@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.191">
+<meta name="app-version" content="5.82.192">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -830,6 +830,45 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .szghead{scroll-margin-top:calc(var(--hdrh, 48px) + 10px);}
 .szgrid figure.work{-webkit-touch-callout:none;}
 .szmore{display:block; width:100%; margin:10px 0 4px; padding:11px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--text); font-size:13.5px; font-family:var(--sans); cursor:pointer;}
+/* v5.82.192: 画集 — a printed-book surface. The paper stays paper
+   in both themes (fixed colours), plates float in margins like
+   the real catalogues he photographed, page numbers are printed
+   at the bottom of each sheet. */
+.bkbar{display:flex; align-items:center; gap:10px; padding:8px 2px 10px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.bktitle{font-family:var(--serif); font-size:15px; letter-spacing:.3em;}
+.bkcount{margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap;}
+.bkpages{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; height:calc(100dvh - var(--hdrh, 56px) - 47px - 94px); scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+@media (orientation: landscape) and (max-height: 500px){ .bkpages{height:calc(100dvh - var(--hdrh, 56px) - 47px);} }
+.bkpages::-webkit-scrollbar{display:none;}
+.bkpage{flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; background:#f8f5ee; color:#2a271e; position:relative; padding:34px 26px 46px; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;}
+.bkpno{position:absolute; bottom:15px; left:0; right:0; text-align:center; font-size:11px; color:#8a8578; font-family:var(--serif);}
+.bkpage .imgholder{display:flex; align-items:center; justify-content:center;}
+.bkplate{margin:auto; width:100%; text-align:center; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.bkplate img{max-width:88%; max-height:54dvh; object-fit:contain; box-shadow:0 1px 5px rgba(40,35,20,.16);}
+.bkplate.sm img{max-width:66%; max-height:40dvh;}
+.bkcap{margin:14px auto 0; max-width:88%; font-size:11.5px; line-height:1.65; color:#5c5748; font-family:var(--serif); text-align:left;}
+.bkcap.sm{margin-top:6px; max-width:100%; font-size:10px; text-align:center;}
+.bkno{margin-right:.45em; color:#8a8578;}
+.bkcover{align-items:center; text-align:center;}
+.bkcov-kicker{margin-top:4px; font-size:12px; letter-spacing:.55em; color:#8a8578; font-family:var(--serif);}
+.bkcov-img{margin:30px 0 0;}
+.bkcov-img img{max-width:82%; max-height:40dvh; object-fit:contain; box-shadow:0 2px 10px rgba(40,35,20,.20);}
+.bkcov-name{margin-top:30px; font-family:var(--serif); font-size:34px; letter-spacing:.16em; color:#2a271e;}
+.bkcov-latin{margin-top:9px; font-size:12px; letter-spacing:.34em; color:#5c5748;}
+.bkcov-meta{margin-top:auto; font-size:11px; letter-spacing:.12em; color:#8a8578;}
+.bktoc-h{font-family:var(--serif); font-size:19px; letter-spacing:.3em; margin:8px 0 20px;}
+.bktoc-row{display:flex; align-items:baseline; gap:10px; padding:15px 4px; border-bottom:1px solid #e3ddcd; font-family:var(--serif); font-size:15.5px; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.bktoc-n{font-size:11.5px; color:#8a8578;}
+.bktoc-p{margin-left:auto; font-size:13px; color:#5c5748;}
+.bksec{justify-content:center; align-items:center; text-align:center;}
+.bksec-label{font-family:var(--serif); font-size:27px; letter-spacing:.22em;}
+.bksec-sub{margin-top:10px; font-size:11.5px; letter-spacing:.3em; color:#8a8578;}
+.bksec-n{margin-top:22px; font-size:12px; color:#5c5748; font-family:var(--serif);}
+.bkdgrid{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3, 1fr); gap:16px 14px; flex:1; align-content:center;}
+.bkdcell{display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.bkdimg img{max-width:100%; max-height:16.5dvh; object-fit:contain; box-shadow:0 1px 4px rgba(40,35,20,.14);}
+.bkcolo{margin-top:auto; font-family:var(--serif); font-size:11.5px; line-height:2.05; color:#5c5748;}
+.bkcolo-name{font-size:14.5px; color:#2a271e; margin-bottom:8px; letter-spacing:.08em;}
 /* v5.82.152: playlist card bottom row — code (marquee) and the
    membership checkbox share one row, checkbox at the right end.
    The row is NOT .nm: the marquee wrapper used to swallow the
@@ -3435,6 +3474,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <main id="viewInsta" class="hidden"></main>
 <main id="viewRandom" class="hidden"></main>
 <main id="viewSize" class="hidden"></main>
+<main id="viewBook" class="hidden"></main>
 <main id="viewMaterials" class="hidden"></main>
 <main id="viewEx" class="hidden"></main>
 <main id="viewMuseum" class="hidden"></main>
@@ -12934,8 +12974,8 @@ if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w);
    the old one parallaxes left; back = the reverse. Header and pill nav are
    shared chrome and never move. WAAPI-driven; a navigation requested mid-flight
    finishes the running transition instantly so state can never wedge. */
-const VIEW_EL = { list:'viewList', detail:'viewDetail', ex:'viewEx', timeline:'viewTimeline', quiz:'viewQuiz', settings:'viewSettings', news:'viewNews', cal:'viewCal', era:'viewEra', museum:'viewMuseum', biz:'viewBiz', bizch:'viewBizCh', bizp:'viewBizPrice', makers:'viewMakers', makerdetail:'viewMakerDetail', humor:'viewHumor', insta:'viewInsta', random:'viewRandom', materials:'viewMaterials', size:'viewSize' };
-const VIEW_DEPTH = { list:0, detail:1, ex:1, timeline:1, settings:1, biz:1, makers:1, humor:1, insta:1, random:1, materials:1, size:1, quiz:2, news:2, cal:2, era:2, museum:2, bizch:2, bizp:2, makerdetail:2 };
+const VIEW_EL = { list:'viewList', detail:'viewDetail', ex:'viewEx', timeline:'viewTimeline', quiz:'viewQuiz', settings:'viewSettings', news:'viewNews', cal:'viewCal', era:'viewEra', museum:'viewMuseum', biz:'viewBiz', bizch:'viewBizCh', bizp:'viewBizPrice', makers:'viewMakers', makerdetail:'viewMakerDetail', humor:'viewHumor', insta:'viewInsta', random:'viewRandom', materials:'viewMaterials', size:'viewSize', book:'viewBook' };
+const VIEW_DEPTH = { list:0, detail:1, ex:1, timeline:1, settings:1, biz:1, makers:1, humor:1, insta:1, random:1, materials:1, size:1, quiz:2, news:2, cal:2, era:2, museum:2, bizch:2, bizp:2, makerdetail:2, book:2 };
 const VT_EASE = 'cubic-bezier(.32,.72,.24,1)';
 /* VT_EASE is kept over the rulebook's stock curves on purpose: on full-screen
    slides its gentler attack reads as less "snappy" (the user's standing
@@ -13372,6 +13412,7 @@ if(v==='insta') renderInsta();
 if(v==='random') renderRandom();
 if(v==='materials') renderMaterials();
 if(v==='size') renderSize();
+if(v==='book') renderBook();
 const oldEl = prev? $(VIEW_EL[prev]): null, newEl = $(VIEW_EL[v]);
 if(isListReturn){
 backToListSync();
@@ -19304,7 +19345,7 @@ if(state.tab==='humor' && !humorArr.length) state.tab = 'works'; /* v5.82.9: no 
 if(state.tab==='persona' && !(a.persona && String(a.persona).trim())) state.tab = 'works'; /* v5.82.67: no persona text, no 人物像 tab */
 let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
 (detailStack.length? '<button class="backbtn" onclick="detailBack()">‹ 前へ</button>': '')+
-'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button><button class="txtbtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
+'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+'<button class="txtbtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
 '<h2 class="dname">'+esc(dispName(a))+(isMustSeeArtist(DS, a)? mustSeeChipHTML(): '')+'</h2>'+
 ((subName(a)||snsLinksHTML(a))? '<div class="dlatinrow">'+detailNameLineHTML(a)+snsLinksHTML(a)+'</div>': '')+
 /* v5.54.0: the .dmeta strip that sat here (years / field /
@@ -23636,7 +23677,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り45人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★45人のうち残り38人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り46人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★46人のうち残り39人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -24451,6 +24492,96 @@ function openSizeView(){
      cross over first when needed, in the same task. */
   if(DS !== 'artists'){ switchDataset('artists'); vtNoAnim = true; }
   showView('size');
+}
+/* v5.82.192: 画集 — the artist's works and drawings laid out as a
+   printed art book (his request, 2026-12-04; the reference was his
+   photos of a real catalogue: white paper sheets, plates floating
+   in generous margins, small numbered captions under each plate,
+   page numbers printed at the bottom). Entry is the 画集 button
+   on Shoma's own page (id 36, wired in renderDetail); the builder
+   is generic. Sheets: cover, contents, a section sheet per part,
+   one plate per page for works, six plates per page for drawings,
+   a colophon at the end. Plate numbers run through the whole
+   book. Tapping a plate opens the viewer on that work. Read-only:
+   nothing here touches the canonical. */
+let BKID = null;
+function openBook(id){
+  BKID = id;
+  if(DS !== 'artists'){ switchDataset('artists'); vtNoAnim = true; }
+  showView('book');
+}
+function bkCap(w){
+  const c = String((w && w.caption) || '').trim();
+  return c || '無題';
+}
+function renderBook(){
+  const v = $('viewBook'); if(!v) return;
+  const a = artistById(BKID); if(!a){ v.innerHTML = ''; return; }
+  const ws = worksOf(a), dws = drawingsOf(a);
+  const pages = [];
+  pages.push({ t:'cover' });
+  pages.push({ t:'toc' });
+  const wSec = pages.length; pages.push({ t:'sec', label:'作品', sub:'WORKS', n: ws.length });
+  ws.forEach((w, i)=> pages.push({ t:'work', w: w, i: i, no: i + 1 }));
+  const dSec = pages.length; pages.push({ t:'sec', label:'ドローイング', sub:'DRAWINGS', n: dws.length });
+  for(let s = 0; s < dws.length; s += 6){
+    pages.push({ t:'draws', items: dws.slice(s, s + 6).map((w, k)=> ({ w: w, i: s + k, no: ws.length + s + k + 1 })) });
+  }
+  const colo = pages.length; pages.push({ t:'colo' });
+  const total = ws.length + dws.length;
+  const pno = idx => idx === 0? '': '<div class="bkpno">' + idx + '</div>';
+  let h = '<div class="bkbar"><button class="backbtn" onclick="openDetail(\'' + escA(a.id) + '\')">‹ 作家ページへ戻る</button><span class="bktitle">画集</span><span class="bkcount" id="bkCount">1 / ' + pages.length + '</span></div>';
+  h += '<div class="bkpages" id="bkPages" onscroll="bkOnScroll()">';
+  pages.forEach((p, idx)=>{
+    if(p.t === 'cover'){
+      const cw = ws.find(w=> w.file && a.work_image && w.file === a.work_image) || ws[0];
+      h += '<section class="bkpage bkcover"><div class="bkcov-kicker">画　集</div>'
+        + (cw? '<figure class="bkcov-img">' + imgHTML(cw, IMG_SIZE.plate) + '</figure>': '')
+        + '<div class="bkcov-name">' + esc(dispName(a)) + '</div>'
+        + (a.name_latin? '<div class="bkcov-latin">' + esc(String(a.name_latin).toUpperCase()) + '</div>': '')
+        + '<div class="bkcov-meta">作品 ' + ws.length + '点　・　ドローイング ' + dws.length + '点</div></section>';
+    } else if(p.t === 'toc'){
+      h += '<section class="bkpage"><div class="bktoc-h">目次</div>'
+        + '<div class="bktoc-row" onclick="bkJump(' + wSec + ')"><span>作品</span><span class="bktoc-n">' + ws.length + '点</span><span class="bktoc-p">' + wSec + '</span></div>'
+        + '<div class="bktoc-row" onclick="bkJump(' + dSec + ')"><span>ドローイング</span><span class="bktoc-n">' + dws.length + '点</span><span class="bktoc-p">' + dSec + '</span></div>'
+        + '<div class="bktoc-row" onclick="bkJump(' + colo + ')"><span>奥付</span><span class="bktoc-p">' + colo + '</span></div>'
+        + pno(idx) + '</section>';
+    } else if(p.t === 'sec'){
+      h += '<section class="bkpage bksec"><div class="bksec-label">' + esc(p.label) + '</div><div class="bksec-sub">' + esc(p.sub) + '</div><div class="bksec-n">' + p.n + '点</div>' + pno(idx) + '</section>';
+    } else if(p.t === 'work'){
+      h += '<section class="bkpage"><figure class="bkplate' + (p.no % 4 === 0? ' sm': '') + '" onclick="bkOpenWork(' + p.i + ')">' + imgHTML(p.w, IMG_SIZE.plate)
+        + '<figcaption class="bkcap"><span class="bkno">' + p.no + '.</span>' + esc(bkCap(p.w)) + '</figcaption></figure>' + pno(idx) + '</section>';
+    } else if(p.t === 'draws'){
+      h += '<section class="bkpage"><div class="bkdgrid">'
+        + p.items.map(it=> '<figure class="bkdcell" onclick="bkOpenDrawing(' + it.i + ')"><div class="bkdimg">' + imgHTML(it.w, IMG_SIZE.thumb) + '</div><figcaption class="bkcap sm"><span class="bkno">' + it.no + '.</span>' + esc(bkCap(it.w)) + '</figcaption></figure>').join('')
+        + '</div>' + pno(idx) + '</section>';
+    } else if(p.t === 'colo'){
+      const now = new Date();
+      const ds = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+      h += '<section class="bkpage"><div class="bkcolo"><div class="bkcolo-name">' + esc(dispName(a)) + '画集</div>'
+        + '図版 ' + total + '点（作品 ' + ws.length + '点／ドローイング ' + dws.length + '点）<br>'
+        + ds + ' 現在の収録分<br>編集・発行　図鑑 Arcanum</div>' + pno(idx) + '</section>';
+    }
+  });
+  h += '</div>';
+  v.innerHTML = h;
+}
+function bkOnScroll(){
+  const p = $('bkPages'), c = $('bkCount'); if(!p || !c) return;
+  const i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth));
+  c.textContent = (i + 1) + ' / ' + p.children.length;
+}
+function bkJump(i){
+  const p = $('bkPages'); if(!p) return;
+  p.scrollTo({ left: i * p.clientWidth, behavior: 'smooth' });
+}
+function bkOpenWork(i){
+  const a = artistById(BKID); if(!a) return;
+  openViewer(worksOf(a), i, a.id);
+}
+function bkOpenDrawing(i){
+  const a = artistById(BKID); if(!a) return;
+  openViewerDrawings(a, i);
 }
 /* ランダム写真 (v5.82.101): draws random 5-char Imgur IDs until a
    real image answers. Imgur's "removed" placeholder is a fixed
@@ -31934,7 +32065,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.191';
+const APP_VERSION = '5.82.192';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
