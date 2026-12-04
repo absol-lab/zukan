@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.189">
+<meta name="app-version" content="5.82.190">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -824,6 +824,9 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .szchip span{font-size:11px; color:var(--muted);}
 .szchip.on{border-color:var(--accent); color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent);}
 .szstd{font-size:12px; color:var(--muted); font-family:var(--sans);}
+.szscale{overflow-x:auto; margin:10px 0 2px; -webkit-overflow-scrolling:touch; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+.szscale svg{display:block;}
+.szscale text{font-family:var(--sans);}
 .szghead{scroll-margin-top:calc(var(--hdrh, 48px) + 10px);}
 .szgrid figure.work{-webkit-touch-callout:none;}
 .szmore{display:block; width:100%; margin:10px 0 4px; padding:11px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--text); font-size:13.5px; font-family:var(--sans); cursor:pointer;}
@@ -23633,7 +23636,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り45人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★45人のうち残り38人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り45人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★45人のうち残り38人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは22個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。"]}, {"v": null, "label": "制作ガイド", "lines": ["藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -24331,12 +24334,16 @@ function szCardHTML(g, i){
   const cap = it.w.caption || '';
   const tm = /《([^》]+)》/.exec(cap);
   const title = tm? '《' + tm[1] + '》': cardCapText(cap);
-  return '<figure class="work" onclick="openDetail(\'' + escA(it.a.id) + '\')"><div class="ph" data-szw="' + g.key + ':' + i + '">'
+  return '<figure class="work"><div class="ph" data-szw="' + g.key + ':' + i + '" onclick="szOpenWork(\'' + g.key + '\',' + i + ')">'
     + imgHTML(it.w, IMG_SIZE.plate) + hiresBadgeHTML(it.w)
-    + '</div><figcaption><div class="nm">' + esc(title) + '</div>'
+    + '</div><figcaption onclick="openDetail(\'' + escA(it.a.id) + '\')"><div class="nm">' + esc(title) + '</div>'
     + (it.dim? '<div class="sub">' + esc(it.dim) + '</div>': '')
     + '<div class="fwartist">' + esc(dispName(it.a)) + '</div></figcaption></figure>';
 }
+/* v5.82.190: photo tap opens the viewer (single work, its own
+   artist — the viewer thumb logic keys off the artist), caption
+   tap goes to the artist page (his split, 2026-12-04). */
+function szOpenWork(key, i){ const g = SZ.groups.find(x=> x.key === key); if(!g) return; const it = g.items[i]; if(!it) return; openViewer([it.w], 0, it.a.id); }
 function szWire(scope){
   scope.querySelectorAll('[data-szw]').forEach(ph=>{
     const parts = ph.getAttribute('data-szw').split(':');
@@ -24364,6 +24371,37 @@ function szMore(key){ const g = SZ.groups.find(x=> x.key === key); if(g) szFillG
 function szTypeOf(key){ if(key === 'henkei') return 'henkei'; if(key === 'unknown') return 'unknown'; return key.charAt(0); }
 function szNumLabel(key){ const r = key.slice(1); return r === 'SM'? 'SM': r; }
 function szStdLabel(key){ const e = SZ_ENTRIES.find(x=> x.key === key); return e? szFmtDim(e.L) + '×' + szFmtDim(e.S) + 'cm': ''; }
+/* v5.82.190: real-scale comparison strip — the F series drawn at
+   true relative size on one ground line, a 170cm human pictogram
+   standing in every few canvases, so the sizes land as a bodily
+   feeling rather than numbers (his call, 2026-12-04). Each canvas
+   carries its number and its dimensions; tapping one selects it. */
+function szScaleHTML(){
+  const K = 0.62, GY = 158;
+  const rows = SZ_TABLE.filter(r=> typeof r[0] === 'number');
+  let x = 10, parts = [], sil = 0;
+  const person = px => {
+    sil++;
+    return '<g transform="translate(' + px + ',' + (GY - 105) + ')" fill="var(--muted)" opacity="0.55">'
+      + '<circle cx="17" cy="8" r="6.5"/><rect x="10.5" y="16" width="13" height="35" rx="5.5"/>'
+      + '<rect x="4.3" y="18" width="4.6" height="28" rx="2.3"/><rect x="25.1" y="18" width="4.6" height="28" rx="2.3"/>'
+      + '<rect x="11" y="51" width="5.2" height="52" rx="2.5"/><rect x="17.8" y="51" width="5.2" height="52" rx="2.5"/></g>'
+      + (sil === 1? '<text x="' + (px + 17) + '" y="' + (GY + 15) + '" font-size="10" fill="var(--muted)" text-anchor="middle">170cm</text>': '');
+  };
+  parts.push(person(x)); x += 46;
+  rows.forEach((r, i)=>{
+    const key = 'F' + r[0], w = Math.round(r[2] * K * 10) / 10, h = Math.round(r[3] * K * 10) / 10;
+    const on = SZSEL.key === key;
+    parts.push('<g data-szsc="' + key + '" onclick="szSetKey(\'' + key + '\')" style="cursor:pointer">'
+      + '<rect x="' + x + '" y="' + (GY - h) + '" width="' + w + '" height="' + h + '" fill="' + (on? 'var(--accent)': 'var(--bg2)') + '" fill-opacity="' + (on? '0.25': '1') + '" stroke="' + (on? 'var(--accent)': 'var(--lineStrong)') + '" stroke-width="' + (on? '2': '1') + '"/>'
+      + '<text x="' + (x + w / 2) + '" y="' + (GY + 15) + '" font-size="10" fill="var(--text)" text-anchor="middle">' + key + '</text>'
+      + '<text x="' + (x + w / 2) + '" y="' + (GY + 27) + '" font-size="8.5" fill="var(--muted)" text-anchor="middle">' + szFmtDim(r[2]) + '×' + szFmtDim(r[3]) + 'cm</text></g>');
+    x += w + Math.max(12, 60 - w);
+    if(i % 5 === 4 || i === rows.length - 1){ parts.push(person(x)); x += 46; }
+  });
+  return '<div class="szscale"><svg width="' + Math.ceil(x + 6) + '" height="' + (GY + 34) + '" viewBox="0 0 ' + Math.ceil(x + 6) + ' ' + (GY + 34) + '">'
+    + '<line x1="0" y1="' + GY + '" x2="' + Math.ceil(x + 6) + '" y2="' + GY + '" stroke="var(--line)" stroke-width="1"/>' + parts.join('') + '</svg></div>';
+}
 function szSetType(t){
   if(!SZ) return;
   const cur = szNumLabel(SZSEL.key);
@@ -24392,6 +24430,7 @@ function renderSize(){
   const cnt = t => SZ.groups.filter(g=> szTypeOf(g.key) === t).reduce((s, g)=> s + g.items.length, 0);
   const types = [['F', 'F'], ['P', 'P'], ['M', 'M'], ['S', 'S'], ['henkei', '変形'], ['unknown', 'サイズ不明']];
   let h = '<div class="tlhead"><h2>サイズ別</h2><span class="topsp"></span><span class="szcount">全' + SZ.total + '点</span></div>';
+  h += szScaleHTML();
   h += '<div class="szchips">' + types.filter(tp=> cnt(tp[0]) > 0).map(tp=> '<button class="szchip' + (SZSEL.t === tp[0]? ' on': '') + '" onclick="szSetType(\'' + tp[0] + '\')">' + tp[1] + '<span>' + cnt(tp[0]) + '</span></button>').join('') + '</div>';
   const gs = SZ.groups.filter(g=> szTypeOf(g.key) === SZSEL.t);
   if(SZSEL.t !== 'henkei' && SZSEL.t !== 'unknown'){
@@ -31895,7 +31934,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.189';
+const APP_VERSION = '5.82.190';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
