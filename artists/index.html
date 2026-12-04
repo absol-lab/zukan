@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.208">
+<meta name="app-version" content="5.82.209">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -13444,6 +13444,7 @@ if(v==='bizp') renderBizPrice();
 if(v==='settings'){ renderSettings(); }
 if(v==='makers') renderMakers();
 if(v==='makerdetail') renderMakerDetail();
+if(v==='humor' && prev !== 'humor') charmTab = 'status'; /* 2026-12-05, his call: the charm page always opens on the status tab */
 if(v==='humor') renderHumor();
 if(v==='insta') renderInsta();
 if(v==='random') renderRandom();
@@ -25411,7 +25412,7 @@ function openHumorArtist(id){
    (CHARM_MODELS below). Reading sections reuse the guide's own
    section renderer (guideSectionBodyHTML), so figures, cases and
    term links behave exactly as they did in the guide. */
-let charmTab = 'humor';
+let charmTab = 'status';
 function charmChapterById(id){ return (guideData && Array.isArray(guideData.charmChapters))? (guideData.charmChapters.find(c=> c.id === id) || null): null; }
 function charmSecByHead(ch, frag){ return (ch && Array.isArray(ch.sections))? (ch.sections.find(s=> String(s.h || '').includes(frag)) || null): null; }
 function charmLoadingHTML(){
@@ -32336,7 +32337,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.208';
+const APP_VERSION = '5.82.209';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
