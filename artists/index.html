@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.204">
+<meta name="app-version" content="5.82.205">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25638,6 +25638,10 @@ function renderCharmDanKoe(){
     return x;
   } }));
   items.push({ label: 'プロトコル', build: dkProtocolHTML });
+  /* v5.82.205: a direct jump to the protocol from the tab head —
+     as the last pill it sat off the row's edge and he could not
+     find it (his report, 2026-12-05). */
+  h += '<div style="margin:0 0 12px"><button class="bookread" onclick="charmSetSec(\'dankoe\', ' + (items.length - 1) + ')">プロトコル（問いと回答欄） ›</button></div>';
   h += charmSubNavHTML('dankoe', items);
   return { html: h, wiring: [] };
 }
@@ -32360,7 +32364,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.204';
+const APP_VERSION = '5.82.205';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
