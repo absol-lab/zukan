@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.193">
+<meta name="app-version" content="5.82.194">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24541,15 +24541,15 @@ function renderBook(){
     pages.push({ t:'draws', items: dws.slice(s, s + 6).map((w, k)=> ({ w: w, i: s + k, no: ws.length + s + k + 1 })) });
   }
   const colo = pages.length; pages.push({ t:'colo' });
+  const coverW = ws.find(w=> w.file && a.work_image && w.file === a.work_image) || ws[0];
   const total = ws.length + dws.length;
   const pno = idx => idx === 0? '': '<div class="bkpno">' + idx + '</div>';
   let h = '<div class="bkbar"><button class="backbtn" onclick="openDetail(\'' + escA(a.id) + '\')">‹ 作家ページへ戻る</button><span class="bktitle">画集</span><span class="bkcount" id="bkCount">1 / ' + pages.length + '</span></div>';
   h += '<div class="bkpages" id="bkPages" onscroll="bkOnScroll()">';
   pages.forEach((p, idx)=>{
     if(p.t === 'cover'){
-      const cw = ws.find(w=> w.file && a.work_image && w.file === a.work_image) || ws[0];
       h += '<section class="bkpage bkcover"><div class="bkcov-kicker">画　集</div>'
-        + (cw? '<figure class="bkcov-img">' + imgHTML(bkW(cw), IMG_SIZE.plate) + '</figure>': '')
+        + (coverW? '<figure class="bkcov-img">' + imgHTML(bkW(coverW), IMG_SIZE.plate) + '</figure>': '')
         + '<div class="bkcov-name">' + esc(dispName(a)) + '</div>'
         + (a.name_latin? '<div class="bkcov-latin">' + esc(String(a.name_latin).toUpperCase()) + '</div>': '')
         + '<div class="bkcov-meta">作品 ' + ws.length + '点　・　ドローイング ' + dws.length + '点</div></section>';
@@ -24578,6 +24578,21 @@ function renderBook(){
   });
   h += '</div>';
   v.innerHTML = h;
+  /* v5.82.194 (his screenshots 2026-12-04 15:23): the book's
+     holders were never wired through hydrateImg, so the
+     読み込んでいます… label was never removed and sat BESIDE
+     each photo in the flex holder — the same mechanism bug as
+     the v5.49.0 schools view. Wire every holder (cover, works,
+     drawings, in DOM order) through the shared lifecycle. */
+  const bkWire = [];
+  if(coverW) bkWire.push(bkW(coverW));
+  ws.forEach(w=> bkWire.push(bkW(w)));
+  dws.forEach(w=> bkWire.push(bkW(w)));
+  v.querySelectorAll('.imgholder').forEach((span, k)=>{
+    const w = bkWire[k]; if(!w) return;
+    span._work = w;
+    if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w);
+  });
 }
 function bkOnScroll(){
   const p = $('bkPages'), c = $('bkCount'); if(!p || !c) return;
@@ -32079,7 +32094,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.193';
+const APP_VERSION = '5.82.194';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
