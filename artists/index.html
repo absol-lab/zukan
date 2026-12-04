@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.201">
+<meta name="app-version" content="5.82.202">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -14030,9 +14030,9 @@ const GUIDE_TAX = [
   { id: 'calendar', label: 'カレンダー', subs: [['逆算', 'exam-ch2']] },
   { id: 'process', label: '制作プロセス', subs: [['下地づくり', 'guide-ch1'], ['油彩の工程', 'guide-ch2'], ['仕上げと保存', 'guide-ch8'], ['タイトル', 'guide-ch-titles'], ['プロセス解剖', 'guide-ch-process-bull'], ['全プロセス指示', 'guide-ch-fullprocess']] },
   { id: 'technique-material', label: '技法・材料', subs: [['油彩', 'guide-ch2'], ['水性画材', 'guide-ch4'], ['版画', 'guide-ch5'], ['古典技法', 'guide-ch6'], ['支持体', 'guide-ch1'], ['地を作る', 'guide-ch-grounds'], ['描画材', 'guide-ch3'], ['顔料と色', 'guide-ch7'], ['絵の具の素性', 'guide-ch11'], ['うまさ', 'guide-ch-skill'], ['特殊技法', 'guide-ch-special-techniques'], ['特殊素材', 'guide-ch-special-materials'], ['顔', 'guide-ch-faces']] },
-  { id: 'introspection', label: '内省', subs: [['発言集', 'guide-ch-statements'], ['師事', 'guide-ch-mentorship'], ['サイン', 'guide-ch-signature'], ['人間の地', 'guide-ch-maturity'], ['困りごと', 'guide-ch-trouble'], ['心が沈むとき', 'guide-ch-mind-care'], ['顔つきと威厳', 'guide-ch-demeanor'], ['インタビュー', 'guide-ch-interview'], ['視覚の仕組み', 'guide-ch-vision'], ['人の見え方', 'guide-ch-audience'], ['AIと芸術', 'guide-ch-ai-art']] },
-  /* v5.82.200: 戦略 major — Q&A化バッチ1 (his call, 2026-12-04): the decision chapters gather here. 芸術戦略 moves out of 内省； 価格/所属/懐と生活 move across from the Art Business book; 見る・判断/続けること move out of 内省. Each chapter now exists in exactly one place. */
-  { id: 'strategy', label: '戦略', subs: [['芸術戦略', 'strategy-ch1'], ['価格', 'how-prices-move'], ['所属', 'joining-a-major-gallery'], ['懐と生活', 'money-and-life'], ['見る・判断', 'guide-ch9'], ['続けること', 'guide-ch10']] }
+  { id: 'introspection', label: '内省', subs: [['発言集', 'guide-ch-statements'], ['視覚の仕組み', 'guide-ch-vision']] },
+  /* v5.82.200: 戦略 major — Q&A化バッチ1 (his call, 2026-12-04): the decision chapters gather here. 芸術戦略 moves out of 内省； 価格/所属/懐と生活 move across from the Art Business book; 見る・判断/続けること move out of 内省. Each chapter now exists in exactly one place. v5.82.202: Q&A化バッチ2 — the remaining A-type chapters (アートビジネス 7章 + 内省 9章, 55問) move into 戦略 the same way; 内省 keeps only 発言集/視覚の仕組み, アートビジネス keeps 3章. */
+  { id: 'strategy', label: '戦略', subs: [['芸術戦略', 'strategy-ch1'], ['基礎', 'what-is-art-business'], ['仕組み', 'how-the-market-works'], ['価格', 'how-prices-move'], ['爆発', 'the-explosion'], ['巨匠', 'what-makes-a-master'], ['うまくやる', 'how-to-do-it-well'], ['所属', 'joining-a-major-gallery'], ['懐と生活', 'money-and-life'], ['傾向と未来', 'trends-and-future'], ['日本と世界', 'japan-and-asia-in-the-world'], ['見る・判断', 'guide-ch9'], ['続けること', 'guide-ch10'], ['困りごと', 'guide-ch-trouble'], ['心が沈むとき', 'guide-ch-mind-care'], ['人間の地', 'guide-ch-maturity'], ['師事', 'guide-ch-mentorship'], ['サイン', 'guide-ch-signature'], ['人の見え方', 'guide-ch-audience'], ['顔つきと威厳', 'guide-ch-demeanor'], ['インタビュー', 'guide-ch-interview'], ['AIと芸術', 'guide-ch-ai-art']] }
 ];
 /* v30.9: one line icon per guide major (his call: swap the
    text pills for fitting icons). Hand-drawn in the app's own
@@ -32229,7 +32229,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.201';
+const APP_VERSION = '5.82.202';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
