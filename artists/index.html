@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.205">
+<meta name="app-version" content="5.82.206">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25634,95 +25634,52 @@ function renderCharmDanKoe(){
     let x = '';
     if(i > 0 && au[i - 1]) x += '<div class="draudio"><div class="draudiolab">朗読（' + esc(au[i - 1].dur || '') + '）</div><audio controls preload="none" src="' + escA(au[i - 1].src) + '" onplay="stockAudioPlay(this)"></audio></div>';
     if(s.head) x += '<h3 class="drh">' + esc(s.head) + '</h3>';
-    x += s.blocks.map(b=> b.t === 'q'? '<blockquote class="drquote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>': '<p class="drp">' + esc(b.text).replace(/\n/g, '<br>') + '</p>').join('');
+    x += s.blocks.map(b=> dkBlockHTML(b)).join('');
     return x;
   } }));
-  items.push({ label: 'プロトコル', build: dkProtocolHTML });
-  /* v5.82.205: a direct jump to the protocol from the tab head —
-     as the last pill it sat off the row's edge and he could not
-     find it (his report, 2026-12-05). */
-  h += '<div style="margin:0 0 12px"><button class="bookread" onclick="charmSetSec(\'dankoe\', ' + (items.length - 1) + ')">プロトコル（問いと回答欄） ›</button></div>';
+  /* v5.82.206: no separate protocol screen — the answer fields
+     are embedded in the chapter-VI text (dkBlockHTML). The head
+     button jumps straight to that chapter. */
+  const viIdx = secs.findIndex(s=> s.head && s.head.indexOf('VI ') === 0);
+  h += '<div style="margin:0 0 12px"><button class="bookread" onclick="charmSetSec(\'dankoe\', ' + (viIdx < 0? items.length - 1: viIdx) + ')">第VI章のプロトコル（問いと回答欄） ›</button></div>';
   h += charmSubNavHTML('dankoe', items);
   return { html: h, wiring: [] };
 }
-/* The chapter-VI protocol as a form (his call via Social Labo,
-   2026-12-05): every question from parts 1 and 3 with its own
-   answer field, grouped apart from the reading text so the set
-   can be pulled up on its own. Answers live only on this device
-   (zukan.dkAnswers, the same on-device manners as the status
-   tab's zukan.st* keys) and are never sent anywhere. The part-2
-   daytime interrupts are reminders, so they sit here as a
-   read-only reference between the two written parts. */
-const DK_PROTOCOL = [
-  { h: 'パート1　朝——心理的掘削', groups: [
-    { h: '不満の問い', qs: [
-      ['d1', '君がともに生きることを学んだ、鈍く持続的な不満とは何か？　深い苦しみではなく、君が耐えることを学んだものだ。（君がそれを嫌っていないなら、君はそれに耐えるだろう）'],
-      ['d2', '君が繰り返し不満を言いながら、実際には決して変えないものは何か？　過去1年間に最も頻繁に口にした3つの不満を書き出してほしい。'],
-      ['d3', 'それぞれの不満について：君の行動（言葉ではなく）を見た人は、君が実際に何を望んでいると結論づけるだろうか？'],
-      ['d4', '君が深く尊敬する人に認めるには耐え難い、君の現在の人生についての真実は何か？']
-    ] },
-    { h: 'アンチビジョンの問い', qs: [
-      ['a1', '今後5年間、絶対に何も変わらないとしたら、平均的な火曜日を描写してほしい。どこで目覚めるか？　体はどんな感じか？　最初に考えることは何か？　周りには誰がいるか？　午前9時から午後6時の間に何をするか？　午後10時にはどんな気分か？'],
-      ['a2', '次に、10年でやってほしい。何を逃したか？　どんな機会が閉ざされたか？　誰が君を見限ったか？　君がその場にいないとき、人々は君について何と言うか？'],
-      ['a3', '君は人生の終わりにいる。君は安全なバージョンを生きた。パターンを決して破らなかった。代償は何だったか？　君が決して自分に感じさせず、試させず、ならせなかったものは何か？'],
-      ['a4', '君の人生の中で、君が今描写した未来をすでに生きているのは誰か？　同じ軌道で5年、10年、20年先を行く人だ。その人になることを考えると、君はどう感じるか？'],
-      ['a5', '実際に変わるためには、君はどんなアイデンティティを手放さなければならないか？（「私はこういうタイプの人間だ……」）その人間でなくなることは、社会的に君に何を犠牲にさせるか？'],
-      ['a6', '君が変わっていない最も恥ずかしい理由は何か？　合理的ではなく、弱く、怖がりで、怠惰に聞こえるものだ。'],
-      ['a7', 'もし君の現在の行動が自己防衛の一形態だとしたら、君は正確には何を守っているのか？　そして、その防衛は君に何を犠牲にさせているのか？']
-    ] },
-    { h: 'ビジョンの問い', qs: [
-      ['v1', '実用性は1分間忘れてほしい。指を鳴らして3年後に違う人生を送れるとしたら、現実的なものではなく、君が実際に望むものは何か？　平均的な火曜日はどんな様子か？　アンチビジョンの最初の問いと同じレベルの詳細で。'],
-      ['v2', 'その人生が、強制されたものではなく自然に感じられるためには、君は自分について何を信じなければならないか？　アイデンティティの文を書いてほしい：「私はこういうタイプの人間だ……」'],
-      ['v3', 'もし君がすでにその人間だったら、今週することになる1つのことは何か？']
-    ] }
-  ] },
-  { h: 'パート3　夜——洞察の統合', groups: [
-    { h: '統合の問い', qs: [
-      ['n1', '今日を経て、君が行き詰まってきた理由について、最も真実だと感じることは何か？'],
-      ['n2', '本当の敵は何か？　明確に名付けよ。状況ではない。他人ではない。君の人生を牛耳ってきた内面のパターンや信念だ。'],
-      ['n3', '君の人生がなることを拒否するものを捉えた一文を書いてほしい。これは君のアンチビジョンを圧縮したものだ。読んだときに何か感じさせるものにすべきだ。'],
-      ['n4', 'それが進化すると知りながら、君が築き上げつつあるものを捉えた一文を書いてほしい。これが君のビジョンMVPだ。']
-    ] },
-    { h: '目標のレンズ', qs: [
-      ['g1', '1年のレンズ：1年後に、古いパターンを破ったと分かるためには、何が真実でなければならないか？　具体的なことを1つ。'],
-      ['g2', '1か月のレンズ：1年のレンズが可能なままでいるためには、1か月後に何が真実でなければならないか？'],
-      ['g3', '毎日のレンズ：君がなろうとしている人間なら単純にするであろう、明日にタイムブロックできる2〜3の行動は何か？']
-    ] }
-  ] }
-];
-const DK_INTERRUPTS = [
-  ['午前11時', '今していることをすることで、私は今何を避けているのか？'],
-  ['午後1時30分', '誰かが過去2時間を撮影したとしたら、その人は私が人生から何を望んでいると結論づけるだろうか？'],
-  ['午後3時15分', '私は嫌いな人生に向かって動いているか、望む人生に向かって動いているか？'],
-  ['午後5時', '私が重要ではないふりをしている最も重要なことは何か？'],
-  ['午後7時30分', '今日、本物の欲求ではなくアイデンティティの防衛からしたことは何か？（ヒント：君がすることのほとんどだ）'],
-  ['午後9時', '今日、いつ最も生きていると感じたか？　いつ最も死んでいると感じたか？'],
-  ['', '［アンチビジョンの問いで書いたアイデンティティ］として人々に見られる必要がなくなったら、何が変わるか？'],
-  ['', '人生のどこで、私は生き生きした感じを安全と交換しているか？'],
-  ['', '明日なれる、なりたい人間の最小のバージョンは何か？']
+/* The chapter-VI protocol questions carry their answer fields
+   inside the reading text itself, directly under each question
+   (his call, 2026-12-05 — a separate protocol screen was the
+   .204 form; he asked for them embedded in the article). The
+   five question blocks are recognised by their opening words;
+   every numbered line in them is one question and gets a field.
+   Answers live only on this device (zukan.dkAnswers, the same
+   on-device manners as the status tab's zukan.st* keys) and are
+   never sent anywhere. The part-2 daytime interrupts stay plain
+   text — they are reminders, answered by the day itself. */
+const DK_Q_BLOCKS = [
+  { match: '君がともに生きることを学んだ', ids: ['d1', 'd2', 'd3', 'd4'] },
+  { match: '今後5年間、絶対に何も変わらないとしたら', ids: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] },
+  { match: '実用性は1分間忘れてほしい', ids: ['v1', 'v2', 'v3'] },
+  { match: '今日を経て、君が行き詰まってきた理由', ids: ['n1', 'n2', 'n3', 'n4'] },
+  { match: '1年のレンズ：', ids: ['g1', 'g2', 'g3'] }
 ];
 function dkAnswers(){ try{ return JSON.parse(storeGet('zukan.dkAnswers') || '{}'); }catch(e){ return {}; } }
 function dkSave(el){ const a = dkAnswers(); a[el.dataset.dk] = el.value; storeSet('zukan.dkAnswers', JSON.stringify(a)); }
-function dkPartHTML(part, ans){
-  let x = '<h3 class="subhead">' + esc(part.h) + '</h3>';
-  part.groups.forEach(g=>{
-    x += '<h3 class="drh">' + esc(g.h) + '</h3>';
-    g.qs.forEach(q=>{
-      x += '<div class="dkq">' + esc(q[1]) + '</div><textarea class="textin dkta" rows="4" data-dk="' + q[0] + '" oninput="dkSave(this)">' + esc(ans[q[0]] || '') + '</textarea>';
-    });
-  });
-  return x;
-}
-function dkProtocolHTML(){
+function dkBlockHTML(b){
+  if(b.t === 'q') return '<blockquote class="drquote">' + esc(b.text).replace(/\n/g, '<br>') + '</blockquote>';
+  const spec = DK_Q_BLOCKS.find(q=> (b.text || '').indexOf(q.match) >= 0);
+  if(!spec) return '<p class="drp">' + esc(b.text).replace(/\n/g, '<br>') + '</p>';
   const ans = dkAnswers();
-  let x = '<p class="bodytext bizp">第VI章のプロトコル。朝に掘り下げ、日中に割り込み、夜に統合する。答えは書くたびにこの端末の中だけに保存され、アプリの更新や同期で消えることはなく、外部に送られることもない。この熟考をAIに外注しないこと。</p>';
-  x += dkPartHTML(DK_PROTOCOL[0], ans);
-  x += '<h3 class="subhead">パート2　日中——オートパイロットへの割り込み（参照）</h3>';
-  x += '<p class="bodytext bizp">割り込みの問いはリマインダー用。携帯のリマインダーや予定に、時刻と問いをそのまま入れて使う。ランダムで、スケジュールと衝突しないものが多いほど良い。</p>';
-  x += DK_INTERRUPTS.map(q=> '<p class="dkref">' + (q[0]? '<b>' + esc(q[0]) + '</b>　': '') + esc(q[1]) + '</p>').join('');
-  x += dkPartHTML(DK_PROTOCOL[1], ans);
-  return x;
+  let qi = 0;
+  return (b.text || '').split('\n').map(ln=>{
+    let x = '<p class="drp">' + esc(ln) + '</p>';
+    if(/^\d+\.\s/.test(ln) && qi < spec.ids.length){
+      const id = spec.ids[qi++];
+      x += '<textarea class="textin dkta" rows="4" data-dk="' + id + '" oninput="dkSave(this)">' + esc(ans[id] || '') + '</textarea>';
+    }
+    return x;
+  }).join('');
 }
+
 function renderCharmSelfProduce(){
   const ch = charmChapterById('guide-ch-self-produce');
   if(!ch) return { html: charmLoadingHTML(), wiring: [] };
@@ -32364,7 +32321,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.205';
+const APP_VERSION = '5.82.206';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
