@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.209">
+<meta name="app-version" content="5.82.210">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2599,6 +2599,9 @@ body.vt-run{overflow:hidden;}
    their glyphs and grow an invisible hit area instead. */
 button.txtbtn{position:relative;}
 button.txtbtn::after{content:''; position:absolute; left:0; right:0; top:-9px; bottom:-9px;}
+/* v5.82.210: the detail header's 画集／編集 actions wear a frame —
+   a bordered pill in the app's own button language, not bare text */
+button.framebtn{border:1px solid var(--lineStrong); border-radius:999px; background:var(--bg2); padding:6px 12px;}
 .workedit .txtbtn{min-height:48px; display:inline-flex; align-items:center; padding:6px 12px;}
 .workedit .txtbtn::after{content:none;}
 .workedit input[type=file]{min-height:48px;}
@@ -19395,7 +19398,7 @@ if(state.tab==='humor' && !humorArr.length) state.tab = 'works'; /* v5.82.9: no 
 if(state.tab==='persona' && !(a.persona && String(a.persona).trim())) state.tab = 'works'; /* v5.82.67: no persona text, no 人物像 tab */
 let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
 (detailStack.length? '<button class="backbtn" onclick="detailBack()">‹ 前へ</button>': '')+
-'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+'<button class="txtbtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
+'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn framebtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+'<button class="txtbtn framebtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
 '<h2 class="dname">'+esc(dispName(a))+(isMustSeeArtist(DS, a)? mustSeeChipHTML(): '')+'</h2>'+
 ((subName(a)||snsLinksHTML(a))? '<div class="dlatinrow">'+detailNameLineHTML(a)+snsLinksHTML(a)+'</div>': '')+
 /* v5.54.0: the .dmeta strip that sat here (years / field /
@@ -32337,7 +32340,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.209';
+const APP_VERSION = '5.82.210';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
