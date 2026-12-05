@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.217">
+<meta name="app-version" content="5.82.218">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -26447,7 +26447,7 @@ function renderCharmActress(){
    (zukan.actressgwedit.v1 = {name: {CODE: [genre,...]}}) and merged
    over the shipped data by actressGwFor, so the shipped shelves stay
    the base and his edits ride on top. */
-const ACTRESS_GENRES_ALL = ['乳首責め','姉','妹','媚薬','快楽堕ち','痴女','誘惑','NTR','逆NTR','浮気不倫','尺八','小悪魔','発情','乳首舐め騎乗位','射精管理','わからせ','奉仕','甘々','オナホ','家庭教師','先輩','後輩','同窓会','サークル','中出し','ナース','エステ','上司'];
+const ACTRESS_GENRES_ALL = ['乳首責め','姉','妹','媚薬','快楽堕ち','痴女','誘惑','NTR','逆NTR','浮気不倫','尺八','小悪魔','発情','乳首舐め騎乗位','射精管理','わからせ','奉仕','甘々','オナホ','家庭教師','先輩','後輩','同窓会','サークル','中出し','ナース','エステ','上司','クンニ'];
 let actressGwLpAt = 0;
 function actressGwEditsGet(){ try{ const j = JSON.parse(localStorage.getItem('zukan.actressgwedit.v1') || '{}'); return (j && typeof j === 'object')? j: {}; }catch(e){ return {}; } }
 function actressGwEditsSet(o){ try{ localStorage.setItem('zukan.actressgwedit.v1', JSON.stringify(o)); }catch(e){} }
@@ -32402,7 +32402,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.217'; /* v5.82.217: 戦略に新章「評価と市場」(Q&A11問・図5点)＋芸術戦略Q22〜Q30追加、作家7名・立役者6名を新規登録 (2026-12-06) */
+const APP_VERSION = '5.82.218'; /* v5.82.218: ジャンルに「クンニ」を追加し、白桃はなの単独作品を全数振り分け直した (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
