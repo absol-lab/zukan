@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.210">
+<meta name="app-version" content="5.82.211">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -14442,11 +14442,13 @@ function guideCalHTML(){
     + '</div>';
   return h;
 }
+let guideLoading = false, guideRetryN = 0, guideRetryTimer = null;
 function guideEnsure(){
-  if(guideData || guideError) return;
+  if(guideData || guideError || guideLoading) return;
+  guideLoading = true;
   fetch('production.json', { cache: 'no-cache' })
     .then(r=>{ if(!r.ok) throw new Error('production.json'); return r.json(); })
-    .then(j=>{ guideData = j; guideLinkIdx = null; if(!$('guidepanel').classList.contains('hidden')) renderGuide();
+    .then(j=>{ guideLoading = false; guideRetryN = 0; if(guideRetryTimer){ clearTimeout(guideRetryTimer); guideRetryTimer = null; } guideData = j; guideLinkIdx = null; if(!$('guidepanel').classList.contains('hidden')) renderGuide();
       /* v29.0: the glossary landing also feeds the 更新予定 tab
          (production.json's roadmap) and the person-page term
          links — refresh whichever of those is on screen, the
@@ -14458,9 +14460,10 @@ function guideEnsure(){
       const vh33 = $('viewHumor'); if(vh33 && !vh33.classList.contains('hidden')) renderHumor();
       const vd = $('viewDetail');
       if(vd && !vd.classList.contains('hidden') && state.detailId != null && $('guidepanel').classList.contains('hidden')){ const y = window.scrollY || 0; renderDetail(); window.scrollTo(0, y); } })
-    .catch(()=>{ guideError = true; if(!$('guidepanel').classList.contains('hidden')) renderGuide(); });
+    .catch(()=>{ guideLoading = false; guideError = true; if(!$('guidepanel').classList.contains('hidden')) renderGuide();
+      if(guideRetryN < 5 && !guideRetryTimer){ const delays = [3000, 8000, 20000, 45000, 90000]; const d = delays[Math.min(guideRetryN, delays.length - 1)]; guideRetryN++; guideRetryTimer = setTimeout(()=>{ guideRetryTimer = null; if(!guideData){ guideError = false; guideEnsure(); } }, d); } });
 }
-function guideRetry(){ guideError = false; guideEnsure(); renderGuide(); }
+function guideRetry(){ guideRetryN = 0; if(guideRetryTimer){ clearTimeout(guideRetryTimer); guideRetryTimer = null; } guideError = false; guideEnsure(); renderGuide(); }
 function openGuide(){ guideStack = []; guideView = 'major'; guideMajorId = 'exam'; guideIdx = true; const pm = GUIDE_TAX.find(x=> x.id === 'exam'); if(pm && !pm.subs.some(s=> s[1] === guideChapterId)) guideChapterId = pm.subs[0][1]; $('guidepanel').classList.remove('hidden'); sheetLockSync(); const b = $('navGuide'); if(b) b.classList.add('on'); guideEnsure(); renderGuide(); }
 function closeGuide(){ guideStack = []; $('guidepanel').classList.add('hidden'); sheetLockSync(); const b = $('navGuide'); if(b) b.classList.remove('on'); }
 function guideChapters(){ return (guideData && Array.isArray(guideData.chapters))? guideData.chapters: []; }
@@ -25423,7 +25426,7 @@ function charmLoadingHTML(){
   guideEnsure();
   return '<div class="empty" style="margin-top:26px">読み込み中…</div>';
 }
-function charmRetry(){ guideError = false; guideEnsure(); renderHumor(); }
+function charmRetry(){ guideRetryN = 0; if(guideRetryTimer){ clearTimeout(guideRetryTimer); guideRetryTimer = null; } guideError = false; guideEnsure(); renderHumor(); }
 function charmSecHTML(sec){ return (sec.h? '<h3 class="subhead">' + esc(sec.h) + '</h3>': '') + guideSectionBodyHTML(sec); }
 /* v5.82.36: the reading chapters no longer stack every section
    into one long scrolling wall (his verdict, 2026-11-26: 「文章が
@@ -27933,6 +27936,7 @@ function renderCharmCulture(){
 }
 function renderHumor(){
   const v = $('viewHumor'); if(!v) return;
+  if(!guideData && !guideError) guideEnsure();
   let html = '<div style="display:flex;justify-content:space-between;align-items:center"><button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><button onclick="setCharmTab(\'actress\')" aria-label="Secret" style="width:38px;height:38px;border-radius:50%;border:1.5px solid ' + (charmTab === 'actress'? 'var(--accent)': 'var(--line)') + ';background:transparent;color:' + (charmTab === 'actress'? 'var(--accent)': 'var(--muted)') + ';display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="700" fill="currentColor">18</text><line x1="4.9" y1="4.9" x2="19.1" y2="19.1" stroke="currentColor" stroke-width="1.7"/></svg></button></div><div class="tlhead"><h2>人間的魅力</h2></div>';
   const secs = CHARM_SECTIONS.filter(s=>{ try{ return s.hasData(); }catch(e){ return false; } });
   if(!secs.length){
@@ -32340,7 +32344,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.210';
+const APP_VERSION = '5.82.211';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
