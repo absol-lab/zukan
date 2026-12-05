@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.219">
+<meta name="app-version" content="5.82.222">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -885,6 +885,13 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .plcode{flex:1 1 auto; min-width:0; font-size:15px; font-weight:600;}
 .plchk{flex:0 0 auto; display:flex; align-items:center; padding:2px 0 2px 2px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
 .plchk input{width:22px; height:22px; margin:0; accent-color:var(--accent);}
+.plsample{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:3px 10px; font-size:12px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation; cursor:pointer;}
+#samplepop{position:fixed; inset:0; z-index:810;}
+#samplepop .gwedbackdrop{position:absolute; inset:0; background:rgba(0,0,0,.72);}
+#samplepop .samplebox{position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); border-radius:16px 16px 0 0; padding:14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -12px 32px rgba(0,0,0,.35);}
+#samplepop video{width:100%; max-height:62dvh; background:#000; border-radius:10px; display:block;}
+#samplepop .samplemsg{padding:22px 4px; font-size:14px; color:var(--muted); text-align:center;}
+#samplepop .gweddone{width:100%; margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font-size:15px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation;}
 .grid.compact figure.work .fkana{display:none;}
 .grid.mini figure.work .fkana{display:none;}
 .grid.micro figure.work .fkana{display:none;}
@@ -26251,7 +26258,7 @@ function actressDetailSection(m, all, mainImg, activeTab){
       if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
       actressGwItems.push(it);
       const gwi = actressGwItems.length - 1;
-      html += '<figure class="work actcard" data-gwi="' + gwi + '"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+      html += '<figure class="work actcard" data-gwi="' + gwi + '"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span>' + actressSampleBtn(it.code) + '</div></figcaption></figure>';
     });
     html += '</div>';
   }
@@ -26530,6 +26537,31 @@ function actressGenreOpen(url){ if(Date.now() - actressGwLpAt < 900) return;
   location.href = 'brave://open-url?url=' + encodeURIComponent(url) + '&private=true';
   setTimeout(()=>{ if(document.visibilityState === 'visible') window.open(url, '_blank'); }, 1200);
 }
+function actressSampleUrl(code){
+  const m = /^([A-Za-z][A-Za-z0-9]*)-(\d+)$/.exec((code || '').trim());
+  if(!m) return '';
+  const num = ('00000' + m[2]).slice(-Math.max(5, m[2].length));
+  const cid = m[1].toLowerCase() + num;
+  return 'https://cc3001.dmm.co.jp/litevideo/freepv/' + cid.charAt(0) + '/' + cid.slice(0, 3) + '/' + cid + '/' + cid + '_sm_w.mp4';
+}
+function actressSampleBtn(code){
+  if(!actressSampleUrl(code)) return '';
+  return '<button class="plsample" data-code="' + esc(code) + '" onclick="event.stopPropagation(); actressSampleOpen(this)">▶ サンプル</button>';
+}
+function actressSampleOpen(btn){
+  const u = actressSampleUrl(btn.getAttribute('data-code')); if(!u) return;
+  closeActressSample();
+  const pop = document.createElement('div'); pop.id = 'samplepop';
+  pop.innerHTML = '<div class="gwedbackdrop" onclick="closeActressSample()"></div><div class="samplebox"><video controls autoplay playsinline src="' + u + '"></video><div class="samplemsg" style="display:none">この作品のサンプルは見つからなかった</div><button class="gweddone" onclick="closeActressSample()">閉じる</button></div>';
+  document.body.appendChild(pop);
+  const v = pop.querySelector('video');
+  v.addEventListener('error', ()=>{ v.style.display = 'none'; pop.querySelector('.samplemsg').style.display = 'block'; });
+}
+function closeActressSample(){
+  const p = document.getElementById('samplepop'); if(!p) return;
+  const v = p.querySelector('video'); if(v){ try{ v.pause(); }catch(e){} v.removeAttribute('src'); try{ v.load(); }catch(e){} }
+  p.remove();
+}
 function actressMissavOpenById(id){
   const m = actressById[id]; if(!m) return;
   const target = 'https://missav.ws/ja/actresses/' + encodeURIComponent(m.name);
@@ -26618,6 +26650,11 @@ function setActressGenreSel(g){
   actressGenreSel = g;
   const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
 }
+let actressGenreSegOpen = true;
+function toggleActressGenreSeg(){
+  actressGenreSegOpen = !actressGenreSegOpen;
+  const y = window.scrollY; renderHumor(); window.scrollTo(0, y);
+}
 function renderActressGenres(subSeg){
   const actWiring = [], actNames = [], actMembers = [], actImgs = [];
   const gwAll = (guideData && guideData.actressGenreWorks) || {};
@@ -26632,9 +26669,15 @@ function renderActressGenres(subSeg){
     return { html: subSeg + '<div class="small" style="margin:4px">ジャンル分けされた作品はまだ届いていません。</div>', wiring: [], actWiring, actNames, actMembers, actImgs };
   }
   if(!actressGenreSel || !byGenre[actressGenreSel]) actressGenreSel = genres[0];
-  let html = subSeg + '<div class="wrrow"><div class="seg mini" role="group" aria-label="ジャンル切替">'
-    + genres.map(g=> '<button class="' + (g === actressGenreSel? 'on': '') + '" onclick="setActressGenreSel(\'' + esc(g) + '\')">' + esc(g) + '（' + byGenre[g].length + '）</button>').join('')
-    + '</div></div>';
+  let html = subSeg;
+  if(actressGenreSegOpen){
+    html += '<div class="wrrow"><div class="seg mini" role="group" aria-label="ジャンル切替">'
+      + genres.map(g=> '<button class="' + (g === actressGenreSel? 'on': '') + '" onclick="setActressGenreSel(\'' + esc(g) + '\')">' + esc(g) + '（' + byGenre[g].length + '）</button>').join('')
+      + '</div></div>'
+      + '<div style="margin:0 4px 8px;text-align:right"><button class="actrefresh" style="padding:4px 12px;font-size:12px" onclick="toggleActressGenreSeg()">ジャンルをたたむ</button></div>';
+  } else {
+    html += '<div style="display:flex;align-items:center;margin:0 4px 10px"><div style="flex:1;font-weight:700">' + esc(actressGenreSel) + '（' + byGenre[actressGenreSel].length + '）</div><button class="actrefresh" style="padding:4px 12px;font-size:12px" onclick="toggleActressGenreSeg()">ジャンルを選ぶ</button></div>';
+  }
   actressGwItems = [];
   html += '<div class="grid ' + actressMode + ' actgrid">';
   byGenre[actressGenreSel].forEach(en=>{
@@ -26643,7 +26686,7 @@ function renderActressGenres(subSeg){
     if(w){ actWiring.push(w); actNames.push(''); actMembers.push(null); actImgs.push(null); }
     actressGwItems.push({ code: it.code, title: it.title, img: it.img, url: it.url, _name: en.name });
     const gwi = actressGwItems.length - 1;
-    html += '<figure class="work actcard" data-gwi="' + gwi + '"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plwho">' + esc(en.name) + '</div><div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span></div></figcaption></figure>';
+    html += '<figure class="work actcard" data-gwi="' + gwi + '"><div class="ph" onclick="actressGenreZoom(' + gwi + ')">' + (w? imgHTML(w, IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.title) + '</div>': '') + '<div class="plwho">' + esc(en.name) + '</div><div class="plrow"><span class="plcode" onclick="actressGenreOpen(\'' + (it.url || '') + '\')">' + esc(it.code || '') + '</span>' + actressSampleBtn(it.code) + '</div></figcaption></figure>';
   });
   html += '</div>';
   return { html, wiring: [], actWiring, actNames, actMembers, actImgs };
@@ -26696,7 +26739,7 @@ function renderActressPlaylists(subSeg){
     if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(ii); actPlRecIdx.push(null); actPlCodes.push(it.code); }
     const CHKED = true;
     const who1 = (guideData && guideData.actressCasts && it.code && Array.isArray(guideData.actressCasts[it.code]))? guideData.actressCasts[it.code].map(c=> c.name).filter(Boolean).join('、'): '';
-    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who1? '<div class="plwho">' + esc(who1) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
+    html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who1? '<div class="plwho">' + esc(who1) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span>' + actressSampleBtn(it.code) + '<label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
   });
   html += '</div>';
   if(recs.length){
@@ -26705,7 +26748,7 @@ function renderActressPlaylists(subSeg){
       if(it.img){ const w = keyWork(it.img, it.title || it.code || ''); actWiring.push(w); actNames.push(it.title || ''); actMembers.push(null); actUrls.push(it.url || null); actPlItemIdx.push(null); actPlRecIdx.push(ii); actPlCodes.push(it.code); }
       const CHKED = false;
       const who2 = (guideData && guideData.actressCasts && it.code && Array.isArray(guideData.actressCasts[it.code]))? guideData.actressCasts[it.code].map(c=> c.name).filter(Boolean).join('、'): '';
-      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who2? '<div class="plwho">' + esc(who2) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span><label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
+      html += '<figure class="work actcard"><div class="ph">' + (it.img? imgHTML(keyWork(it.img, it.title || ''), IMG_SIZE.thumb): noPhotoHTML()) + '</div><figcaption>' + (it.title? '<div class="sub">' + esc(it.title) + '</div>': '') + (who2? '<div class="plwho">' + esc(who2) + '</div>': '') + '<div class="plrow"><span class="plcode">' + esc(it.code || '') + '</span>' + actressSampleBtn(it.code) + '<label class="plchk" onclick="event.stopPropagation()"><input type="checkbox"' + (CHKED? ' checked': '') + ' onchange="togglePlaylistMembership(\'' + it.code + '\', this.checked)"></label></div></figcaption></figure>';
     });
     html += '</div>';
   }
@@ -32440,7 +32483,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.221'; /* v5.82.221: Secret にジャンル別ビューを追加 (2026-12-06) */
+const APP_VERSION = '5.82.222'; /* v5.82.222: ジャンル別タブを折りたたみ可能に＋作品カードにFANZAサンプル再生を追加 (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
