@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.214">
+<meta name="app-version" content="5.82.215">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -18135,7 +18135,7 @@ if(f.scroll){ window.scrollTo(0, f.scroll); setTimeout(()=>{ if(view==='settings
    section and not folded into the intro). It rides the prices
    convention: always in the DTABS order, shown only when the
    record carries an `evaluation` text. */
-const DTABS = ['works','drawings','process','relations','interviews','exhibitions','prices','evaluation','humor','persona','bio','books'];
+const DTABS = ['works','drawings','process','relations','interviews','exhibitions','prices','evaluation','persona','bio','books'];
 /* v5.82.9: ユーモア (humor) joins immediately after 評価
    (his call, 2026-11-26 — an artist's humour is collected,
    never summarised away). It rides the evaluation convention:
@@ -18150,6 +18150,7 @@ function setTab(t){
 if(t === 'quotes') t = 'interviews'; /* v5.59.0: the merged tab's old name */
 if(t === 'influences') t = 'relations'; /* v5.69.0: the merged tab's old name */
 if(t === 'feat') t = 'works'; /* v5.72.0: the abolished 特徴 tab lands on 作品 */
+if(t === 'humor') t = 'works'; /* v5.82.215: the abolished ユーモア tab lands on 作品 (his call, 2026-12-05: no ユーモア on artist pages; the humor data stays in the records) */
 state.tab = t;
 const pg = $('dpager');
 if(!pg){ renderDetail(); return; }
@@ -19407,8 +19408,7 @@ if(state.tab==='interviews' && !intvArr.length && !hasQuotesTab) state.tab = 'wo
 if(state.tab==='influences') state.tab = 'relations';
 if(state.tab==='relations' && !relCount && !inflArr.length && !inflGiven.length) state.tab = 'works';
 if(state.tab==='evaluation' && !(a.evaluation && String(a.evaluation).trim())) state.tab = 'works'; /* v5.82.8: no 評価 text, no 評価 tab */
-const humorArr = humorItemsOf(a);
-if(state.tab==='humor' && !humorArr.length) state.tab = 'works'; /* v5.82.9: no ユーモア items, no ユーモア tab */
+if(state.tab==='humor') state.tab = 'works'; /* v5.82.215: ユーモア tab abolished on artist pages (his call, 2026-12-05) */
 if(state.tab==='persona' && !(a.persona && String(a.persona).trim())) state.tab = 'works'; /* v5.82.67: no persona text, no 人物像 tab */
 let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist' || detailStack[0].panel === 'subjects')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
 (detailStack.length? '<button class="backbtn" onclick="detailBack()">‹ 前へ</button>': '')+
@@ -19431,7 +19431,6 @@ profileBandHTML(a)+
 '<button class="'+(state.tab==='exhibitions'?'on':'')+'" onclick="setTab(\'exhibitions\')"'+(exsOfA.length? '': ' style="display:none"')+'>展示</button>'+
 '<button class="'+(state.tab==='prices'?'on':'')+'" onclick="setTab(\'prices\')"'+((pricesArr.length || a.breakthrough)? '': ' style="display:none"')+'>価格</button>'+
 '<button class="'+(state.tab==='evaluation'?'on':'')+'" onclick="setTab(\'evaluation\')"'+((a.evaluation && String(a.evaluation).trim())? '': ' style="display:none"')+'>評価</button>'+
-'<button class="'+(state.tab==='humor'?'on':'')+'" onclick="setTab(\'humor\')"'+(humorArr.length? '': ' style="display:none"')+'>ユーモア</button>'+
 '<button class="'+(state.tab==='persona'?'on':'')+'" onclick="setTab(\'persona\')"'+((a.persona && String(a.persona).trim())? '': ' style="display:none"')+'>人物像</button>'+
 '<button class="'+(state.tab==='bio'?'on':'')+'" onclick="setTab(\'bio\')">来歴</button>'+
 '<button class="'+(state.tab==='books'?'on':'')+'" onclick="setTab(\'books\')">作品集</button>'+
@@ -19895,10 +19894,6 @@ let evaluationHTML = '';
 if(a.evaluation && String(a.evaluation).trim()) evaluationHTML = proseHTML(a.evaluation);
 let personaHTML = '';
 if(a.persona && String(a.persona).trim()) personaHTML = proseHTML(a.persona);
-/* v5.82.9: the ユーモア panel — the record's `humor` items,
-   one card per remark / episode, each with its source tag. */
-let humorHTML = '';
-if(humorArr.length) humorHTML = humorArr.map(h=> '<div class="humorcard"><div class="humortxt">'+pTermEsc(String(h.text))+'</div>'+(h.source? '<div class="humorsrc">'+esc(String(h.source))+'</div>': '')+'</div>').join('');
 /* v5.82.24: each tab's 回収リクエスト button leads its panel
    (very top, before the first content block — his order
    2026-11-26: reachable without scrolling). One per tab. */
@@ -19911,7 +19906,6 @@ html += '<div class="dpager" id="dpager">'
 +'<div class="dpage" data-dtab="exhibitions">'+collectBtnHTML(a, 'exhibitions')+exhibitionsHTML+'</div>'
 +'<div class="dpage" data-dtab="prices">'+collectBtnHTML(a, 'prices')+pricesHTML+'</div>'
 +'<div class="dpage" data-dtab="evaluation">'+collectBtnHTML(a, 'evaluation')+evaluationHTML+'</div>'
-+'<div class="dpage" data-dtab="humor">'+collectBtnHTML(a, 'humor')+humorHTML+'</div>'
 +'<div class="dpage" data-dtab="persona">'+collectBtnHTML(a, 'persona')+personaHTML+'</div>'
 +'<div class="dpage" data-dtab="bio">'+collectBtnHTML(a, 'bio')+bioHTML+'</div>'
 +'<div class="dpage" data-dtab="books">'+collectBtnHTML(a, 'books')+booksHTML+'</div>'
@@ -25456,10 +25450,10 @@ function renderInsta(){
   v.querySelectorAll('.instagrid .imgholder').forEach((span, k)=>{ const w = wiring[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
 }
 function openHumorArtist(id){
+  /* v5.82.215: the artist-page ユーモア tab is abolished (his
+     call, 2026-12-05) — callers (charm quote cards) now simply
+     open the artist page, landing on 作品 as usual. */
   openDetail(id);
-  /* openDetail always lands on 作品; swing the pager to the
-     ユーモア panel (the caller only offers artists who have one). */
-  if(state.tab !== 'humor') setTab('humor');
 }
 /* v5.82.31: the 人間的魅力 page carries a pill tab bar under its
    heading (his call, 2026-11-26: 「上にユーモアタブ作って。今後
@@ -25620,7 +25614,7 @@ function renderCharmHumor(){
   });
   html += '</div>';
   html += CHARM_QUOTES.map(charmQuoteCardHTML).join('');
-  html += '<button class="quotemore" onclick="openHumorArtist(\'76\')">フランシス・ベーコンのユーモアをもっと見る<span class="charmxrefgo">作家ページのユーモアタブ ›</span></button>';
+  html += '<button class="quotemore" onclick="openHumorArtist(\'76\')">フランシス・ベーコンの作家ページ<span class="charmxrefgo">開く ›</span></button>';
   const sp = charmChapterById('guide-ch-self-produce');
   const hsec = charmSecByHead(sp, '切れ味とユーモア');
   if(hsec){ bizFigStore = []; html += '<h3 class="subhead">読み物</h3>' + charmSecHTML(hsec); }
@@ -32408,7 +32402,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.214'; /* v5.82.214: Kashii Kaho photos replaced with verified ones (wrong-person mix-in) */
+const APP_VERSION = '5.82.215'; /* v5.82.215: ユーモア tab removed from artist pages (his call, 2026-12-05; humor data stays in the records, charm page untouched) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
