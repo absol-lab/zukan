@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.211">
+<meta name="app-version" content="5.82.212">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -23653,10 +23653,18 @@ function bellMarkAllRead(){
   else { reqMarkAllReadForDS(); renderRequestNotifs('reqnotiflist'); }
   notifRefreshTabPills();
 }
+function changelogNotesArr(e){
+  /* notes is an array in older entries and a single string in
+     the newest ones (the file format drifted) — both are one
+     entry's notes. v5.82.212: string entries used to throw here
+     (forEach/map on a string), so tapping them showed nothing. */
+  if(!e || e.notes == null) return [];
+  return Array.isArray(e.notes)? e.notes: [String(e.notes)];
+}
 function changelogNotesEl(e){
   const ul = document.createElement('ul');
   ul.className = 'upnotes';
-  (e.notes || []).forEach(n=>{ const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+  changelogNotesArr(e).forEach(n=>{ const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
   return ul;
 }
 function toggleChangelogDetail(k){
@@ -23721,7 +23729,7 @@ function renderUpdateList(){
          the display and input are retired. */
       + (seenSet.has(k)? '<span class="seenwrap" onclick="event.stopPropagation()"><button class="seenbtn done" disabled>確認済み</button></span>': '<span class="seenwrap" onclick="event.stopPropagation()"><button class="seenbtn" onclick="confirmChangelogEntry(\''+escA(k)+'\')">確認した</button></span>')
       + '<span class="nexp'+(open?' open':'')+'">›</span></div>'
-      + (open? '<ul class="upnotes">'+(e.notes||[]).map(n => '<li>'+esc(n)+'</li>').join('')+'</ul>': '')
+      + (open? '<ul class="upnotes">'+changelogNotesArr(e).map(n => '<li>'+esc(n)+'</li>').join('')+'</ul>': '')
       + '</div>';
   }).join('');
 }
@@ -32344,7 +32352,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.211';
+const APP_VERSION = '5.82.212';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
