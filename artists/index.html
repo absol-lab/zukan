@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.212">
+<meta name="app-version" content="5.82.213">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -17725,12 +17725,12 @@ function toggleMakerClock(){
   renderMakersBody();
   window.scrollTo(0, 0); /* v32.13.2: the order toggle jumps to the top */
 }
-function personCardHTML(a, kind){
+function personCardHTML(a, kind, opener){
 const th = thumbOf(a);
 const vn = videoCountOf(a);
 const fk = kanaName(a);
 const fav = isFavPerson(kind||DS, a.id);
-const click = kind? 'openCrossDetail(\''+kind+'\',\''+escA(a.id)+'\')' : 'openDetail(\''+escA(a.id)+'\')';
+const click = opener? opener+'(\''+escA(a.id)+'\')' : (kind? 'openCrossDetail(\''+kind+'\',\''+escA(a.id)+'\')' : 'openDetail(\''+escA(a.id)+'\')');
 /* v5.66.0: the card's own favorite toggle, in the image area's
    top-right corner. toggleFavCard runs the same setFavPerson
    path as the detail page's star and stops propagation, so the
@@ -18029,7 +18029,7 @@ function detailHome(){
    carries its session frame at the stack's bottom and no
    detailOrigin; the primary back button returns to the
    university page, like ‹ 前へ does via restorePanelOrigin. */
-if(!detailOrigin && detailStack.length && detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist')){
+if(!detailOrigin && detailStack.length && detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist' || detailStack[0].panel === 'subjects')){
 const f = detailStack[0]; restorePanelOrigin(f); return;
 }
 const o = detailOrigin; detailOrigin = null; detailStack = [];
@@ -18059,6 +18059,17 @@ if(f.ds && f.ds !== DS) switchDataset(f.ds);
 showView('settings');
 openSettingsPanel('heldlist');
 if(f.scroll){ window.scrollTo(0, f.scroll); setTimeout(()=>{ if(view==='settings' && settingsPanel==='heldlist') window.scrollTo(0, f.scroll); }, 380); }
+return;
+}
+if(f.panel === 'subjects'){
+/* v5.82.213: back from an artist detour reopens the subjects
+   panel on the theme he was browsing, scroll included. */
+detailStack = [];
+if(f.ds && f.ds !== DS) switchDataset(f.ds);
+if(f.theme) subjectsTheme = f.theme;
+showView('settings');
+openSettingsPanel('subjects');
+if(f.scroll){ window.scrollTo(0, f.scroll); setTimeout(()=>{ if(view==='settings' && settingsPanel==='subjects') window.scrollTo(0, f.scroll); }, 380); }
 return;
 }
 detailStack = [];
@@ -18892,7 +18903,7 @@ function openHeldWork(i){ openViewer(heldViewerWorks, i, state.detailId); }
 function renderHeldDetail(a){
 const reps = heldRepWorks(a);
 heldViewerWorks = reps;
-let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button></div>'
+let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist' || detailStack[0].panel === 'subjects')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button></div>'
 + '<h2 class="dname">'+esc(dispName(a))+'</h2>'
 + ((kanaName(a) || subName(a))? '<div class="dlatinrow">'+detailNameLineHTML(a)+'</div>': '')
 + (a.years? '<div class="heldyears">'+esc(yearsDisplay(a))+'</div>': '')
@@ -19399,7 +19410,7 @@ if(state.tab==='evaluation' && !(a.evaluation && String(a.evaluation).trim())) s
 const humorArr = humorItemsOf(a);
 if(state.tab==='humor' && !humorArr.length) state.tab = 'works'; /* v5.82.9: no ユーモア items, no ユーモア tab */
 if(state.tab==='persona' && !(a.persona && String(a.persona).trim())) state.tab = 'works'; /* v5.82.67: no persona text, no 人物像 tab */
-let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
+let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist' || detailStack[0].panel === 'subjects')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
 (detailStack.length? '<button class="backbtn" onclick="detailBack()">‹ 前へ</button>': '')+
 '<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn framebtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+'<button class="txtbtn framebtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
 '<h2 class="dname">'+esc(dispName(a))+(isMustSeeArtist(DS, a)? mustSeeChipHTML(): '')+'</h2>'+
@@ -23282,6 +23293,51 @@ function openHeldArtist(kind, id){
     pendingPanelOrigin = null;
     showView('settings');
     openSettingsPanel('heldlist');
+  }
+}
+/* v5.82.213: 何を描いているか — browse artists by what they
+   paint (his 2026-12-05 request: タイマンスやドイグは風景や
+   人物、中園孔二は空想、という「描いているもの」で選んで
+   見れるタブを、その他に). The theme mapping is curated data
+   in themes.json, a repo file on the changelog pattern:
+   fetched on open, cached in localStorage, the cache renders
+   while the fresh copy loads. Artists only; designers have
+   no theme data. */
+let subjectsData = null, subjectsTheme = 'figure';
+function subjectsCacheLoad(){ try{ const j = JSON.parse(localStorage.getItem('zukanThemes') || 'null'); return (j && j.themes && j.artists)? j: null; }catch(e){ return null; } }
+function subjectsEnsure(){
+  if(!subjectsData) subjectsData = subjectsCacheLoad();
+  renderSubjects();
+  fetch('themes.json', { cache: 'no-cache' }).then(r=> r.ok? r.json(): null).then(j=>{
+    if(j && j.themes && j.artists){ subjectsData = j; try{ localStorage.setItem('zukanThemes', JSON.stringify(j)); }catch(e){} renderSubjects(); }
+  }).catch(()=>{});
+}
+function setSubjectsTheme(t){ subjectsTheme = t; renderSubjects(); }
+function renderSubjects(){
+  const chips = $('subjectschips'), grid = $('subjectsgrid');
+  if(!chips || !grid) return;
+  if(!subjectsData){ chips.innerHTML = ''; grid.innerHTML = '<div class="empty">読み込み中…</div>'; return; }
+  const map = subjectsData.artists || {};
+  const count = id => Object.keys(map).reduce((n, k)=> n + ((map[k] || []).includes(id)? 1: 0), 0);
+  chips.innerHTML = subjectsData.themes.map(t=>'<button class="zseg'+(subjectsTheme===t.id?' on':'')+'" onclick="setSubjectsTheme(\''+t.id+'\')">'+esc(t.label)+' '+count(t.id)+'</button>').join('');
+  const all = (CTX['artists'] && CTX['artists'].DB && CTX['artists'].DB.artists) || [];
+  const list = all.filter(a=> (map[String(a.id)] || []).includes(subjectsTheme) && !isHeld(a));
+  grid.innerHTML = list.length? '<div class="grid '+state.mode+'">'+list.map(a=> personCardHTML(a, null, 'openSubjectsArtist')).join('')+'</div>' : '<div class="empty">この主題の作家はまだ登録されていません</div>';
+  wireListImages(grid);
+}
+function openSubjectsArtist(id){
+  /* panel origin, the heldlist pattern: BACK from the artist
+     reopens this panel on the same theme, scroll included. */
+  pendingPanelOrigin = { panel: 'subjects', ds: DS, theme: subjectsTheme, scroll: window.scrollY || 0 };
+  settingsPanel = null;
+  const p = $('settingspanel'); if(p) p.style.display = 'none';
+  const m = $('settingsmain'); if(m) m.style.display = '';
+  openCrossDetail('artists', id);
+  if(view !== 'detail'){
+    /* the record is not on this device — put the panel back */
+    pendingPanelOrigin = null;
+    showView('settings');
+    openSettingsPanel('subjects');
   }
 }
 function hiddenPeopleList(){
@@ -32352,7 +32408,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.212';
+const APP_VERSION = '5.82.213';
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32711,6 +32767,7 @@ function renderSettingsMain(){
       srow(SICON.db, 'データ', '', "openSettingsPanel('data')")+
       srow(SICON.eyeOff, '非表示にした作家', hiddenPeopleList().length? hiddenPeopleList().length+'名': '', "openSettingsPanel('hidden')")+
       srow(SICON.box, '保留リスト', heldArtistsList().length? heldArtistsList().length+'名': '', "openSettingsPanel('heldlist')")+
+      srow(SICON.palette, '何を描いているか', '', "openSettingsPanel('subjects')")+
       srow(SICON.coin, 'お金の価値', '', "openSettingsPanel('money')")+
       srow(SICON.pin, '位置情報', geoEnabled()? 'オン': 'オフ', "openSettingsPanel('geo')")+
       srow(SICON.cloud, '中継（Apps Script）', relayReady()? '設定済み': '未設定', "openSettingsPanel('relay')")+
@@ -32940,6 +32997,11 @@ function renderSettingsPanel(){
       '<div class="note">'+(c? '前回の取得：'+new Date(c.at).toLocaleString('ja-JP'): '位置はまだ取得していません')+'</div>' +
       (geoEnabled()? '<button class="blockbtn" onclick="setGeoSetting(false)">位置情報をオフにする</button>' : '<button class="blockbtn" onclick="setGeoSetting(true)">位置情報をオンにする</button>') +
       '</div>');
+  }
+  else if(settingsPanel==='subjects'){
+    p.innerHTML = panelShell('何を描いているか',
+      '<div class="segrow" id="subjectschips" style="margin-bottom:12px"></div><div id="subjectsgrid"></div>');
+    subjectsEnsure();
   }
   else if(settingsPanel==='reqnotif'){
     p.innerHTML = panelShell('通知',
