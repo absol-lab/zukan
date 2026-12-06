@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.228">
+<meta name="app-version" content="5.82.229">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -309,6 +309,17 @@ body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; po
 #mtZoom .mtztags{margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center}
 #mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid rgba(242,234,216,.45); color:#f2ead8}
 #mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
+.mattoolrow{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 8px}
+.mattoolbtn{font-size:12.5px; padding:5px 13px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
+.mattoolbtn.on{border-color:var(--gold); color:var(--gold)}
+.mattoolbtn.danger{border-color:var(--shu); color:var(--shu)}
+.mattoolrow .selcount{font-size:12.5px; color:var(--mut)}
+.mtcard{position:relative}
+.mtcard .selmark{position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:rgba(20,18,14,.45); color:#fff; font-size:13px; line-height:20px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mtcard.picked .selmark{background:var(--gold); border-color:var(--gold); color:#fff}
+.mtcard.picked{outline:2px solid var(--gold); outline-offset:-2px}
+#mtZoom .mtzdel{margin-top:12px; text-align:right}
+#mtZoom .mtzdel button{font-size:12.5px; padding:5px 14px; border-radius:999px; border:1px solid rgba(255,120,100,.7); color:#ff9a86; background:none; -webkit-touch-callout:none; user-select:none}
 body .mathead .backbtn{position:static}
 body .mathead .tlhead{margin-top:0; flex:1 1 auto}
 body .mathead .mattabs{margin:0}
@@ -24765,7 +24776,7 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null, tag: null, tagAll: false };
+let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null, tag: null, tagAll: false, tagOpen: false, select: false, sel: {} };
 const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
 try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
@@ -24779,8 +24790,8 @@ let MATFLUSH = { state: 'idle' }; /* idle | sending | failed */
 function matPendingCount(){ return MATADDS.length + MATDELS.length; }
 function matFlushLineHTML(){
   const n = matPendingCount();
-  if(MATFLUSH.state === 'sending') return '<div class="matflush"><span class="dotp"></span><span>サーバーへ送信中…（写真 ' + n + ' 件）</span></div>';
-  if(n > 0) return '<div class="matflush failed"><span>まだサーバーに保存できていません（写真 ' + n + ' 件）。写真はこの端末の中にあります</span><button onclick="flushArtistRequests()">再試行</button></div>';
+  if(MATFLUSH.state === 'sending') return '<div class="matflush"><span class="dotp"></span><span>サーバーへ送信中…（' + n + ' 件）</span></div>';
+  if(n > 0) return '<div class="matflush failed"><span>まだサーバーに反映できていません（' + n + ' 件）。写真はこの端末の中にあります</span><button onclick="flushArtistRequests()">再試行</button></div>';
   return '';
 }
 function renderMatFlushLine(){
@@ -24844,6 +24855,38 @@ function matHeadHTML(segHTML){
 }
 function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function matTagSet(t){ MAT.tag = t; renderMaterials(); }
+function matTagToggle(){ MAT.tagOpen = !MAT.tagOpen; renderMaterials(); }
+function matSelectOn(){ MAT.select = true; MAT.sel = {}; renderMaterials(); }
+function matSelectOff(){ MAT.select = false; MAT.sel = {}; renderMaterials(); }
+function matTogglePick(id){ if(!id) return; if(MAT.sel[id]) delete MAT.sel[id]; else MAT.sel[id] = 1; renderMaterials(); }
+function matDeleteApply(ids){
+  if(!ids.length) return;
+  const inAdds = {};
+  MATADDS = MATADDS.filter(m=>{ if(ids.indexOf(m.id) >= 0){ inAdds[m.id] = 1; return false; } return true; });
+  if(Object.keys(inAdds).length) matAddsSave();
+  try{ const ob = reqOutbox(); const nb = ob.filter(r=> !(r && r.kind === 'material' && ids.indexOf(r.id) >= 0)); if(nb.length !== ob.length) reqSaveOutbox(nb); }catch(e){}
+  let delsChanged = false;
+  ids.forEach(id=>{ if(!inAdds[id] && MATDELS.indexOf(id) < 0){ MATDELS.push(id); delsChanged = true; } if(MATMEMOS[id]){ delete MATMEMOS[id]; matMemosSave(); } });
+  if(delsChanged) matDelsSave();
+  MAT.select = false; MAT.sel = {};
+  renderMaterials();
+  flushArtistRequests();
+  toast(ids.length + '件を削除しました', 2200);
+}
+async function matDeleteSelected(){
+  const ids = Object.keys(MAT.sel);
+  if(!ids.length){ toast('写真が選ばれていません'); return; }
+  const ok = await confirmDialog({ title: ids.length + '件の写真を削除しますか', body: '資料から消えます。サーバーへの反映は同期待ちになります。', okLabel: '削除する', cancelLabel: 'やめる', danger: true });
+  if(!ok) return;
+  matDeleteApply(ids);
+}
+async function matDeleteOne(){
+  const m = MAT.items[MATZOOM.i]; if(!m || !m.id) return;
+  const ok = await confirmDialog({ title: 'この写真を削除しますか', body: '資料から消えます。サーバーへの反映は同期待ちになります。', okLabel: '削除する', cancelLabel: 'やめる', danger: true });
+  if(!ok) return;
+  const z = $('mtZoom'); if(z) z.style.display = 'none';
+  matDeleteApply([m.id]);
+}
 function matTagAll(){ MAT.tagAll = !MAT.tagAll; renderMaterials(); }
 function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
@@ -24860,7 +24903,13 @@ function renderMaterials(){
   MAT.items = shown;
   let h = matHeadHTML(matSegHTML())
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
-    + (tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
+    + '<div class="mattoolrow">'
+    + (tagNames.length? '<button class="mattoolbtn' + (MAT.tagOpen || MAT.tag? ' on': '') + '" onclick="matTagToggle()">' + (MAT.tag? 'タグ：' + esc(MAT.tag): 'タグ') + '</button>': '')
+    + (MAT.select
+      ? '<span class="selcount">' + Object.keys(MAT.sel).length + '件選択中</span><span class="topsp"></span><button class="mattoolbtn danger" onclick="matDeleteSelected()">削除する</button><button class="mattoolbtn" onclick="matSelectOff()">やめる</button>'
+      : (items.length? '<span class="topsp"></span><button class="mattoolbtn" onclick="matSelectOn()">選択</button>': ''))
+    + '</div>'
+    + (MAT.tagOpen && tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -24879,11 +24928,13 @@ function renderMaterials(){
      mode target heights are spread wider (170/115/85/62) so
      the size switch visibly changes the rows. */
   h += '<div class="mtgrid m-' + MAT.mode + '">';
-  h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   shown.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
-    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+    const picked = !!(MAT.select && m.id && MAT.sel[m.id]);
+    h += '<div class="mtcard' + (picked? ' picked': '') + '">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="' + (MAT.select? "matTogglePick('" + escA(m.id) + "')": 'matZoom(' + i + ')') + '" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+      + (MAT.select? '<div class="selmark">' + (picked? '✓': '') + '</div>': '')
       + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
@@ -25131,6 +25182,7 @@ function renderMatZoom(){
     + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<span class="mtztag">' + esc(t) + '</span>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
     + (MATZOOM.edit? '<textarea id="mtzIn" class="mtzinplace" rows="2" placeholder="メモ" onclick="event.stopPropagation()" onblur="matZoomMemoSave()" oninput="this.style.height=\'auto\'; this.style.height=this.scrollHeight+\'px\'">' + escA(m.memo || '') + '</textarea>': '')
     + (m.memo && !MATZOOM.edit? '<div class="mtzmemo" onclick="event.stopPropagation(); matZoomEdit()">' + esc(m.memo) + '</div>': '')
+    + (!MATZOOM.edit? '<div class="mtzdel"><button onclick="event.stopPropagation(); matDeleteOne()">削除</button></div>': '')
     + (!m.memo && !m._pending && !MATZOOM.edit? '<div class="mtzrow"><button class="mtzbtn" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>': '')
     + '</div>';
   z.innerHTML = h;
@@ -32542,7 +32594,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.228'; /* v5.82.228: 資料のタグ行は上位24件＋「タグを全部見る」で展開する形にした (2026-12-06) */
+const APP_VERSION = '5.82.229'; /* v5.82.229: 資料に削除（拡大画面の削除＋まとめて選択して削除）と、タグ一覧を開く「タグ」ボタンを付けた (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
