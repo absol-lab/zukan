@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.226">
+<meta name="app-version" content="5.82.227">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -303,6 +303,12 @@ body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; po
 .matflush .dotp{width:8px; height:8px; border-radius:50%; background:var(--shu); flex:none; animation:syncpulse 2.2s ease-in-out infinite}
 .matflush.failed{color:var(--shu); border-color:var(--shu)}
 .matflush button{margin-left:auto; flex:none; font-size:12.5px; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); background:none; -webkit-touch-callout:none; user-select:none}
+.mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
+.mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
+.mattag.on{border-color:var(--gold); color:var(--gold)}
+#mtZoom .mtztags{margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center}
+#mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid rgba(242,234,216,.45); color:#f2ead8}
+#mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
 body .mathead .backbtn{position:static}
 body .mathead .tlhead{margin-top:0; flex:1 1 auto}
 body .mathead .mattabs{margin:0}
@@ -24759,7 +24765,7 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null };
+let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null, tag: null };
 const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
 try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
@@ -24837,14 +24843,23 @@ function matHeadHTML(segHTML){
     + '</span></div></div>';
 }
 function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
+function matTagSet(t){ MAT.tag = t; renderMaterials(); }
 function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   if(MAT.tab === 'random'){ renderRandom(); return; }
   if(MAT.tab === 'textures'){ renderTextures(); return; }
   const items = matList();
-  MAT.items = items;
+  /* v5.82.227: 写真の内容タグ（Muse が写真を見て付ける）で絞り込める。
+     タグは拡大画面にも出す。タグの無い写真は「タグ付け待ち」。 */
+  const allTags = {};
+  items.forEach(m=>{ (m.tags || []).forEach(t=>{ allTags[t] = (allTags[t] || 0) + 1; }); });
+  const tagNames = Object.keys(allTags).sort((a, b)=> (allTags[b] - allTags[a]) || a.localeCompare(b, 'ja'));
+  if(MAT.tag && !allTags[MAT.tag]) MAT.tag = null;
+  const shown = MAT.tag? items.filter(m=> (m.tags || []).indexOf(MAT.tag) >= 0): items;
+  MAT.items = shown;
   let h = matHeadHTML(matSegHTML())
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
+    + (tagNames.length? '<div class="mattagrow">' + tagNames.map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + '</div>': '')
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -24864,7 +24879,7 @@ function renderMaterials(){
      the size switch visibly changes the rows. */
   h += '<div class="mtgrid m-' + MAT.mode + '">';
   h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
-  items.forEach((m, i) => {
+  shown.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
     h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
@@ -24873,6 +24888,7 @@ function renderMaterials(){
   });
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">資料はまだありません。</div>';
+  else if(MAT.tag && !shown.length) h += '<div class="mtmsg">このタグの写真はありません。</div>';
   v.innerHTML = h;
 }
 function matRatio(img){
@@ -25111,6 +25127,7 @@ function renderMatZoom(){
   if(!z){ z = document.createElement('div'); z.id = 'mtZoom'; z.onclick = function(){ if(MATZOOM.edit) matZoomMemoSave(); z.style.display = 'none'; }; document.body.appendChild(z); }
   const src = directThumbUrlFromUrl(url, 1600) || url;
   let h = '<div class="mtzbox"><img src="' + escA(src) + '" alt="">'
+    + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<span class="mtztag">' + esc(t) + '</span>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
     + (MATZOOM.edit? '<textarea id="mtzIn" class="mtzinplace" rows="2" placeholder="メモ" onclick="event.stopPropagation()" onblur="matZoomMemoSave()" oninput="this.style.height=\'auto\'; this.style.height=this.scrollHeight+\'px\'">' + escA(m.memo || '') + '</textarea>': '')
     + (m.memo && !MATZOOM.edit? '<div class="mtzmemo" onclick="event.stopPropagation(); matZoomEdit()">' + esc(m.memo) + '</div>': '')
     + (!m.memo && !m._pending && !MATZOOM.edit? '<div class="mtzrow"><button class="mtzbtn" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>': '')
@@ -32524,7 +32541,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.226'; /* v5.82.226: 資料の写真の送信状態（送信中／未保存＋再試行）を画面に出す。未送信分はアプリ復帰時にも送り直す (2026-12-06) */
+const APP_VERSION = '5.82.227'; /* v5.82.227: 資料の写真に内容タグ（Muse が写真を見て付ける）を表示し、タグで絞り込めるようにした (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
