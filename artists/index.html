@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.223">
+<meta name="app-version" content="5.82.224">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -32483,12 +32483,12 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.222'; /* v5.82.222: ジャンル別タブを折りたたみ可能に＋作品カードにFANZAサンプル再生を追加 (2026-12-06) */
+const APP_VERSION = '5.82.224'; /* v5.82.224: 開いたまま3分ごとに新版を確認し自動で再読み込みする＋確認フェッチは先頭4KBだけに軽量化 (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
   try{
-    fetch(location.pathname+'?cv='+Date.now(), { cache:'no-store' })
+    fetch(location.pathname+'?cv='+Date.now(), { cache:'no-store', headers:{ 'Range':'bytes=0-4095' } }) /* v5.82.224: 先頭だけ取る（版メタは先頭にある） */
       .then(r=>r.text())
       .then(t=>{
         const m = t.match(/name="app-version" content="([0-9.]+)"/);
@@ -32523,6 +32523,9 @@ document.addEventListener('visibilitychange', ()=>{
   /* 長く裏にいた後の復帰でも確認する（編集中は邪魔しない） */
   if(updHiddenAt && Date.now()-updHiddenAt>=60000 && !isEditing()) checkForUpdate();
 });
+/* v5.82.224: 開いたままの間も3分ごとに新版を確認する（Musilabo v3.231 の仕組みを移植）。
+   画面が見えていて編集中でない時だけ。裏にいる間の確認は上の復帰時チェックが担う。 */
+setInterval(()=>{ if(!document.hidden && !isEditing()) checkForUpdate(); }, 3*60*1000);
 /* v5.73.1: returning to the app retries the silent reconnect.
    While Google demands an interactive step-up the retry fails
    and the header keeps asking for one tap — but whenever the
