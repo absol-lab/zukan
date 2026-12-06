@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.235">
+<meta name="app-version" content="5.82.236">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -383,6 +383,15 @@ body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .f
 .matflush button{margin-left:auto; flex:none; font-size:12.5px; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); background:none; -webkit-touch-callout:none; user-select:none}
 .mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
 .mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
+.konobanner{flex-basis:100%; display:flex; align-items:center; gap:10px; text-align:left; width:100%; padding:13px 15px; margin:0 0 4px; border:1px solid var(--line); border-radius:14px; background:var(--card); color:inherit; -webkit-touch-callout:none; user-select:none}
+.konobanner b{font-size:15.5px; letter-spacing:.06em; font-weight:600}
+.konobanner span{font-size:12px; color:var(--mut)}
+.konobanner .konoarr{margin-left:auto; color:var(--mut); font-size:17px}
+.konolead{font-size:13.5px; line-height:1.85; color:var(--mut); margin:2px 2px 12px}
+.konowords{display:flex; flex-direction:column; gap:8px; margin-bottom:4px}
+.konoword{border:1px solid var(--line); border-radius:12px; background:var(--card); padding:11px 14px}
+.konoword p{margin:0; font-size:14.5px; line-height:1.75}
+.konoword span{display:block; margin-top:4px; font-size:11.5px; color:var(--mut)}
 .mattag.on{border-color:var(--gold); color:var(--gold)}
 #mtZoom .mtzbar{display:grid; grid-template-columns:1fr auto 1fr; align-items:start; gap:8px; margin-top:8px}
 #mtZoom .mtzsp{width:34px}
@@ -14085,7 +14094,7 @@ const GUIDE_TAX = [
   { id: 'technique-material', label: '技法・材料', subs: [['油彩', 'guide-ch2'], ['水性画材', 'guide-ch4'], ['版画', 'guide-ch5'], ['古典技法', 'guide-ch6'], ['支持体', 'guide-ch1'], ['地を作る', 'guide-ch-grounds'], ['描画材', 'guide-ch3'], ['顔料と色', 'guide-ch7'], ['絵の具の素性', 'guide-ch11'], ['うまさ', 'guide-ch-skill'], ['特殊技法', 'guide-ch-special-techniques'], ['特殊素材', 'guide-ch-special-materials'], ['顔', 'guide-ch-faces']] },
   { id: 'introspection', label: '内省', subs: [['発言集', 'guide-ch-statements'], ['視覚の仕組み', 'guide-ch-vision']] },
   /* v5.82.200: 戦略 major — Q&A化バッチ1 (his call, 2026-12-04): the decision chapters gather here. 芸術戦略 moves out of 内省； 価格/所属/懐と生活 move across from the Art Business book; 見る・判断/続けること move out of 内省. Each chapter now exists in exactly one place. v5.82.202: Q&A化バッチ2 — the remaining A-type chapters (アートビジネス 7章 + 内省 9章, 55問) move into 戦略 the same way; 内省 keeps only 発言集/視覚の仕組み, アートビジネス keeps 3章. */
-  { id: 'strategy', label: '戦略', subs: [['芸術戦略', 'strategy-ch1'], ['評価と市場', 'evaluation-and-market'], ['基礎', 'what-is-art-business'], ['仕組み', 'how-the-market-works'], ['価格', 'how-prices-move'], ['爆発', 'the-explosion'], ['巨匠', 'what-makes-a-master'], ['うまくやる', 'how-to-do-it-well'], ['所属', 'joining-a-major-gallery'], ['懐と生活', 'money-and-life'], ['傾向と未来', 'trends-and-future'], ['日本と世界', 'japan-and-asia-in-the-world'], ['見る・判断', 'guide-ch9'], ['続けること', 'guide-ch10'], ['困りごと', 'guide-ch-trouble'], ['心が沈むとき', 'guide-ch-mind-care'], ['人間の地', 'guide-ch-maturity'], ['師事', 'guide-ch-mentorship'], ['サイン', 'guide-ch-signature'], ['人の見え方', 'guide-ch-audience'], ['顔つきと威厳', 'guide-ch-demeanor'], ['インタビュー', 'guide-ch-interview'], ['AIと芸術', 'guide-ch-ai-art']] }
+  { id: 'strategy', label: '戦略', subs: [['芸術戦略', 'strategy-ch1'], ['評価と市場', 'evaluation-and-market'], ['基礎', 'what-is-art-business'], ['仕組み', 'how-the-market-works'], ['価格', 'how-prices-move'], ['爆発', 'the-explosion'], ['巨匠', 'what-makes-a-master'], ['うまくやる', 'how-to-do-it-well'], ['所属', 'joining-a-major-gallery'], ['懐と生活', 'money-and-life'], ['傾向と未来', 'trends-and-future'], ['日本と世界', 'japan-and-asia-in-the-world'], ['日本の感じ', 'guide-ch-japan-feel'], ['見る・判断', 'guide-ch9'], ['続けること', 'guide-ch10'], ['困りごと', 'guide-ch-trouble'], ['心が沈むとき', 'guide-ch-mind-care'], ['人間の地', 'guide-ch-maturity'], ['師事', 'guide-ch-mentorship'], ['サイン', 'guide-ch-signature'], ['人の見え方', 'guide-ch-audience'], ['顔つきと威厳', 'guide-ch-demeanor'], ['インタビュー', 'guide-ch-interview'], ['AIと芸術', 'guide-ch-ai-art']] }
 ];
 /* v30.9: one line icon per guide major (his call: swap the
    text pills for fitting icons). Hand-drawn in the app's own
@@ -14491,6 +14500,7 @@ function guideEnsure(){
          from this same file (charmChapters) — if that page is on
          screen, repaint it now that the material has landed. */
       const vh33 = $('viewHumor'); if(vh33 && !vh33.classList.contains('hidden')) renderHumor();
+      const vm236 = $('viewMaterials'); if(vm236 && !vm236.classList.contains('hidden') && typeof MAT !== 'undefined' && MAT.tab === 'kono') renderMaterials();
       const vd = $('viewDetail');
       if(vd && !vd.classList.contains('hidden') && state.detailId != null && $('guidepanel').classList.contains('hidden')){ const y = window.scrollY || 0; renderDetail(); window.scrollTo(0, y); } })
     .catch(()=>{ guideLoading = false; guideError = true; if(!$('guidepanel').classList.contains('hidden')) renderGuide();
@@ -24898,6 +24908,7 @@ function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   if(MAT.tab === 'random'){ renderRandom(); return; }
   if(MAT.tab === 'textures'){ renderTextures(); return; }
+  if(MAT.tab === 'kono'){ renderKono(); return; }
   const items = matList();
   /* v5.82.227: 写真の内容タグ（Muse が写真を見て付ける）で絞り込める。
      タグは拡大画面にも出す。タグの無い写真は「タグ付け待ち」。 */
@@ -24916,6 +24927,7 @@ function renderMaterials(){
       : (items.length? '<span class="topsp"></span><button class="mattoolbtn" onclick="matSelectOn()">選択</button>': ''))
     + '</div>'
     + (MAT.tagOpen && tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">#' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
+    + '<button class="konobanner" onclick="matSetTab(\'kono\')"><b>今この土地この時代</b><span>日本を感じさせる写真と言葉</span><span class="konoarr">›</span></button>'
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -24947,6 +24959,32 @@ function renderMaterials(){
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">資料はまだありません。</div>';
   else if(MAT.tag && !shown.length) h += '<div class="mtmsg">このタグの写真はありません。</div>';
+  v.innerHTML = h;
+}
+function renderKono(){
+  const v = $('viewMaterials'); if(!v) return;
+  guideEnsure();
+  const items = matList().filter(m=> (m.tags || []).indexOf('今この土地この時代') >= 0);
+  MAT.items = items;
+  const kd = (guideData && guideData.konotokoro)? guideData.konotokoro: null;
+  let h = '<div class="mathead"><button class="backbtn" onclick="matSetTab(\'photos\')">‹ 資料へ戻る</button><div class="tlhead"><h2>今この土地この時代</h2><span class="topsp"></span>' + matSegHTML() + '</div></div>'
+    + '<div id="matflushslot">' + matFlushLineHTML() + '</div>';
+  if(kd && kd.lead) h += '<p class="konolead">' + esc(kd.lead) + '</p>';
+  h += '<div class="konowords">';
+  if(kd && Array.isArray(kd.words) && kd.words.length) kd.words.forEach(w=>{ h += '<div class="konoword"><p>' + esc(w.t || '') + '</p>' + (w.s? '<span>' + esc(w.s) + '</span>': '') + '</div>'; });
+  else h += '<div class="konoword"><p>言葉を読み込み中…</p></div>';
+  h += '</div>';
+  h += '<div class="mtgrid m-' + MAT.mode + '">';
+  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+  items.forEach((m, i) => {
+    const url = (m.img && m.img.url)? String(m.img.url): '';
+    const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
+    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + '</div>';
+  });
+  h += '<div class="mtgrow"></div></div>';
+  if(!items.length) h += '<div class="mtmsg">まだ写真がありません。資料の写真追加から入れてください。</div>';
   v.innerHTML = h;
 }
 function matRatio(img){
@@ -32601,7 +32639,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.235'; /* v5.82.233: 資料の拡大画面でタグを横並び（中央・折り返し）にし、編集と削除を写真のすぐ下に寄せた (2026-12-06) */
+const APP_VERSION = '5.82.236'; /* v5.82.236: 制作ガイドに「日本を感じさせるもの」を追加し、資料に専用ページ「今この土地この時代」（写真と言葉）を新設 (2026-12-07) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
