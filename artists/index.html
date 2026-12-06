@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.227">
+<meta name="app-version" content="5.82.228">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24765,7 +24765,7 @@ function randHistAdd(url){
    directly (his call). Those entries wait in MATADDS (device
    local) and flushRequestsOnce merges them into the file's
    materials array by id; matList shows them at once. */
-let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null, tag: null };
+let MAT = { mode: 'wide', tab: 'photos', form: false, items: [], promo: -1, promoQ: '', promoCap: null, promoNew: '', photo: null, urlVal: '', memoVal: '', editMemo: null, tag: null, tagAll: false };
 const MAT_TW = { wide: 1200, def: 600, compact: 400, mini: 300, micro: 240 };
 try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode = mm; }catch(e){}
 let MATADDS = [];
@@ -24844,6 +24844,7 @@ function matHeadHTML(segHTML){
 }
 function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function matTagSet(t){ MAT.tag = t; renderMaterials(); }
+function matTagAll(){ MAT.tagAll = !MAT.tagAll; renderMaterials(); }
 function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   if(MAT.tab === 'random'){ renderRandom(); return; }
@@ -24859,7 +24860,7 @@ function renderMaterials(){
   MAT.items = shown;
   let h = matHeadHTML(matSegHTML())
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
-    + (tagNames.length? '<div class="mattagrow">' + tagNames.map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + '</div>': '')
+    + (tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -32541,7 +32542,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.227'; /* v5.82.227: 資料の写真に内容タグ（Muse が写真を見て付ける）を表示し、タグで絞り込めるようにした (2026-12-06) */
+const APP_VERSION = '5.82.228'; /* v5.82.228: 資料のタグ行は上位24件＋「タグを全部見る」で展開する形にした (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
