@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.230">
+<meta name="app-version" content="5.82.231">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -384,8 +384,9 @@ body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .f
 .mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
 .mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
 .mattag.on{border-color:var(--gold); color:var(--gold)}
-#mtZoom .mtztags{margin-top:10px; display:flex; flex-direction:column; align-items:flex-end; gap:6px}
-#mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:8px; border:1px solid rgba(242,234,216,.45); color:#f2ead8; background:none; -webkit-touch-callout:none; user-select:none}
+#mtZoom .mtzimgwrap{position:relative; display:inline-block; line-height:0; max-width:100%}
+#mtZoom .mtztags{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:6px}
+#mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:8px; border:1px solid rgba(242,234,216,.45); color:#f2ead8; background:rgba(16,14,10,.55); -webkit-touch-callout:none; user-select:none}
 #mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
 .mattoolrow{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 8px}
 .mattoolbtn{font-size:12.5px; padding:5px 13px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
@@ -396,8 +397,9 @@ body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .f
 .mtcard .selmark{position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:rgba(20,18,14,.45); color:#fff; font-size:13px; line-height:20px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .mtcard.picked .selmark{background:var(--gold); border-color:var(--gold); color:#fff}
 .mtcard.picked{outline:2px solid var(--gold); outline-offset:-2px}
-#mtZoom .mtzdel{margin-top:12px; text-align:right}
-#mtZoom .mtzdel button{font-size:12.5px; padding:5px 14px; border-radius:999px; border:1px solid rgba(255,120,100,.7); color:#ff9a86; background:none; -webkit-touch-callout:none; user-select:none}
+#mtZoom .mtzdel2{position:absolute; right:10px; bottom:10px; font-size:12.5px; padding:5px 14px; border-radius:999px; border:1px solid rgba(255,120,100,.85); color:#ff9a86; background:rgba(16,14,10,.55); -webkit-touch-callout:none; user-select:none}
+#mtZoom .mtzedit{position:absolute; left:10px; bottom:10px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(242,234,216,.45); background:rgba(16,14,10,.55); color:#f2ead8; display:flex; align-items:center; justify-content:center; padding:0; -webkit-touch-callout:none; user-select:none}
+#mtZoom .mtzedit svg{width:16px; height:16px}
 /* v20.1: デザイナー図鑑 (7 chars) overflowed the header row and
    wrapped — title, count and even the 年表 label broke to two
    lines, so the header changed height on every dataset switch
@@ -25181,12 +25183,13 @@ function renderMatZoom(){
   let z = $('mtZoom');
   if(!z){ z = document.createElement('div'); z.id = 'mtZoom'; z.onclick = function(){ if(MATZOOM.edit) matZoomMemoSave(); z.style.display = 'none'; }; document.body.appendChild(z); }
   const src = directThumbUrlFromUrl(url, 1600) || url;
-  let h = '<div class="mtzbox"><img src="' + escA(src) + '" alt="">'
+  let h = '<div class="mtzbox"><div class="mtzimgwrap"><img src="' + escA(src) + '" alt="">'
     + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<button class="mtztag" onclick="event.stopPropagation(); matZoomTag(\'' + escA(t) + '\')">#' + esc(t) + '</button>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
+    + (!MATZOOM.edit? '<button class="mtzdel2" onclick="event.stopPropagation(); matDeleteOne()">削除</button>': '')
+    + (!m._pending && !MATZOOM.edit? '<button class="mtzedit" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモを編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>': '')
+    + '</div>'
     + (MATZOOM.edit? '<textarea id="mtzIn" class="mtzinplace" rows="2" placeholder="メモ" onclick="event.stopPropagation()" onblur="matZoomMemoSave()" oninput="this.style.height=\'auto\'; this.style.height=this.scrollHeight+\'px\'">' + escA(m.memo || '') + '</textarea>': '')
     + (m.memo && !MATZOOM.edit? '<div class="mtzmemo" onclick="event.stopPropagation(); matZoomEdit()">' + esc(m.memo) + '</div>': '')
-    + (!MATZOOM.edit? '<div class="mtzdel"><button onclick="event.stopPropagation(); matDeleteOne()">削除</button></div>': '')
-    + (!m.memo && !m._pending && !MATZOOM.edit? '<div class="mtzrow"><button class="mtzbtn" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>': '')
     + '</div>';
   z.innerHTML = h;
   z.style.display = 'flex';
@@ -32597,7 +32600,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.230'; /* v5.82.230: 資料のタグを写真を開いた画面の右側に #タグの枠つきで並べ、タップでそのタグの写真一覧へ飛べるようにした (2026-12-06) */
+const APP_VERSION = '5.82.231'; /* v5.82.231: 資料の拡大画面の操作を写真の上へ——削除は右下、編集（メモ）は左下、タグは真ん中に重ねて置いた (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
