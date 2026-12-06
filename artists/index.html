@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.232">
+<meta name="app-version" content="5.82.233">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -384,9 +384,9 @@ body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .f
 .mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
 .mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
 .mattag.on{border-color:var(--gold); color:var(--gold)}
-#mtZoom .mtzbar{display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:8px; margin-top:10px}
+#mtZoom .mtzbar{display:grid; grid-template-columns:1fr auto 1fr; align-items:start; gap:8px; margin-top:8px}
 #mtZoom .mtzsp{width:34px}
-#mtZoom .mtztags{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+#mtZoom .mtztags{display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px}
 #mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:8px; border:1px solid rgba(242,234,216,.45); color:#f2ead8; background:none; -webkit-touch-callout:none; user-select:none}
 #mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
 .mattoolrow{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 8px}
@@ -32601,7 +32601,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.232'; /* v5.82.232: 資料の拡大画面の操作は写真の下の帯に置き直した——左下に編集、真ん中にタグ、右下に削除 (2026-12-06) */
+const APP_VERSION = '5.82.233'; /* v5.82.233: 資料の拡大画面でタグを横並び（中央・折り返し）にし、編集と削除を写真のすぐ下に寄せた (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
