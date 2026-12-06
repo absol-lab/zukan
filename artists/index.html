@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.229">
+<meta name="app-version" content="5.82.230">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -299,27 +299,6 @@ body .tlbar-title{white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
    横向きでは1本の sticky 帯にまとめる。バラバラに sticky／
    通常フローが混ざると、スクロールで写真と重なって見えた。 */
 body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; position:sticky; top:var(--hdrh, 0px); z-index:27; background:var(--bg); padding:8px 0 9px}
-.matflush{flex-basis:100%; font-size:12.5px; line-height:1.5; color:var(--mut); padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:var(--card); display:flex; align-items:center; gap:8px; -webkit-touch-callout:none; user-select:none}
-.matflush .dotp{width:8px; height:8px; border-radius:50%; background:var(--shu); flex:none; animation:syncpulse 2.2s ease-in-out infinite}
-.matflush.failed{color:var(--shu); border-color:var(--shu)}
-.matflush button{margin-left:auto; flex:none; font-size:12.5px; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); background:none; -webkit-touch-callout:none; user-select:none}
-.mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
-.mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
-.mattag.on{border-color:var(--gold); color:var(--gold)}
-#mtZoom .mtztags{margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center}
-#mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:999px; border:1px solid rgba(242,234,216,.45); color:#f2ead8}
-#mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
-.mattoolrow{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 8px}
-.mattoolbtn{font-size:12.5px; padding:5px 13px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
-.mattoolbtn.on{border-color:var(--gold); color:var(--gold)}
-.mattoolbtn.danger{border-color:var(--shu); color:var(--shu)}
-.mattoolrow .selcount{font-size:12.5px; color:var(--mut)}
-.mtcard{position:relative}
-.mtcard .selmark{position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:rgba(20,18,14,.45); color:#fff; font-size:13px; line-height:20px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.mtcard.picked .selmark{background:var(--gold); border-color:var(--gold); color:#fff}
-.mtcard.picked{outline:2px solid var(--gold); outline-offset:-2px}
-#mtZoom .mtzdel{margin-top:12px; text-align:right}
-#mtZoom .mtzdel button{font-size:12.5px; padding:5px 14px; border-radius:999px; border:1px solid rgba(255,120,100,.7); color:#ff9a86; background:none; -webkit-touch-callout:none; user-select:none}
 body .mathead .backbtn{position:static}
 body .mathead .tlhead{margin-top:0; flex:1 1 auto}
 body .mathead .mattabs{margin:0}
@@ -396,6 +375,29 @@ body .grid.hflow figure.work .sub{font-size:9.5px; line-height:1.3}
 body .grid.hflow.compact figure.work .fkana, body .grid.hflow.compact figure.work .fsyms, body .grid.hflow.def figure.work .fsyms, body .grid.hflow.mini figure.work .fsyms{display:none}
 body .grid.hflow.micro figure.work .fkana, body .grid.hflow.micro figure.work .fsyms, body .grid.hflow.micro figure.work .yrs, body .grid.hflow.mini figure.work .yrs{display:none}
 }
+
+/* 資料まわりの見た目（同期の帯・タグ・選択・拡大画面）は縦向きでも効かせる（2026-12-06 v5.82.230で横向きブロック内から移設） */
+.matflush{flex-basis:100%; font-size:12.5px; line-height:1.5; color:var(--mut); padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:var(--card); display:flex; align-items:center; gap:8px; -webkit-touch-callout:none; user-select:none}
+.matflush .dotp{width:8px; height:8px; border-radius:50%; background:var(--shu); flex:none; animation:syncpulse 2.2s ease-in-out infinite}
+.matflush.failed{color:var(--shu); border-color:var(--shu)}
+.matflush button{margin-left:auto; flex:none; font-size:12.5px; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); background:none; -webkit-touch-callout:none; user-select:none}
+.mattagrow{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 8px}
+.mattag{font-size:12.5px; padding:4px 11px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
+.mattag.on{border-color:var(--gold); color:var(--gold)}
+#mtZoom .mtztags{margin-top:10px; display:flex; flex-direction:column; align-items:flex-end; gap:6px}
+#mtZoom .mtztag{font-size:12px; padding:3px 10px; border-radius:8px; border:1px solid rgba(242,234,216,.45); color:#f2ead8; background:none; -webkit-touch-callout:none; user-select:none}
+#mtZoom .mtztags.wait{color:rgba(242,234,216,.55); font-size:12px}
+.mattoolrow{flex-basis:100%; display:flex; align-items:center; gap:8px; padding:0 0 8px}
+.mattoolbtn{font-size:12.5px; padding:5px 13px; border-radius:999px; border:1px solid var(--line); color:var(--mut); background:var(--card); -webkit-touch-callout:none; user-select:none}
+.mattoolbtn.on{border-color:var(--gold); color:var(--gold)}
+.mattoolbtn.danger{border-color:var(--shu); color:var(--shu)}
+.mattoolrow .selcount{font-size:12.5px; color:var(--mut)}
+.mtcard{position:relative}
+.mtcard .selmark{position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; border:2px solid #fff; background:rgba(20,18,14,.45); color:#fff; font-size:13px; line-height:20px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mtcard.picked .selmark{background:var(--gold); border-color:var(--gold); color:#fff}
+.mtcard.picked{outline:2px solid var(--gold); outline-offset:-2px}
+#mtZoom .mtzdel{margin-top:12px; text-align:right}
+#mtZoom .mtzdel button{font-size:12.5px; padding:5px 14px; border-radius:999px; border:1px solid rgba(255,120,100,.7); color:#ff9a86; background:none; -webkit-touch-callout:none; user-select:none}
 /* v20.1: デザイナー図鑑 (7 chars) overflowed the header row and
    wrapped — title, count and even the 年表 label broke to two
    lines, so the header changed height on every dataset switch
@@ -24856,6 +24858,7 @@ function matHeadHTML(segHTML){
 function matSetTab(t){ MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function matTagSet(t){ MAT.tag = t; renderMaterials(); }
 function matTagToggle(){ MAT.tagOpen = !MAT.tagOpen; renderMaterials(); }
+function matZoomTag(t){ const z = $('mtZoom'); if(z) z.style.display = 'none'; MAT.tag = t; MAT.tab = 'photos'; MAT.tagOpen = false; renderMaterials(); window.scrollTo(0, 0); }
 function matSelectOn(){ MAT.select = true; MAT.sel = {}; renderMaterials(); }
 function matSelectOff(){ MAT.select = false; MAT.sel = {}; renderMaterials(); }
 function matTogglePick(id){ if(!id) return; if(MAT.sel[id]) delete MAT.sel[id]; else MAT.sel[id] = 1; renderMaterials(); }
@@ -24904,12 +24907,12 @@ function renderMaterials(){
   let h = matHeadHTML(matSegHTML())
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
     + '<div class="mattoolrow">'
-    + (tagNames.length? '<button class="mattoolbtn' + (MAT.tagOpen || MAT.tag? ' on': '') + '" onclick="matTagToggle()">' + (MAT.tag? 'タグ：' + esc(MAT.tag): 'タグ') + '</button>': '')
+    + (tagNames.length? '<button class="mattoolbtn' + (MAT.tagOpen || MAT.tag? ' on': '') + '" onclick="matTagToggle()">' + (MAT.tag? 'タグ：#' + esc(MAT.tag): 'タグ') + '</button>': '')
     + (MAT.select
       ? '<span class="selcount">' + Object.keys(MAT.sel).length + '件選択中</span><span class="topsp"></span><button class="mattoolbtn danger" onclick="matDeleteSelected()">削除する</button><button class="mattoolbtn" onclick="matSelectOff()">やめる</button>'
       : (items.length? '<span class="topsp"></span><button class="mattoolbtn" onclick="matSelectOn()">選択</button>': ''))
     + '</div>'
-    + (MAT.tagOpen && tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
+    + (MAT.tagOpen && tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">#' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -25179,7 +25182,7 @@ function renderMatZoom(){
   if(!z){ z = document.createElement('div'); z.id = 'mtZoom'; z.onclick = function(){ if(MATZOOM.edit) matZoomMemoSave(); z.style.display = 'none'; }; document.body.appendChild(z); }
   const src = directThumbUrlFromUrl(url, 1600) || url;
   let h = '<div class="mtzbox"><img src="' + escA(src) + '" alt="">'
-    + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<span class="mtztag">' + esc(t) + '</span>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
+    + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<button class="mtztag" onclick="event.stopPropagation(); matZoomTag(\'' + escA(t) + '\')">#' + esc(t) + '</button>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
     + (MATZOOM.edit? '<textarea id="mtzIn" class="mtzinplace" rows="2" placeholder="メモ" onclick="event.stopPropagation()" onblur="matZoomMemoSave()" oninput="this.style.height=\'auto\'; this.style.height=this.scrollHeight+\'px\'">' + escA(m.memo || '') + '</textarea>': '')
     + (m.memo && !MATZOOM.edit? '<div class="mtzmemo" onclick="event.stopPropagation(); matZoomEdit()">' + esc(m.memo) + '</div>': '')
     + (!MATZOOM.edit? '<div class="mtzdel"><button onclick="event.stopPropagation(); matDeleteOne()">削除</button></div>': '')
@@ -32594,7 +32597,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.229'; /* v5.82.229: 資料に削除（拡大画面の削除＋まとめて選択して削除）と、タグ一覧を開く「タグ」ボタンを付けた (2026-12-06) */
+const APP_VERSION = '5.82.230'; /* v5.82.230: 資料のタグを写真を開いた画面の右側に #タグの枠つきで並べ、タップでそのタグの写真一覧へ飛べるようにした (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
