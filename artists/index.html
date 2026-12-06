@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.225">
+<meta name="app-version" content="5.82.226">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -299,6 +299,10 @@ body .tlbar-title{white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
    横向きでは1本の sticky 帯にまとめる。バラバラに sticky／
    通常フローが混ざると、スクロールで写真と重なって見えた。 */
 body .mathead{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; position:sticky; top:var(--hdrh, 0px); z-index:27; background:var(--bg); padding:8px 0 9px}
+.matflush{flex-basis:100%; font-size:12.5px; line-height:1.5; color:var(--mut); padding:6px 9px; border:1px solid var(--line); border-radius:9px; background:var(--card); display:flex; align-items:center; gap:8px; -webkit-touch-callout:none; user-select:none}
+.matflush .dotp{width:8px; height:8px; border-radius:50%; background:var(--shu); flex:none; animation:syncpulse 2.2s ease-in-out infinite}
+.matflush.failed{color:var(--shu); border-color:var(--shu)}
+.matflush button{margin-left:auto; flex:none; font-size:12.5px; padding:4px 12px; border-radius:999px; border:1px solid var(--gold); color:var(--gold); background:none; -webkit-touch-callout:none; user-select:none}
 body .mathead .backbtn{position:static}
 body .mathead .tlhead{margin-top:0; flex:1 1 auto}
 body .mathead .mattabs{margin:0}
@@ -24761,6 +24765,22 @@ try{ const mm = storeGet('zukan.matMode'); if(MODES.indexOf(mm) >= 0) MAT.mode =
 let MATADDS = [];
 try{ const h = JSON.parse(localStorage.getItem('matAdds') || '[]'); if(Array.isArray(h)) MATADDS = h.filter(m => m && m.id && m.img && m.img.url); }catch(e){ MATADDS = []; }
 function matAddsSave(){ try{ localStorage.setItem('matAdds', JSON.stringify(MATADDS)); }catch(e){} }
+/* v5.82.226: 資料の写真はサーバー（依頼ファイル）に届いて初めて保存完了。
+   MATADDS は届いた分から外れる仕組みなので、残数がそのまま未送信の件数。
+   送信中か・失敗したかを資料の画面に出し、彼が「止まっているのか
+   時間がかかっているだけなのか」を判別できるようにする。 */
+let MATFLUSH = { state: 'idle' }; /* idle | sending | failed */
+function matPendingCount(){ return MATADDS.length + MATDELS.length; }
+function matFlushLineHTML(){
+  const n = matPendingCount();
+  if(MATFLUSH.state === 'sending') return '<div class="matflush"><span class="dotp"></span><span>サーバーへ送信中…（写真 ' + n + ' 件）</span></div>';
+  if(n > 0) return '<div class="matflush failed"><span>まだサーバーに保存できていません（写真 ' + n + ' 件）。写真はこの端末の中にあります</span><button onclick="flushArtistRequests()">再試行</button></div>';
+  return '';
+}
+function renderMatFlushLine(){
+  const el = document.getElementById('matflushslot');
+  if(el) el.innerHTML = matFlushLineHTML();
+}
 /* v5.82.148: memo edits on the materials page (his call —
    the memo input alone comes back, as an optional extra on
    the saved card, never in the pick-and-save flow). Overrides
@@ -24824,6 +24844,7 @@ function renderMaterials(){
   const items = matList();
   MAT.items = items;
   let h = matHeadHTML(matSegHTML())
+    + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
     + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
@@ -25049,9 +25070,12 @@ function matSavePhotos(urls, failed){
     });
   });
   matAddsSave();
-  flushArtistRequests();
-  toast(n > 1? ('資料に' + n + '枚保存しました' + (failed? '（' + failed + '枚は読み込めませんでした）': '')): '資料に保存しました', 2600);
   renderMaterials();
+  toast(n > 1? ('資料に' + n + '枚追加しました。サーバーへ送信します' + (failed? '（' + failed + '枚は読み込めませんでした）': '')): '資料に追加しました。サーバーへ送信します', 2600);
+  flushArtistRequests().then(()=>{
+    if(matPendingCount() === 0) toast('サーバーに保存しました', 2200);
+    else toast('まだサーバーに送れていません。資料の画面の上の表示から再試行できます', 3400);
+  });
 }
 function matSavePhoto(dataUrl){ matSavePhotos([dataUrl], 0); }
 /* v5.82.151: memos live on the zoom screen now (his call —
@@ -31876,14 +31900,31 @@ async function withdrawRemove(){
   removeReqSyncUI(a);
   toast('解除申請を取り消しました');
 }
+let _reqFlushP = null, _reqFlushAgain = false;
 async function flushArtistRequests(){
-  const tok = getValidToken(); if(!tok && !relayReady()) return;
+  if(_reqFlushP){ _reqFlushAgain = true; return _reqFlushP; }
+  _reqFlushP = (async()=>{
+    do{ _reqFlushAgain = false; await flushArtistRequestsImpl(); }while(_reqFlushAgain);
+  })();
+  try{ await _reqFlushP; }catch(e){}
+  _reqFlushP = null;
+}
+async function flushArtistRequestsImpl(){
+  const matWatch = matPendingCount() > 0;
+  if(matWatch){ MATFLUSH.state = 'sending'; renderMatFlushLine(); }
+  const tok = getValidToken(); if(!tok && !relayReady()){ if(matWatch){ MATFLUSH.state = 'failed'; renderMatFlushLine(); } return; }
   /* v2.50: one automatic retry — the file is tiny, so a second try
      costs a second or two and rescues the marginal-link case where
      a single stall used to strand the requests silently. */
+  let landed = false;
   for(let attempt=0; attempt<2; attempt++){
-    try{ await flushRequestsOnce(tok); return; }
+    try{ await flushRequestsOnce(tok); landed = true; break; }
     catch(e){ if(attempt===0) await new Promise(r=>setTimeout(r, 1200)); }
+  }
+  if(matWatch){
+    /* 届いた分は MATADDS から外れている。残っていれば未保存として正直に出す */
+    MATFLUSH.state = (landed && matPendingCount() === 0)? 'idle': 'failed';
+    renderMatFlushLine();
   }
 }
 async function flushRequestsOnce(tok){
@@ -32483,7 +32524,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.225'; /* v5.82.224: 開いたまま3分ごとに新版を確認し自動で再読み込みする＋確認フェッチは先頭4KBだけに軽量化 (2026-12-06) */
+const APP_VERSION = '5.82.226'; /* v5.82.226: 資料の写真の送信状態（送信中／未保存＋再試行）を画面に出す。未送信分はアプリ復帰時にも送り直す (2026-12-06) */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32522,6 +32563,7 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){ updHiddenAt = Date.now(); return; }
   /* 長く裏にいた後の復帰でも確認する（編集中は邪魔しない） */
   if(updHiddenAt && Date.now()-updHiddenAt>=60000 && !isEditing()) checkForUpdate();
+  if(updHiddenAt && Date.now()-updHiddenAt>=60000 && typeof matPendingCount==='function' && matPendingCount()>0) flushArtistRequests(); /* v5.82.226: 未送信の資料があれば復帰時に送り直す */
 });
 /* v5.82.224: 開いたままの間も3分ごとに新版を確認する（Musilabo v3.231 の仕組みを移植）。
    画面が見えていて編集中でない時だけ。裏にいる間の確認は上の復帰時チェックが担う。 */
