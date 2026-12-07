@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.237">
+<meta name="app-version" content="5.82.238">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3459,6 +3459,13 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .era h3{font-family:var(--headfont); font-size:16.5px; line-height:1.5; margin:22px 0 8px; padding-left:10px; border-left:3px solid #e6b93d;}
 .erafig{margin:8px 0 16px;}
 .erafig svg{display:block; width:100%; height:auto;}
+.eititle{font-family:var(--serif); font-size:21px; font-weight:700; margin:12px 0 8px; line-height:1.35;}
+.eicard{display:block; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 15px; margin:0 0 10px; color:var(--text); font-family:var(--sans); -webkit-touch-callout:none; user-select:none;}
+.eicard .eit{display:block; font-family:var(--serif); font-size:16.5px; font-weight:700;}
+.eicard .eione{display:block; font-size:13px; line-height:1.65; color:var(--muted); margin-top:5px;}
+.eicard .eigo{display:block; font-size:12px; color:var(--accent); margin-top:7px; letter-spacing:.05em;}
+.eitabrow{margin:12px 0 2px;}
+.eisrc{font-size:12px; line-height:1.65; color:var(--muted); margin:0 0 6px;}
 #mtZoom{position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.93); display:none; align-items:center; justify-content:center; padding:14px; box-sizing:border-box;}
 #mtZoom .mtzbox{max-width:100%; text-align:center;}
 #mtZoom .mtzbox img{max-width:100%; max-height:84vh; object-fit:contain; border-radius:8px;}
@@ -3554,6 +3561,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <main id="viewCal" class="hidden"></main>
 <main id="viewTimeline" class="hidden"></main>
 <main id="viewEra" class="hidden"></main>
+<main id="viewIssues" class="hidden"></main>
+<main id="viewIssue" class="hidden"></main>
 <main id="viewQuiz" class="hidden"></main>
 <main id="viewMakers" class="hidden"></main>
 <main id="viewMakerDetail" class="hidden"></main>
@@ -11245,7 +11254,7 @@ function escA(s){ return esc(s);}
    pinned to the wall clock so every marquee on screen shares one
    phase (they all start moving together). */
 const MQ_CYCLE = 16000;
-const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname, figure.work .plwho';
+const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname, figure.work .plwho, .eicard .eit';
 let mqIO = null, mqTimer = 0;
 function mqEnsureIO(){
   if(mqIO) return;
@@ -13056,7 +13065,7 @@ if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w);
    the old one parallaxes left; back = the reverse. Header and pill nav are
    shared chrome and never move. WAAPI-driven; a navigation requested mid-flight
    finishes the running transition instantly so state can never wedge. */
-const VIEW_EL = { list:'viewList', detail:'viewDetail', ex:'viewEx', timeline:'viewTimeline', quiz:'viewQuiz', settings:'viewSettings', news:'viewNews', cal:'viewCal', era:'viewEra', museum:'viewMuseum', biz:'viewBiz', bizch:'viewBizCh', bizp:'viewBizPrice', makers:'viewMakers', makerdetail:'viewMakerDetail', humor:'viewHumor', insta:'viewInsta', random:'viewRandom', materials:'viewMaterials', size:'viewSize', book:'viewBook' };
+const VIEW_EL = { list:'viewList', detail:'viewDetail', ex:'viewEx', timeline:'viewTimeline', quiz:'viewQuiz', settings:'viewSettings', news:'viewNews', cal:'viewCal', era:'viewEra', issues:'viewIssues', issue:'viewIssue', museum:'viewMuseum', biz:'viewBiz', bizch:'viewBizCh', bizp:'viewBizPrice', makers:'viewMakers', makerdetail:'viewMakerDetail', humor:'viewHumor', insta:'viewInsta', random:'viewRandom', materials:'viewMaterials', size:'viewSize', book:'viewBook' };
 const VIEW_DEPTH = { list:0, detail:1, ex:1, timeline:1, settings:1, biz:1, makers:1, humor:1, insta:1, random:1, materials:1, size:1, quiz:2, news:2, cal:2, era:2, museum:2, bizch:2, bizp:2, makerdetail:2, book:2 };
 const VT_EASE = 'cubic-bezier(.32,.72,.24,1)';
 /* VT_EASE is kept over the rulebook's stock curves on purpose: on full-screen
@@ -13482,6 +13491,8 @@ if(v==='news') renderNews();
 if(v==='cal') renderCal();
 if(v==='timeline') renderTimeline();
 if(v==='era') renderEra();
+if(v==='issues') renderIssues();
+if(v==='issue') renderIssue();
 if(v==='quiz') renderQuiz();
 if(v==='biz') renderBiz();
 if(v==='bizch') renderBizCh();
@@ -14501,6 +14512,8 @@ function guideEnsure(){
          screen, repaint it now that the material has landed. */
       const vh33 = $('viewHumor'); if(vh33 && !vh33.classList.contains('hidden')) renderHumor();
       const vm236 = $('viewMaterials'); if(vm236 && !vm236.classList.contains('hidden') && typeof MAT !== 'undefined' && MAT.tab === 'kono') renderMaterials();
+      const vi238 = $('viewIssues'); if(vi238 && !vi238.classList.contains('hidden')) renderIssues();
+      const vj238 = $('viewIssue'); if(vj238 && !vj238.classList.contains('hidden')) renderIssue();
       const vd = $('viewDetail');
       if(vd && !vd.classList.contains('hidden') && state.detailId != null && $('guidepanel').classList.contains('hidden')){ const y = window.scrollY || 0; renderDetail(); window.scrollTo(0, y); } })
     .catch(()=>{ guideLoading = false; guideError = true; if(!$('guidepanel').classList.contains('hidden')) renderGuide();
@@ -23834,7 +23847,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
+const ROADMAP_FALLBACK = [{"v": null, "label": "時代の社会問題・環境問題", "lines": ["年表のところに「環境問題」「社会問題」のタブを作った（2026-12-07）。現代の社会問題・環境問題8件（地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／人種差別／ジェンダー／貧困と格差／難民・移民／情報環境）を収録。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -28857,6 +28870,7 @@ tlRows.forEach(row => { tlSegs += '<div class="tlsegrow"><span class="seg">' + r
    names in its caption are buttons of their own (item 3),
    and a button cannot contain buttons. Tapping the panel
    anywhere else still opens the sheet. */
+if(DS !== 'designers') tlSegs += '<div class="tlsegrow"><span class="seg"><button onclick="openEraIssues(\'env\')">環境問題</button><button onclick="openEraIssues(\'soc\')">社会問題</button></span></div>';
 return '<div class="tlstick" id="tlstick">' + tlHeadHTML + '<div class="tl-toprow"><div class="tlsegs">' + tlSegs + '</div>'
 +(DS === 'designers'? '': '<div class="tlmap" id="tlmap" role="button" aria-label="世界地図を大きく開く" onclick="openTlMapSheet()"><canvas id="tlmapCv"></canvas><span class="tlmap-tag">世界地図</span></div>')
 +'</div>'
@@ -30189,6 +30203,66 @@ function renderEra(){
   html += '</div>';
   v.innerHTML = html;
   v.querySelectorAll('.imgholder').forEach((span, k)=>{ const w = wiring[k]; if(!w) return; span._work = w; if(imgObserver) imgObserver.observe(span); else hydrateImg(span, w); });
+}
+/* v5.82.238: 時代の社会問題・環境問題 (production.json eraIssues).
+   The timeline frame carries two extra tabs beside the stream
+   buttons — 環境問題 / 社会問題 — opening a reading section of
+   their own: a list of problems, each split into 表 (基礎・実態・
+   活動) and 裏 (金の構造・ウォッシング・批判), with figures.
+   Content lives in production.json so it can grow without a
+   code change; sections reuse the guide section shape. */
+let eiCtx = { cat: 'env', idx: 0 };
+let eiSide = 'omote';
+function eraIssuesData(){ return (guideData && guideData.eraIssues)? guideData.eraIssues: null; }
+function openEraIssues(cat){ eiCtx = { cat: cat, idx: 0 }; eiSide = 'omote'; guideEnsure(); showView('issues'); }
+function openIssue(i){ eiCtx.idx = i; eiSide = 'omote'; showView('issue'); }
+function renderIssues(){
+  const v = $('viewIssues'); if(!v) return;
+  const d = eraIssuesData();
+  if(!d){ v.innerHTML = '<div style="padding:16px 16px 28px;"><button class="backbtn" onclick="showView(\'timeline\')">‹ 年表へ戻る</button><div class="empty">読み込んでいます…</div></div>'; guideEnsure(); return; }
+  const cat = d[eiCtx.cat]; if(!cat){ showView('timeline'); return; }
+  let html = '<div style="padding:16px 16px 28px;">'
+    + '<button class="backbtn" onclick="showView(\'timeline\')">‹ 年表へ戻る</button>'
+    + '<h2 class="eititle">' + esc(cat.label) + '</h2>'
+    + (cat.lead? '<p class="bodytext">' + esc(cat.lead) + '</p>': '');
+  html += (cat.issues || []).map((it, i)=> '<button class="eicard" onclick="openIssue(' + i + ')"><span class="eit">' + esc(it.title) + '</span><span class="eione">' + esc(it.one) + '</span><span class="eigo">表と裏で読む ›</span></button>').join('');
+  const cm = d.common;
+  if(cm) html += '<h3 class="subhead">' + esc(cm.title) + '</h3>' + (cm.paras || []).map(p=> '<p class="bodytext">' + esc(p) + '</p>').join('');
+  html += '</div>';
+  v.innerHTML = html;
+}
+function eiBodyHTML(it){
+  const secs = (eiSide === 'ura'? it.ura: it.omote) || [];
+  let h = secs.map(sec=> (sec.h? '<h3 class="subhead">' + esc(sec.h) + '</h3>': '') + guideSectionBodyHTML(sec)).join('');
+  if((it.sources || []).length) h += '<h3 class="subhead">出典</h3>' + it.sources.map(s=> '<p class="eisrc">' + esc(s) + '</p>').join('');
+  return h;
+}
+function renderIssue(){
+  const v = $('viewIssue'); if(!v) return;
+  const d = eraIssuesData();
+  if(!d){ v.innerHTML = '<div style="padding:16px 16px 28px;"><button class="backbtn" onclick="showView(\'issues\')">‹ 一覧へ戻る</button><div class="empty">読み込んでいます…</div></div>'; guideEnsure(); return; }
+  const cat = d[eiCtx.cat]; const it = cat? (cat.issues || [])[eiCtx.idx]: null;
+  if(!it){ showView('issues'); return; }
+  const html = '<div style="padding:16px 16px 28px;">'
+    + '<button class="backbtn" onclick="showView(\'issues\')">‹ ' + esc(cat.label) + 'へ戻る</button>'
+    + '<h2 class="eititle">' + esc(it.title) + '</h2>'
+    + '<p class="bodytext">' + esc(it.one) + '</p>'
+    + '<div class="tlsegrow eitabrow"><span class="seg"><button class="' + (eiSide === 'omote'? 'on': '') + '" onclick="eiSetSide(\'omote\')">表</button><button class="' + (eiSide === 'ura'? 'on': '') + '" onclick="eiSetSide(\'ura\')">裏</button></span></div>'
+    + '<div id="eibody">' + eiBodyHTML(it) + '</div>'
+    + '</div>';
+  v.innerHTML = html;
+  wireBizFigs(v);
+}
+function eiSetSide(s){
+  if(eiSide === s) return;
+  eiSide = s;
+  const d = eraIssuesData(); if(!d) return;
+  const cat = d[eiCtx.cat]; const it = cat? (cat.issues || [])[eiCtx.idx]: null; if(!it) return;
+  const body = $('eibody'); if(!body) return;
+  body.innerHTML = eiBodyHTML(it);
+  wireBizFigs(body);
+  const row = document.querySelector('#viewIssue .eitabrow');
+  if(row) row.querySelectorAll('button').forEach((b, i)=> b.classList.toggle('on', (i === 0) === (s === 'omote')));
 }
 /* v2.80: era coloring shared with the coming year slider (#9):
    one hue walk across the region's whole history, so an era keeps
@@ -32302,6 +32376,8 @@ function backTarget(forSwipe){
   if(view==='makerdetail') return 'makers';
   if(view==='quiz') return 'timeline';
   if(view==='era') return 'timeline';
+  if(view==='issue') return 'issues';
+  if(view==='issues') return 'timeline';
   if(view==='news' || view==='cal') return 'ex';
   if(view==='bizch') return 'biz';
   if(view==='bizp') return 'biz';
@@ -32639,7 +32715,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.237'; /* v5.82.237: 定期強制アプデ (2026-12-07) */
+const APP_VERSION = '5.82.238'; /* v5.82.238: 時代に環境問題・社会問題セクションを追加 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
