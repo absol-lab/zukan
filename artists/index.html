@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.246">
+<meta name="app-version" content="5.82.247">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3442,6 +3442,8 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtgrid figure.work.mtcard .ph{aspect-ratio:auto; background:none; display:block; position:static; overflow:visible; border-radius:0;}
 .mtgrid figure.work.mtcard .ph img{width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; border-radius:8px;}
 .mtcard.mtaddtile{flex:0 0 auto; width:calc(var(--mtH) * .7); height:calc(var(--mtH) * .7); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; font:inherit; align-self:flex-start;}
+.matfab{position:fixed; right:16px; bottom:calc(106px + env(safe-area-inset-bottom, 0px)); width:56px; height:56px; border-radius:50%; background:var(--gold); color:#1a1206; border:none; box-shadow:0 5px 18px rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:65; cursor:pointer; -webkit-touch-callout:none; user-select:none;}
+.matfab svg{width:26px; height:26px; display:block;}
 .mtgrid.m-wide .mtaddtile{width:104px; height:104px;}
 .mtaddtile svg{width:22px; height:22px; display:block;}
 .mtgrow{flex:999 1 0; height:0;}
@@ -19169,6 +19171,23 @@ job.isCurrent = ()=> DRAW_FILL === job;
 DRAW_FILL = job;
 return packGalleryHTML(cards.slice(0, DRAW_FILL_FIRST), mode) + '<div class="worksfillmark" id="drawFillMark"></div>';
 }
+/* v5.82.247 (his call, 2026-12-08, after the Iwakiri trial
+   passed his check): the photo-only justified grid is THE
+   card format for image surfaces — works (all artists),
+   drawings, process photos, source materials and favorite
+   works. A tile is the photo at its own ratio (matRatio
+   feeds --r on load); titles and details live in the viewer
+   a tap opens. The people-list top screens keep their own
+   cards — the one exemption he named. */
+function mtTileHTML(w, attr, i){
+const url = (w && w.img && w.img.url)? String(w.img.url): '';
+const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
+return '<figure class="work mtcard" data-wi="' + i + '"><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+}
+function mtGridHTML(tiles, mode){
+const wm = (mode === 'compact' || mode === 'mini' || mode === 'micro')? ' m-' + mode: '';
+return '<div class="mtgrid' + wm + '">' + tiles.join('') + '<div class="mtgrow"></div></div>';
+}
 function buildWorksPanelHTML(a, ws){
 WORKS_FILL = null;
 let worksHTML = '';
@@ -19200,42 +19219,22 @@ const mkCard = (w, i)=> { const ct = cardCapText(w.caption); return { h: '<figur
    decade-grouped presentation is the 年代別 mode; the clock
    modes are the flat chronological sorts. The shelf rides
    in 登録順 only. */
-if(String(a.id) === '460'){
-/* v5.82.244 (his call, 2026-12-08): TRIAL on Iwakiri Kaisei
-   only — the works tab renders like the materials photos:
-   a justified photo-only grid (mtgrid/mtcard, ratio-fed by
-   matRatio), no titles; tapping a photo opens the usual
-   viewer with the caption and details. The size seg keeps
-   working through the mtgrid mode classes. If he approves,
-   this becomes the works display for everyone. */
-const wmCls = (workMode === 'compact' || workMode === 'mini' || workMode === 'micro')? ' m-' + workMode: '';
-worksHTML = '<div class="mtgrid' + wmCls + '">'
-+ ws.map((w, i)=>{ const url = (w && w.img && w.img.url)? String(w.img.url): ''; const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
-  return '<figure class="work mtcard" data-wi="' + i + '"><div class="ph" data-workidx="' + i + '">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>'; }).join('')
-+ '<div class="mtgrow"></div></div>';
-}
-else if(seriesKey || genreKey){
-const fCards = [];
-ws.forEach((w,i)=>{ if(w && (!seriesKey || w.series === seriesKey) && (!genreKey || workGenreOf(w) === genreKey)) fCards.push(mkCard(w, i)); });
-worksHTML = worksFillHTML(fCards, workMode, a, ws, seriesKey);
+if(seriesKey || genreKey){
+const tiles = [];
+ws.forEach((w, i)=>{ if(w && (!seriesKey || w.series === seriesKey) && (!genreKey || workGenreOf(w) === genreKey)) tiles.push(mtTileHTML(w, 'data-workidx', i)); });
+worksHTML = mtGridHTML(tiles, workMode);
 }
 else if(workSortMode() === 'decades'){
+/* 年代別 keeps its decade sections and jump chips; each
+   section's works are the photo grid (Bacon form). */
 const dgx = decadeGroupsOf(ws, workSortDir());
-worksHTML = ws.length > WORKS_FILL_FIRST? worksDecadesCappedHTML(ws, mkCard, dgx, a, seriesKey): decadeSectionsHTML(ws, mkCard, dgx);
-}
-else if(ws.length >= WORKS_GROUP_MIN){
-const idxOf = new Map();
-ws.forEach((w, i)=>{ if(!idxOf.has(w)) idxOf.set(w, i); });
-const reps = representativeWorks(a).filter(w=> idxOf.has(w));
-const wCards = [];
-ws.forEach((w, i)=>{ wCards.push(mkCard(w, i)); });
-worksHTML = '<h3 class="subhead">代表作</h3>' + packGalleryHTML(reps.map(w=> mkCard(w, idxOf.get(w))), workMode)
-+ '<h3 class="subhead">全作品</h3>' + worksFillHTML(wCards, workMode, a, ws, seriesKey);
+const glabel = k=> (k === 'unknown')? '制作年不詳': (k + '年代');
+let dh = '<div class="wgrpchips">' + dgx.keys.map(k=> '<button onclick="jumpWorkGroup(\'' + k + '\')">' + esc(glabel(k)) + '（' + dgx.groups.get(k).length + '）</button>').join('') + '</div>';
+dgx.keys.forEach(k=>{ dh += '<h3 class="subhead wgrphead" data-wgrp="' + k + '">' + esc(glabel(k)) + '<span class="wgrpcnt">' + dgx.groups.get(k).length + '点</span></h3>' + mtGridHTML(dgx.groups.get(k).map(i=> mtTileHTML(ws[i], 'data-workidx', i)), workMode); });
+worksHTML = dh;
 }
 else{
-const wCards = [];
-ws.forEach((w,i)=>{ wCards.push(mkCard(w, i)); });
-worksHTML = worksFillHTML(wCards, workMode, a, ws, seriesKey);
+worksHTML = mtGridHTML(ws.map((w, i)=> mtTileHTML(w, 'data-workidx', i)), workMode);
 }
 }
 /* v2.63: works-request bar — rides the registration-request file
@@ -19536,12 +19535,7 @@ DRAW_FILL = null;
 if(!dws.length) drawingsHTML = '<div class="empty">ドローイングはまだありません</div>';
 else{
 drawingsHTML = '<div class="worksreq"><span class="small">ドローイング '+dws.length+'点</span></div>';
-const dCards = [];
-dws.forEach((w,i)=>{
-const dct = cardCapText(w.caption);
-dCards.push({ h: '<figure class="work" data-di="'+i+'"><div class="ph" data-drawidx="'+i+'">'+imgHTML(w, (workMode==='compact' || workMode==='mini' || workMode==='micro')? IMG_SIZE.thumb: IMG_SIZE.plate)+hiresBadgeHTML(w)+'</div><figcaption>'+videoBadgeHTML(w)+'<div class="sub">'+esc(dct)+'</div></figcaption></figure>', e: packEst(dct, workMode) });
-});
-drawingsHTML += drawFillHTML(dCards, workMode, a, dws);
+drawingsHTML += mtGridHTML(dws.map((w, i)=> mtTileHTML(w, 'data-drawidx', i)), workMode);
 }
 /* v32.15.0: the exhibitions panel — this artist's exhibitions
    as poster cards, latest information first (the builder lives
@@ -19563,13 +19557,7 @@ const exhibitionsHTML = artistExhibitionsHTML(a, exsOfA);
    when the photo is opened (openViewerProc). */
 let procGalleryHTML = '';
 if(pps.length){
-const pCards = [];
-pps.forEach((p,i)=>{
-const wobj = keyWork(p.img, p.caption||'');
-const wi = p.work? ws.findIndex(w => (w.caption||'').includes('《'+p.work+'》')): -1;
-pCards.push({ h: '<figure class="work" data-pi="'+i+'"><div class="ph" data-procidx="'+i+'">'+imgHTML(wobj, (workMode==='compact' || workMode==='mini' || workMode==='micro')? IMG_SIZE.thumb: IMG_SIZE.plate)+'</div></figure>', e: packEst('', workMode) });
-});
-procGalleryHTML = packGalleryHTML(pCards, workMode);
+procGalleryHTML = mtGridHTML(pps.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-procidx', i)), workMode);
 }
 /* v5.82.64: the materials gallery - the process gallery's
    card + viewer manners over source_materials[] (grid cards
@@ -19577,12 +19565,7 @@ procGalleryHTML = packGalleryHTML(pCards, workMode);
    caption and the in-progress work line show in the viewer). */
 let matGalleryHTML = '';
 if(mats.length){
-const mCards = [];
-mats.forEach((p,i)=>{
-const wobj = keyWork(p.img, p.caption||'');
-mCards.push({ h: '<figure class="work" data-mi="'+i+'"><div class="ph" data-matidx="'+i+'">'+imgHTML(wobj, (workMode==='compact' || workMode==='mini' || workMode==='micro')? IMG_SIZE.thumb: IMG_SIZE.plate)+'</div></figure>', e: packEst('', workMode) });
-});
-matGalleryHTML = packGalleryHTML(mCards, workMode);
+matGalleryHTML = mtGridHTML(mats.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-matidx', i)), workMode);
 }
 let materialsHTML = '';
 if(mats.length) materialsHTML = '<div class="worksreq"><span class="small">資料 '+mats.length+'点</span></div>' + matGalleryHTML;
@@ -23578,11 +23561,14 @@ function favWorksHTML(){
   const list = favWorksResolved();
   FAVWORKS_RENDERED = list;
   if(!list.length) return '<div class="empty">お気に入りの作品はまだありません。作品を開いて ☆ を押すと、ここに集まります</div>';
-  let html = '<div class="grid '+state.mode+' favworks">';
+  const fwm = (state.mode === 'compact' || state.mode === 'mini' || state.mode === 'micro')? ' m-' + state.mode: '';
+  let html = '<div class="mtgrid' + fwm + ' favworks">';
   list.forEach((r, i)=>{
-    html += '<figure class="work" onclick="openFavWork('+i+')"><div class="ph" data-favw="'+i+'">'+imgHTML(r.w, IMG_SIZE.plate)+hiresBadgeHTML(r.w)+'</div><figcaption>'+videoBadgeHTML(r.w)+'<div class="sub">'+esc(cardCapText(r.w.caption))+'</div><div class="fwartist">'+esc(dispName(r.a))+'</div></figcaption></figure>';
+    const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
+    const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
+    html += '<figure class="work mtcard" onclick="openFavWork(' + i + ')"><div class="ph">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
   });
-  html += '</div>';
+  html += '<div class="mtgrow"></div></div>';
   return html;
 }
 function wireFavWorkImages(body){
@@ -23902,7 +23888,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [{"v": null, "label": "作品表示を写真だけのグリッドに", "lines": ["作家ページの作品表示を、資料の写真と同じ「写真だけが比率で並ぶグリッド」に変える試用を始めた（2026-12-08）。タイトルは出さず、押せば拡大表示で作品名と詳細が見れる。", "まずは岩切海星で試用中。本人の判定でよければ全作家へ広げる。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,154点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真を押すと拡大表示、作品名・作家名を押すとその作家のページへ飛ぶ。", "寸法の記録がある8,772点を、号数98グループと「変形」（2,617点）に分け、寸法のない4,805点は「サイズ不明」にまとめた。F100は233点、F50は184点。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭には、人のシルエット（170cm）と実寸比で並べた号数の比較図も置いた（小さい順に横スクロール、各キャンバスに寸法入り）。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -24932,6 +24918,7 @@ function matHeadHTML(segHTML){
   return '<div class="mathead"><button class="backbtn" onclick="showView(\'list\')">‹ 一覧へ戻る</button><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
     + '<div class="mattabs"><span class="seg" role="group" aria-label="資料の種類">'
     + '<button class="' + (MAT.tab === 'photos'? 'on': '') + '" onclick="matSetTab(\'photos\')">写真</button>'
+    + '<button class="' + (MAT.tab === 'kono'? 'on': '') + '" onclick="matSetTab(\'kono\')">今ここ</button>'
     + '<button class="' + (MAT.tab === 'textures'? 'on': '') + '" onclick="matSetTab(\'textures\')">テクスチャ</button>'
     + '<button class="' + (MAT.tab === 'rooms'? 'on': '') + '" onclick="matSetTab(\'rooms\')">絵画と彫刻のある空間</button>'
     + '<button class="' + (MAT.tab === 'random'? 'on': '') + '" onclick="matSetTab(\'random\')">ランダム</button>'
@@ -24979,7 +24966,9 @@ function renderMaterials(){
   if(MAT.tab === 'textures'){ renderTextures(); return; }
   if(MAT.tab === 'kono'){ renderKono(); return; }
   if(MAT.tab === 'rooms'){ renderRooms(); return; }
-  const items = matList();
+  /* v5.82.247 (his call, 2026-12-08): room photos live ONLY
+     in their own tab — 写真 and 部屋 are independent stores. */
+  const items = matList().filter(m=> (m.tags || []).indexOf('絵画と彫刻のある空間') < 0);
   /* v5.82.227: 写真の内容タグ（Muse が写真を見て付ける）で絞り込める。
      タグは拡大画面にも出す。タグの無い写真は「タグ付け待ち」。 */
   const allTags = {};
@@ -24997,8 +24986,7 @@ function renderMaterials(){
       : (items.length? '<span class="topsp"></span><button class="mattoolbtn" onclick="matSelectOn()">選択</button>': ''))
     + '</div>'
     + (MAT.tagOpen && tagNames.length? '<div class="mattagrow">' + (MAT.tagAll || tagNames.length <= 24? tagNames: tagNames.slice(0, 24).concat(MAT.tag && tagNames.indexOf(MAT.tag) >= 24? [MAT.tag]: [])).map(t=> '<button class="mattag' + (MAT.tag === t? ' on': '') + '" onclick="matTagSet(' + (MAT.tag === t? 'null': "'" + escA(t) + "'") + ')">#' + esc(t) + ' ' + allTags[t] + '</button>').join('') + (tagNames.length > 24? '<button class="mattag" onclick="matTagAll()">' + (MAT.tagAll? 'タグを閉じる': 'タグを全部見る（' + tagNames.length + '）') + '</button>': '') + '</div>': '')
-    + '<button class="konobanner" onclick="matSetTab(\'kono\')"><b>今この土地この時代</b><span>日本を感じさせる写真と言葉</span><span class="konoarr">›</span></button>'
-    + '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">';
+    ;
   /* v5.82.151: the add box is the first tile of the grid
      itself (his call — that is its home; new photos line up
      after it). Justified flex: each card's flex grows with
@@ -25016,7 +25004,6 @@ function renderMaterials(){
      mode target heights are spread wider (170/115/85/62) so
      the size switch visibly changes the rows. */
   h += '<div class="mtgrid m-' + MAT.mode + '">';
-  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   shown.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
@@ -25029,15 +25016,16 @@ function renderMaterials(){
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">資料はまだありません。</div>';
   else if(MAT.tag && !shown.length) h += '<div class="mtmsg">このタグの写真はありません。</div>';
+  if(!MAT.select) h += matFabHTML();
   v.innerHTML = h;
 }
 function renderKono(){
   const v = $('viewMaterials'); if(!v) return;
   guideEnsure();
-  const items = matList().filter(m=> (m.tags || []).indexOf('今この土地この時代') >= 0);
+  const items = matList().filter(m=> (m.tags || []).some(t=> t === '今ここ' || t === '今この土地この時代'));
   MAT.items = items;
   const kd = (guideData && guideData.konotokoro)? guideData.konotokoro: null;
-  let h = '<div class="mathead"><button class="backbtn" onclick="matSetTab(\'photos\')">‹ 資料へ戻る</button><div class="tlhead"><h2>今この土地この時代</h2><span class="topsp"></span>' + matSegHTML() + '</div></div>'
+  let h = '<div class="mathead"><button class="backbtn" onclick="matSetTab(\'photos\')">‹ 資料へ戻る</button><div class="tlhead"><h2>今ここ</h2><span class="topsp"></span>' + matSegHTML() + '</div></div>'
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>';
   if(kd && kd.lead) h += '<p class="konolead">' + esc(kd.lead) + '</p>';
   h += '<div class="konowords">';
@@ -25045,7 +25033,6 @@ function renderKono(){
   else h += '<div class="konoword"><p>言葉を読み込み中…</p></div>';
   h += '</div>';
   h += '<div class="mtgrid m-' + MAT.mode + '">';
-  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   items.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
@@ -25055,6 +25042,7 @@ function renderKono(){
   });
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">まだ写真がありません。資料の写真追加から入れてください。</div>';
+  if(!MAT.select) h += matFabHTML();
   v.innerHTML = h;
 }
 /* v5.82.243: 絵画と彫刻のある空間 — his call (2026-12-08): a
@@ -25070,7 +25058,6 @@ function renderRooms(){
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
     + '<p class="konolead">絵が買われるとは、どこかの空間に飾られるということ。絵画や彫刻の置かれた、いい空間の写真を集める。</p>';
   h += '<div class="mtgrid m-' + MAT.mode + '">';
-  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   items.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
@@ -25080,6 +25067,7 @@ function renderRooms(){
   });
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">まだ写真がありません。</div>';
+  if(!MAT.select) h += matFabHTML();
   v.innerHTML = h;
 }
 function matRatio(img){
@@ -25160,6 +25148,14 @@ function txZoom(i){
 /* v5.82.146: the + box at the top-left opens the photo library
    in one tap (his call — the 資料に追加 button is gone). */
 function matAddTap(){ const i = $('mtFileTop'); if(i) i.click(); }
+/* v5.82.247 (his call, 2026-12-08): the add control is a
+   fixed round + button at the bottom-right — the square
+   add tile at the grid's head is gone. The hidden file
+   input rides with it so every materials tab carries one. */
+function matFabHTML(){
+  return '<input type="file" id="mtFileTop" accept="image/*" multiple style="display:none" onchange="matPhotoPick(this)">'
+    + '<button class="matfab" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+}
 /* v5.82.144: promote a material into an artist's work, right on
    this page (his call — no chat round-trip). The photo already
    lives on Drive (that is how it got into 資料), so the work
@@ -32766,7 +32762,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.246'; /* v5.82.246: 同期マージの対象に intro（紹介）を追加（欠けていたため紹介の編集・削除が端末に届かなかった） */
+const APP_VERSION = '5.82.247'; /* v5.82.247: 写真グリッドを全面展開＋資料の写真と部屋を独立化＋追加ボタンを右下の丸ボタンに＋今ここをタブ化 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
