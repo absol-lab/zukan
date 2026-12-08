@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.244">
+<meta name="app-version" content="5.82.245">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3432,6 +3432,15 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 /* v5.82.244: works photo-only grid trial (materials mtgrid reused on the works tab) */
 .mtgrid figure.work.mtcard{margin:0;}
 .mtgrid figure.work.mtcard .ph{line-height:0;}
+/* v5.82.245 (his device report, 2026-12-08): the shared
+   figure.work .ph rule fixes the frame at 4/3 and stretches
+   the img over it (cover) — inside the photo grid that
+   cropped portrait works into landscape frames and broke
+   the ratio-fed row packing (dead bands under short cards).
+   On this surface the frame follows the photo again: the
+   .ph is a plain wrapper and the img carries the ratio. */
+.mtgrid figure.work.mtcard .ph{aspect-ratio:auto; background:none; display:block; position:static; overflow:visible; border-radius:0;}
+.mtgrid figure.work.mtcard .ph img{width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; border-radius:8px;}
 .mtcard.mtaddtile{flex:0 0 auto; width:calc(var(--mtH) * .7); height:calc(var(--mtH) * .7); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; font:inherit; align-self:flex-start;}
 .mtgrid.m-wide .mtaddtile{width:104px; height:104px;}
 .mtaddtile svg{width:22px; height:22px; display:block;}
@@ -32752,7 +32761,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.244'; /* v5.82.244: 岩切海星で作品の写真だけグリッド表示を試用 */
+const APP_VERSION = '5.82.245'; /* v5.82.245: 写真グリッド試用の比率崩れを修正（figure.work .ph の 4/3 固定を試用面で解除） */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
