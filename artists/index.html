@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.242">
+<meta name="app-version" content="5.82.243">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24907,6 +24907,7 @@ function matHeadHTML(segHTML){
     + '<div class="mattabs"><span class="seg" role="group" aria-label="資料の種類">'
     + '<button class="' + (MAT.tab === 'photos'? 'on': '') + '" onclick="matSetTab(\'photos\')">写真</button>'
     + '<button class="' + (MAT.tab === 'textures'? 'on': '') + '" onclick="matSetTab(\'textures\')">テクスチャ</button>'
+    + '<button class="' + (MAT.tab === 'rooms'? 'on': '') + '" onclick="matSetTab(\'rooms\')">絵画と彫刻のある空間</button>'
     + '<button class="' + (MAT.tab === 'random'? 'on': '') + '" onclick="matSetTab(\'random\')">ランダム</button>'
     + '</span></div></div>';
 }
@@ -24951,6 +24952,7 @@ function renderMaterials(){
   if(MAT.tab === 'random'){ renderRandom(); return; }
   if(MAT.tab === 'textures'){ renderTextures(); return; }
   if(MAT.tab === 'kono'){ renderKono(); return; }
+  if(MAT.tab === 'rooms'){ renderRooms(); return; }
   const items = matList();
   /* v5.82.227: 写真の内容タグ（Muse が写真を見て付ける）で絞り込める。
      タグは拡大画面にも出す。タグの無い写真は「タグ付け待ち」。 */
@@ -25027,6 +25029,31 @@ function renderKono(){
   });
   h += '<div class="mtgrow"></div></div>';
   if(!items.length) h += '<div class="mtmsg">まだ写真がありません。資料の写真追加から入れてください。</div>';
+  v.innerHTML = h;
+}
+/* v5.82.243: 絵画と彫刻のある空間 — his call (2026-12-08): a
+   bought painting is a displayed painting, and he had not been
+   picturing that. This tab collects photos of good rooms where
+   paintings and sculpture live, so the destination of a work
+   stays imaginable. Same tag-filtered scaffold as renderKono. */
+function renderRooms(){
+  const v = $('viewMaterials'); if(!v) return;
+  const items = matList().filter(m=> (m.tags || []).indexOf('絵画と彫刻のある空間') >= 0);
+  MAT.items = items;
+  let h = matHeadHTML(matSegHTML())
+    + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
+    + '<p class="konolead">絵が買われるとは、どこかの空間に飾られるということ。絵画や彫刻の置かれた、いい空間の写真を集める。</p>';
+  h += '<div class="mtgrid m-' + MAT.mode + '">';
+  if(!MAT.select) h += '<button class="mtcard mtaddtile" onclick="matAddTap()" aria-label="写真を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
+  items.forEach((m, i) => {
+    const url = (m.img && m.img.url)? String(m.img.url): '';
+    const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
+    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + '</div>';
+  });
+  h += '<div class="mtgrow"></div></div>';
+  if(!items.length) h += '<div class="mtmsg">まだ写真がありません。</div>';
   v.innerHTML = h;
 }
 function matRatio(img){
@@ -32708,7 +32735,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.242'; /* v5.82.242: お蔵入り（端末内だけの非表示）を廃止し、中身を保留リストへ移す移行リクエストを初回起動時に送る */
+const APP_VERSION = '5.82.243'; /* v5.82.243: 資料に「絵画と彫刻のある空間」タブを追加 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
