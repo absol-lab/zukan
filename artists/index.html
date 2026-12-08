@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.240">
+<meta name="app-version" content="5.82.241">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -32010,8 +32010,8 @@ function removeReqItemFor(a){
    slow, confirmed, data-side path. */
 function hideBtnHTML(a){
   return isHiddenPerson(a)
-    ? '<button type="button" class="removereq-btn" onclick="unhidePerson()">非表示をやめる</button>'
-    : '<button type="button" class="removereq-btn" onclick="hidePerson()">非表示にする</button>';
+    ? '<button type="button" class="removereq-btn" onclick="unhidePerson()">お蔵入りから戻す</button>'
+    : '<button type="button" class="removereq-btn" onclick="hidePerson()">お蔵入りにする</button>';
 }
 function removeReqHTML(a){
   const it = removeReqItemFor(a);
@@ -32026,20 +32026,20 @@ async function hidePerson(){
   const a = (state.detailId!=null)? artistById(state.detailId): null;
   if(!a){ toast('対象の人物が開かれていません'); return; }
   const ok = await confirmDialog({
-    title: a.name+'を非表示にしますか',
-    body: '一覧と検索から消えます。データは消えません（登録解除とは別の、表示だけの操作です）。戻す時は「その他 → 非表示にした作家」からできます。',
-    okLabel: '非表示にする',
+    title: a.name+'をお蔵入りにしますか',
+    body: '一覧と検索から消えます。データは消えません（登録解除とは別の、表示だけの操作です）。戻す時は「その他 → お蔵入りの作家」からできます。',
+    okLabel: 'お蔵入りにする',
     cancelLabel: 'キャンセル',
     danger: false
   });
   if(!ok) return;
-  if(await setHiddenPerson(a, true)){ toast('「'+a.name+'」を非表示にしました'); detailHome(); }
-  else toast('非表示を保存できませんでした');
+  if(await setHiddenPerson(a, true)){ toast('「'+a.name+'」をお蔵入りにしました'); detailHome(); }
+  else toast('お蔵入りを保存できませんでした');
 }
 async function unhidePerson(){
   const a = (state.detailId!=null)? artistById(state.detailId): null;
   if(!a) return;
-  if(await setHiddenPerson(a, false)){ removeReqSyncUI(a); toast('「'+a.name+'」の非表示をやめました'); }
+  if(await setHiddenPerson(a, false)){ removeReqSyncUI(a); toast('「'+a.name+'」をお蔵入りから戻しました'); }
   else toast('保存できませんでした');
 }
 async function unhideFromList(key){
@@ -32716,7 +32716,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.240'; /* v5.82.240: 時代の環境問題・社会問題に第2弾7問（移民問題・少子高齢化・人口・生成AIと労働・住宅問題・戦争と軍拡・薬物・食料と水）を追加 */
+const APP_VERSION = '5.82.241'; /* v5.82.241: 「非表示」の名称を「お蔵入り」に変更（ボタン・設定一覧・確認文・通知文） */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -33077,7 +33077,7 @@ function renderSettingsMain(){
     '</div>'+
     '<div class="groupcard">'+
       srow(SICON.db, 'データ', '', "openSettingsPanel('data')")+
-      srow(SICON.eyeOff, '非表示にした作家', hiddenPeopleList().length? hiddenPeopleList().length+'名': '', "openSettingsPanel('hidden')")+
+      srow(SICON.eyeOff, 'お蔵入りの作家', hiddenPeopleList().length? hiddenPeopleList().length+'名': '', "openSettingsPanel('hidden')")+
       srow(SICON.box, '保留リスト', heldArtistsList().length? heldArtistsList().length+'名': '', "openSettingsPanel('heldlist')")+
       srow(SICON.palette, '何を描いているか', '', "openSettingsPanel('subjects')")+
       srow(SICON.coin, 'お金の価値', '', "openSettingsPanel('money')")+
@@ -33365,8 +33365,8 @@ function renderSettingsPanel(){
     const rows = list.length? list.map(h=>{
       const dsLabel = h.key.indexOf('designers:')===0? 'デザイナー': '作家';
       return '<div class="srow" style="cursor:default"><span class="lb">'+esc(h.name)+'</span><span class="small" style="margin-right:10px">'+dsLabel+'</span><button type="button" class="txtbtn" onclick="unhideFromList(\''+escA(h.key)+'\')">表示に戻す</button></div>';
-    }).join('') : '<div class="empty">非表示にした作家はいません</div>';
-    p.innerHTML = panelShell('非表示にした作家', '<div class="groupcard">'+rows+'</div><div class="note">非表示は表示だけの操作です。データは消えていません。</div>');
+    }).join('') : '<div class="empty">お蔵入りの作家はいません</div>';
+    p.innerHTML = panelShell('お蔵入りの作家', '<div class="groupcard">'+rows+'</div><div class="note">お蔵入りは表示だけの操作です。データは消えていません。</div>');
   }
   else if(settingsPanel==='heldlist'){
     /* v5.82.16: temporary review shelf for the holding layer —
