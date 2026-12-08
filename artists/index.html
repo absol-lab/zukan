@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.250">
+<meta name="app-version" content="5.82.251">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -542,6 +542,10 @@ html[lang="en"] .sortrow .seg button{font-size:11.5px; padding:5px 10px;} html[l
 .biztitle .mschip{font-size:11px; padding:1px 8px; vertical-align:3px;}
 .favfilter{flex:none; width:48px; min-height:48px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:16px; position:relative; cursor:pointer; font-family:var(--sans); padding:0;}
 .favfilter.on{color:#e3a93c; border-color:#e3a93c;}
+#monoBtn{flex:none; min-height:48px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:12px; letter-spacing:.08em; cursor:pointer; font-family:var(--sans); padding:0 12px; -webkit-touch-callout:none; user-select:none;}
+#monoBtn.on{color:#e3a93c; border-color:#e3a93c;}
+.monohead{font-family:var(--serif); font-size:15px; letter-spacing:.12em; margin:14px 2px 2px; color:var(--text);}
+.monohead span{color:var(--muted); font-size:12px; margin-left:8px; letter-spacing:.05em;}
 /* v32.13.0: person-list order toggle — a pill in the moderow
    showing the CURRENT direction （古い順 / 新しい順）; .on marks
    the reversed state. */
@@ -3545,6 +3549,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
         <button id="slimFilter" onclick="expandToolbar('filter')" aria-label="タグ絞り込みを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.1 7.1v5.4l-3.8 2v-7.4L4 5z"/></svg><span class="fcount hidden" id="slimFilterCount"></span></button>
       </div>
       <button id="favFilterBtn" class="favfilter" onclick="toggleFavFilter()" aria-label="お気に入りだけ表示">★</button>
+      <button id="monoBtn" onclick="toggleMono()" aria-label="モノクロのドローイングだけ表示">モノクロ</button>
         <button id="navInsta" onclick="openInsta()" aria-label="目利きアカウント"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.35" cy="6.65" r="1.15" fill="currentColor" stroke="none"/></svg></button>
     </div>
     <div class="sortrow" id="sortRow">
@@ -17896,6 +17901,13 @@ function renderListBody(){
 listDirty = false; /* v27.7: the list DOM now matches data+state (see markListDirty) */
 listRenderedQuery = state.query;
 syncFavFilterBtn();
+syncMonoBtn();
+if(monoView){
+  const b0 = $('listbody');
+  b0.innerHTML = monoHTML();
+  mtFillArm(b0);
+  return;
+}
 if(favFilter && favTab === 'works'){
   const b0 = $('listbody');
   b0.innerHTML = favSegHTML() + favWorksHTML() + reqFootHTML(); mtFillArm(b0);
@@ -23558,7 +23570,43 @@ function favsMerge(fileFavs){
   return m;
 }
 let favFilter = false;
-function toggleFavFilter(){ favFilter = !favFilter; syncFavFilterBtn(); renderListKeepScroll(()=>{ renderListBody(); }); }
+function toggleFavFilter(){ favFilter = !favFilter; if(favFilter && monoView){ monoView = false; syncMonoBtn(); } syncFavFilterBtn(); renderListKeepScroll(()=>{ renderListBody(); }); }
+/* v5.82.251 (his call, 2026-12-09): a top-level tab showing
+   ONLY monochrome drawings, gathered across every artist.
+   The classification is measured from the images themselves
+   (hue concentration), precomputed into mono.json and lazy-
+   fetched on first open, the textures.json pattern. */
+let monoView = false;
+const MONO = { data: null, loading: false, err: false };
+function monoLoad(){
+  if(MONO.loading || MONO.data) return;
+  MONO.loading = true;
+  fetch('mono.json', { cache: 'no-cache' }).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { MONO.data = d; MONO.loading = false; if(monoView && view === 'list') renderListBody(); })
+    .catch(() => { MONO.err = true; MONO.loading = false; if(monoView && view === 'list') renderListBody(); });
+}
+function toggleMono(){ monoView = !monoView; if(monoView){ favFilter = false; syncFavFilterBtn(); monoLoad(); } syncMonoBtn(); renderListKeepScroll(()=>{ renderListBody(); }); }
+function syncMonoBtn(){ const b = $('monoBtn'); if(b) b.classList.toggle('on', monoView); }
+function monoOpen(el){ const a = artistById(el.dataset.aid); if(!a) return; openViewerDrawings(a, +el.dataset.idx); }
+function monoHTML(){
+  if(MONO.err) return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">一覧を読み込めませんでした。</p>';
+  if(!MONO.data){ monoLoad(); return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">読み込み中…</p>'; }
+  const tiles = [];
+  const items = MONO.data.items || {};
+  Object.keys(items).forEach(aid=>{
+    const a = artistById(aid); if(!a || a.held) return;
+    const dws = a.drawings || [];
+    (items[aid] || []).forEach(idx=>{
+      const w = dws[idx]; if(!w) return;
+      const url = (w.img && w.img.url)? String(w.img.url): '';
+      const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
+      const rr = ratioOf(url);
+      tiles.push('<figure class="work mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" data-aid="' + escA(String(a.id)) + '" data-idx="' + idx + '" onclick="monoOpen(this)">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>');
+    });
+  });
+  if(!tiles.length) return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">まだありません。</p>';
+  return '<div class="monohead">モノクロのドローイング<span>' + tiles.length + '点</span></div>' + mtGridHTML(tiles, state.mode);
+}
 function syncFavFilterBtn(){
   const b = $('favFilterBtn'); if(!b) return;
   const n = favPeopleCount(DS);
@@ -32859,7 +32907,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.250'; /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.251'; /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
