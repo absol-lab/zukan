@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.251">
+<meta name="app-version" content="5.82.252">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -23589,8 +23589,8 @@ function toggleMono(){ monoView = !monoView; if(monoView){ favFilter = false; sy
 function syncMonoBtn(){ const b = $('monoBtn'); if(b) b.classList.toggle('on', monoView); }
 function monoOpen(el){ const a = artistById(el.dataset.aid); if(!a) return; openViewerDrawings(a, +el.dataset.idx); }
 function monoHTML(){
-  if(MONO.err) return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">一覧を読み込めませんでした。</p>';
-  if(!MONO.data){ monoLoad(); return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">読み込み中…</p>'; }
+  if(MONO.err) return '<div class="monohead">チャコールと鉛筆のドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">一覧を読み込めませんでした。</p>';
+  if(!MONO.data){ monoLoad(); return '<div class="monohead">チャコールと鉛筆のドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">読み込み中…</p>'; }
   const tiles = [];
   const items = MONO.data.items || {};
   Object.keys(items).forEach(aid=>{
@@ -23599,13 +23599,14 @@ function monoHTML(){
     (items[aid] || []).forEach(idx=>{
       const w = dws[idx]; if(!w) return;
       const url = (w.img && w.img.url)? String(w.img.url): '';
+      if(!url) return;
       const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
       const rr = ratioOf(url);
       tiles.push('<figure class="work mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" data-aid="' + escA(String(a.id)) + '" data-idx="' + idx + '" onclick="monoOpen(this)">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>');
     });
   });
-  if(!tiles.length) return '<div class="monohead">モノクロのドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">まだありません。</p>';
-  return '<div class="monohead">モノクロのドローイング<span>' + tiles.length + '点</span></div>' + mtGridHTML(tiles, state.mode);
+  if(!tiles.length) return '<div class="monohead">チャコールと鉛筆のドローイング</div><p style="color:var(--muted); font-size:13px; margin:10px 2px;">まだありません。</p>';
+  return '<div class="monohead">チャコールと鉛筆のドローイング<span>' + tiles.length + '点</span></div>' + mtGridHTML(tiles, state.mode);
 }
 function syncFavFilterBtn(){
   const b = $('favFilterBtn'); if(!b) return;
@@ -32907,7 +32908,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.251'; /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.252'; /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
