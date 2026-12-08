@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.247">
+<meta name="app-version" content="5.82.248">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3441,6 +3441,13 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
    .ph is a plain wrapper and the img carries the ratio. */
 .mtgrid figure.work.mtcard .ph{aspect-ratio:auto; background:none; display:block; position:static; overflow:visible; border-radius:0;}
 .mtgrid figure.work.mtcard .ph img{width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; border-radius:8px;}
+/* v5.82.248 (his video, 2026-12-08): inside the photo grid a
+   tile IS the photo — the .mtcard frame (8px padding, border,
+   card background) was the dead margin still showing on the
+   materials side and around every work on big pages. */
+.mtgrid .mtcard{padding:0; border:none; background:none; border-radius:0; overflow:visible;}
+.mtgrid .mtcard img{border-radius:8px;}
+.mtfillmark{flex:0 0 100%; height:2px;}
 .mtcard.mtaddtile{flex:0 0 auto; width:calc(var(--mtH) * .7); height:calc(var(--mtH) * .7); display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; font:inherit; align-self:flex-start;}
 .matfab{position:fixed; right:16px; bottom:calc(106px + env(safe-area-inset-bottom, 0px)); width:56px; height:56px; border-radius:50%; background:var(--gold); color:#1a1206; border:none; box-shadow:0 5px 18px rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:65; cursor:pointer; -webkit-touch-callout:none; user-select:none;}
 .matfab svg{width:26px; height:26px; display:block;}
@@ -17891,7 +17898,7 @@ listRenderedQuery = state.query;
 syncFavFilterBtn();
 if(favFilter && favTab === 'works'){
   const b0 = $('listbody');
-  b0.innerHTML = favSegHTML() + favWorksHTML() + reqFootHTML();
+  b0.innerHTML = favSegHTML() + favWorksHTML() + reqFootHTML(); mtFillArm(b0);
   wireFavWorkImages(b0);
   syncLsFilterBtn();
   queueEraName();
@@ -19184,9 +19191,40 @@ const url = (w && w.img && w.img.url)? String(w.img.url): '';
 const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
 return '<figure class="work mtcard" data-wi="' + i + '"><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
 }
-function mtGridHTML(tiles, mode){
+const MT_FILL = { seq: 0, jobs: {} };
+function mtGridHTML(tiles, mode, wire){
 const wm = (mode === 'compact' || mode === 'mini' || mode === 'micro')? ' m-' + mode: '';
-return '<div class="mtgrid' + wm + '">' + tiles.join('') + '<div class="mtgrow"></div></div>';
+if(!tiles || tiles.length <= 60) return '<div class="mtgrid' + wm + '">' + (tiles || []).join('') + '<div class="mtgrow"></div></div>';
+/* v5.82.248 (his video, 2026-12-08): an uncapped grid made
+   the big pages (Bacon 587 works, Cranston 218) blow up his
+   iPhone — white-outs, black tiles, ghost repaints and the
+   Safari crash page (\u300c問題が繰り返し起きました\u300d). The grid now
+   renders 60 tiles and fills 60 more at a time as the fill
+   mark nears, the same discipline the old gallery fill used.
+   The wire closure re-binds the appended tiles' clicks. */
+const id = 'mtf' + (++MT_FILL.seq);
+const chunks = [];
+for(let i = 60; i < tiles.length; i += 60) chunks.push(tiles.slice(i, i + 60).join(''));
+MT_FILL.jobs[id] = { chunks: chunks, wire: wire || null, obs: null };
+return '<div class="mtgrid' + wm + '">' + tiles.slice(0, 60).join('') + '<div class="mtgrow"></div><div class="mtfillmark" id="' + id + '"></div></div>';
+}
+function mtFillStep(mark){
+const job = MT_FILL.jobs[mark.id]; if(!job) return;
+const grid = mark.closest('.mtgrid');
+if(!grid){ if(job.obs) job.obs.disconnect(); delete MT_FILL.jobs[mark.id]; return; }
+const grow = grid.querySelector('.mtgrow');
+const html = job.chunks.shift();
+if(html && grow) grow.insertAdjacentHTML('beforebegin', html);
+if(job.wire) job.wire(grid);
+if(!job.chunks.length){ if(job.obs) job.obs.disconnect(); mark.remove(); delete MT_FILL.jobs[mark.id]; }
+}
+function mtFillArm(scope){
+if(!window.IntersectionObserver) return;
+(scope || document).querySelectorAll('.mtfillmark').forEach(mark=>{
+const job = MT_FILL.jobs[mark.id]; if(!job || job.obs) return;
+job.obs = new IntersectionObserver(es=>{ if(es.some(e=> e.isIntersecting)) mtFillStep(mark); }, { rootMargin: '900px' });
+job.obs.observe(mark);
+});
 }
 function buildWorksPanelHTML(a, ws){
 WORKS_FILL = null;
@@ -19222,7 +19260,7 @@ const mkCard = (w, i)=> { const ct = cardCapText(w.caption); return { h: '<figur
 if(seriesKey || genreKey){
 const tiles = [];
 ws.forEach((w, i)=>{ if(w && (!seriesKey || w.series === seriesKey) && (!genreKey || workGenreOf(w) === genreKey)) tiles.push(mtTileHTML(w, 'data-workidx', i)); });
-worksHTML = mtGridHTML(tiles, workMode);
+worksHTML = mtGridHTML(tiles, workMode, g=> wireWorkTiles(g, a, ws, seriesKey));
 }
 else if(workSortMode() === 'decades'){
 /* 年代別 keeps its decade sections and jump chips; each
@@ -19230,11 +19268,11 @@ else if(workSortMode() === 'decades'){
 const dgx = decadeGroupsOf(ws, workSortDir());
 const glabel = k=> (k === 'unknown')? '制作年不詳': (k + '年代');
 let dh = '<div class="wgrpchips">' + dgx.keys.map(k=> '<button onclick="jumpWorkGroup(\'' + k + '\')">' + esc(glabel(k)) + '（' + dgx.groups.get(k).length + '）</button>').join('') + '</div>';
-dgx.keys.forEach(k=>{ dh += '<h3 class="subhead wgrphead" data-wgrp="' + k + '">' + esc(glabel(k)) + '<span class="wgrpcnt">' + dgx.groups.get(k).length + '点</span></h3>' + mtGridHTML(dgx.groups.get(k).map(i=> mtTileHTML(ws[i], 'data-workidx', i)), workMode); });
+dgx.keys.forEach(k=>{ dh += '<h3 class="subhead wgrphead" data-wgrp="' + k + '">' + esc(glabel(k)) + '<span class="wgrpcnt">' + dgx.groups.get(k).length + '点</span></h3>' + mtGridHTML(dgx.groups.get(k).map(i=> mtTileHTML(ws[i], 'data-workidx', i)), workMode, g=> wireWorkTiles(g, a, ws, seriesKey)); });
 worksHTML = dh;
 }
 else{
-worksHTML = mtGridHTML(ws.map((w, i)=> mtTileHTML(w, 'data-workidx', i)), workMode);
+worksHTML = mtGridHTML(ws.map((w, i)=> mtTileHTML(w, 'data-workidx', i)), workMode, g=> wireWorkTiles(g, a, ws, seriesKey));
 }
 }
 /* v2.63: works-request bar — rides the registration-request file
@@ -19323,7 +19361,7 @@ const genreKey = workGenreKeyOf(a, workGenresPresent(ws));
 scope.querySelectorAll('[data-workidx]').forEach(ph=>{
 const w = ws[+ph.dataset.workidx]; ph._work = w;
 const fig = ph.closest('figure');
-if(fig) fig.addEventListener('click', ()=>{
+if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=>{
 /* v5.58.0 (bug fix, his device report 2026-11-18): with a
    series filter active the viewer must page the FILTERED
    set, in grid order. v5.57.0 kept each filtered card's
@@ -19338,7 +19376,7 @@ const fw = ws.filter(x=> x && (!seriesKey || x.series === seriesKey) && (!genreK
 const fi = fw.indexOf(ws[+ph.dataset.workidx]);
 openViewer(fw, fi < 0? 0: fi, a.id);
 } else openWorksViewer(a, ws[+ph.dataset.workidx]);
-});
+}); }
 const span = ph.querySelector('.imgholder'); if(span){ span._work = w;
 /* v27.9 (§6.4-1 of the return-jump diagnosis): a tile that is
    ALREADY inside the viewport hydrates DIRECTLY, here and now —
@@ -19362,7 +19400,7 @@ function wireDrawTiles(scope, a, dws){
 scope.querySelectorAll('[data-drawidx]').forEach(ph=>{
 const w = dws[+ph.dataset.drawidx]; ph._work = w;
 const fig = ph.closest('figure');
-if(fig) fig.addEventListener('click', ()=>openViewerDrawings(a, +ph.dataset.drawidx));
+if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=>openViewerDrawings(a, +ph.dataset.drawidx)); }
 const span = ph.querySelector('.imgholder'); if(span){ span._work = w;
 const sr = span.getBoundingClientRect();
 if(sr.height > 0 && sr.bottom > -50 && sr.top < (window.innerHeight || 800) + 50) hydrateImg(span, w);
@@ -19392,6 +19430,7 @@ function refreshWorksPanel(){
   panel.innerHTML = buildWorksPanelHTML(a, ws);
   wireWorkTiles(panel, a, ws, workSeriesKeyOf(a));
   startWorksFill();
+  mtFillArm(panel);
 }
 
 function renderDetail(){
@@ -19535,7 +19574,7 @@ DRAW_FILL = null;
 if(!dws.length) drawingsHTML = '<div class="empty">ドローイングはまだありません</div>';
 else{
 drawingsHTML = '<div class="worksreq"><span class="small">ドローイング '+dws.length+'点</span></div>';
-drawingsHTML += mtGridHTML(dws.map((w, i)=> mtTileHTML(w, 'data-drawidx', i)), workMode);
+drawingsHTML += mtGridHTML(dws.map((w, i)=> mtTileHTML(w, 'data-drawidx', i)), workMode, g=> wireDrawTiles(g, a, dws));
 }
 /* v32.15.0: the exhibitions panel — this artist's exhibitions
    as poster cards, latest information first (the builder lives
@@ -19557,7 +19596,7 @@ const exhibitionsHTML = artistExhibitionsHTML(a, exsOfA);
    when the photo is opened (openViewerProc). */
 let procGalleryHTML = '';
 if(pps.length){
-procGalleryHTML = mtGridHTML(pps.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-procidx', i)), workMode);
+procGalleryHTML = mtGridHTML(pps.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-procidx', i)), workMode, g=> { g.querySelectorAll('[data-procidx]').forEach(ph=>{ const fig = ph.closest('figure'); if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=> openViewerProc(a, +ph.dataset.procidx)); } }); });
 }
 /* v5.82.64: the materials gallery - the process gallery's
    card + viewer manners over source_materials[] (grid cards
@@ -19565,7 +19604,7 @@ procGalleryHTML = mtGridHTML(pps.map((p, i)=> mtTileHTML(keyWork(p.img, p.captio
    caption and the in-progress work line show in the viewer). */
 let matGalleryHTML = '';
 if(mats.length){
-matGalleryHTML = mtGridHTML(mats.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-matidx', i)), workMode);
+matGalleryHTML = mtGridHTML(mats.map((p, i)=> mtTileHTML(keyWork(p.img, p.caption || ''), 'data-matidx', i)), workMode, g=> { g.querySelectorAll('[data-matidx]').forEach(ph=>{ const fig = ph.closest('figure'); if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=> openViewerMat(a, +ph.dataset.matidx)); } }); });
 }
 let materialsHTML = '';
 if(mats.length) materialsHTML = '<div class="worksreq"><span class="small">資料 '+mats.length+'点</span></div>' + matGalleryHTML;
@@ -20006,6 +20045,7 @@ startWorksFill();
    wireDrawTiles so the drawings fill's appended blocks wire
    themselves with the same code. */
 wireDrawTiles(v, a, dws);
+mtFillArm(v);
 /* v32.15.0: the exhibitions tab's card plates — same wiring
    shape as the gallery cards (the work object rides the wiring
    array the panel builder filled); hydration only, the card's
@@ -20029,7 +20069,7 @@ v.querySelectorAll('[data-procidx]').forEach(ph=>{
 const p = pps[+ph.dataset.procidx]; if(!p) return;
 const wobj = keyWork(p.img, p.caption||''); ph._work = wobj;
 const fig = ph.closest('figure');
-if(fig) fig.addEventListener('click', ()=>openViewerProc(a, +ph.dataset.procidx));
+if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=>openViewerProc(a, +ph.dataset.procidx)); }
 const span = ph.querySelector('.imgholder'); if(span){ span._work = wobj;
 const sr = span.getBoundingClientRect();
 if(sr.height > 0 && sr.bottom > -50 && sr.top < (window.innerHeight || 800) + 50) hydrateImg(span, wobj);
@@ -20040,7 +20080,7 @@ v.querySelectorAll('[data-matidx]').forEach(ph=>{
 const p = mats[+ph.dataset.matidx]; if(!p) return;
 const wobj = keyWork(p.img, p.caption||''); ph._work = wobj;
 const fig = ph.closest('figure');
-if(fig) fig.addEventListener('click', ()=>openViewerMat(a, +ph.dataset.matidx));
+if(fig && !fig.dataset.mtw){ fig.dataset.mtw = '1'; fig.addEventListener('click', ()=>openViewerMat(a, +ph.dataset.matidx)); }
 const span = ph.querySelector('.imgholder'); if(span){ span._work = wobj;
 const sr = span.getBoundingClientRect();
 if(sr.height > 0 && sr.bottom > -50 && sr.top < (window.innerHeight || 800) + 50) hydrateImg(span, wobj);
@@ -23561,14 +23601,12 @@ function favWorksHTML(){
   const list = favWorksResolved();
   FAVWORKS_RENDERED = list;
   if(!list.length) return '<div class="empty">お気に入りの作品はまだありません。作品を開いて ☆ を押すと、ここに集まります</div>';
-  const fwm = (state.mode === 'compact' || state.mode === 'mini' || state.mode === 'micro')? ' m-' + state.mode: '';
-  let html = '<div class="mtgrid' + fwm + ' favworks">';
-  list.forEach((r, i)=>{
+  const tiles = list.map((r, i)=>{
     const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
     const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
-    html += '<figure class="work mtcard" onclick="openFavWork(' + i + ')"><div class="ph">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+    return '<figure class="work mtcard" onclick="openFavWork(' + i + ')"><div class="ph">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
   });
-  html += '<div class="mtgrow"></div></div>';
+  let html = mtGridHTML(tiles, state.mode);
   return html;
 }
 function wireFavWorkImages(body){
@@ -25025,7 +25063,7 @@ function renderKono(){
   const items = matList().filter(m=> (m.tags || []).some(t=> t === '今ここ' || t === '今この土地この時代'));
   MAT.items = items;
   const kd = (guideData && guideData.konotokoro)? guideData.konotokoro: null;
-  let h = '<div class="mathead"><button class="backbtn" onclick="matSetTab(\'photos\')">‹ 資料へ戻る</button><div class="tlhead"><h2>今ここ</h2><span class="topsp"></span>' + matSegHTML() + '</div></div>'
+  let h = matHeadHTML(matSegHTML())
     + '<div id="matflushslot">' + matFlushLineHTML() + '</div>';
   if(kd && kd.lead) h += '<p class="konolead">' + esc(kd.lead) + '</p>';
   h += '<div class="konowords">';
@@ -32762,7 +32800,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.247'; /* v5.82.247: 写真グリッドを全面展開＋資料の写真と部屋を独立化＋追加ボタンを右下の丸ボタンに＋今ここをタブ化 */
+const APP_VERSION = '5.82.248'; /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
