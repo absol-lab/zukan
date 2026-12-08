@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.249">
+<meta name="app-version" content="5.82.250">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -19189,7 +19189,8 @@ return packGalleryHTML(cards.slice(0, DRAW_FILL_FIRST), mode) + '<div class="wor
 function mtTileHTML(w, attr, i){
 const url = (w && w.img && w.img.url)? String(w.img.url): '';
 const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
-return '<figure class="work mtcard" data-wi="' + i + '"><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+const rr = ratioOf(url);
+return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
 }
 const MT_FILL = { seq: 0, jobs: {} };
 function mtGridHTML(tiles, mode, wire){
@@ -24958,6 +24959,7 @@ function matHeadHTML(segHTML){
     + '<button class="' + (MAT.tab === 'photos'? 'on': '') + '" onclick="matSetTab(\'photos\')">写真</button>'
     + '<button class="' + (MAT.tab === 'kono'? 'on': '') + '" onclick="matSetTab(\'kono\')">今ここ</button>'
     + '<button class="' + (MAT.tab === 'textures'? 'on': '') + '" onclick="matSetTab(\'textures\')">テクスチャ</button>'
+    + '<button class="' + (MAT.tab === 'colors'? 'on': '') + '" onclick="matSetTab(\'colors\')">色</button>'
     + '<button class="' + (MAT.tab === 'rooms'? 'on': '') + '" onclick="matSetTab(\'rooms\')">絵画と彫刻のある空間</button>'
     + '<button class="' + (MAT.tab === 'random'? 'on': '') + '" onclick="matSetTab(\'random\')">ランダム</button>'
     + '</span></div></div>';
@@ -25004,6 +25006,7 @@ function renderMaterials(){
   if(MAT.tab === 'textures'){ renderTextures(); return; }
   if(MAT.tab === 'kono'){ renderKono(); return; }
   if(MAT.tab === 'rooms'){ renderRooms(); return; }
+  if(MAT.tab === 'colors'){ renderColors(); return; }
   /* v5.82.247 (his call, 2026-12-08): room photos live ONLY
      in their own tab — 写真 and 部屋 are independent stores. */
   const items = matList().filter(m=> (m.tags || []).indexOf('絵画と彫刻のある空間') < 0);
@@ -25046,7 +25049,8 @@ function renderMaterials(){
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
     const picked = !!(MAT.select && m.id && MAT.sel[m.id]);
-    h += '<div class="mtcard' + (picked? ' picked': '') + '">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="' + (MAT.select? "matTogglePick('" + escA(m.id) + "')": 'matZoom(' + i + ')') + '" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+    const rr = ratioOf(url);
+    h += '<div class="mtcard' + (picked? ' picked': '') + '"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="' + (MAT.select? "matTogglePick('" + escA(m.id) + "')": 'matZoom(' + i + ')') + '" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
       + (MAT.select? '<div class="selmark">' + (picked? '✓': '') + '</div>': '')
       + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
@@ -25074,7 +25078,8 @@ function renderKono(){
   items.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
-    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+    const rr = ratioOf(url);
+    h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
       + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
@@ -25099,7 +25104,8 @@ function renderRooms(){
   items.forEach((m, i) => {
     const url = (m.img && m.img.url)? String(m.img.url): '';
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
-    h += '<div class="mtcard">' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+    const rr = ratioOf(url);
+    h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
       + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
@@ -25108,10 +25114,54 @@ function renderRooms(){
   if(!MAT.select) h += matFabHTML();
   v.innerHTML = h;
 }
+/* v5.82.250 (his call, 2026-12-09): the 色 tab — photos of
+   colour he likes, collected under the 色 tag. Same
+   tag-filtered scaffold as the rooms tab. */
+function renderColors(){
+  const v = $('viewMaterials'); if(!v) return;
+  const items = matList().filter(m=> (m.tags || []).indexOf('色') >= 0);
+  MAT.items = items;
+  let h = matHeadHTML(matSegHTML())
+    + '<div id="matflushslot">' + matFlushLineHTML() + '</div>'
+    + '<p class="konolead">自分がいいなと思った色味の写真を集める。</p>';
+  h += '<div class="mtgrid m-' + MAT.mode + '">';
+  items.forEach((m, i) => {
+    const url = (m.img && m.img.url)? String(m.img.url): '';
+    const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
+    const rr = ratioOf(url);
+    h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
+      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + '</div>';
+  });
+  h += '<div class="mtgrow"></div></div>';
+  if(!items.length) h += '<div class="mtmsg">まだ写真がありません。右下の＋から追加してください。</div>';
+  if(!MAT.select) h += matFabHTML();
+  v.innerHTML = h;
+}
+let RATIO_CACHE = null, ratioSaveTimer = null;
+function ratioCache(){ if(RATIO_CACHE) return RATIO_CACHE; try{ RATIO_CACHE = JSON.parse(storeGet('zukan.ratios') || '{}'); }catch(e){ RATIO_CACHE = {}; } if(!RATIO_CACHE || typeof RATIO_CACHE !== 'object') RATIO_CACHE = {}; return RATIO_CACHE; }
+function ratioKey(url){ const m = /[?&]id=([A-Za-z0-9_-]{10,})/.exec(String(url || '')) || /\/d\/([A-Za-z0-9_-]{10,})/.exec(String(url || '')); return m? m[1]: null; }
+function ratioOf(url){ const k = ratioKey(url); if(!k) return null; return ratioCache()[k] || null; }
+function ratioLearn(url, r){
+  const k = ratioKey(url); if(!k || !r || !isFinite(r)) return;
+  const c = ratioCache();
+  if(c[k] && Math.abs(c[k] - r) < 0.01) return;
+  c[k] = +r.toFixed(3);
+  if(ratioSaveTimer) clearTimeout(ratioSaveTimer);
+  ratioSaveTimer = setTimeout(()=>{ try{ storeSet('zukan.ratios', JSON.stringify(ratioCache())); }catch(e){} }, 800);
+}
+/* v5.82.250 (his 「ガタガタ生まれる」 report, 2026-12-08): a
+   justified grid used to be born with a guessed ratio and
+   re-shaped itself every time a photo landed. Ratios are now
+   learned on first load, kept on the device, and stamped on
+   the tile at build time, so the grid is born in its final
+   shape on every later visit. */
 function matRatio(img){
   if(img && img.naturalWidth && img.naturalHeight){
+    const r = img.naturalWidth / img.naturalHeight;
     const c = img.closest('.mtcard');
-    if(c) c.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(3));
+    if(c) c.style.setProperty('--r', r.toFixed(3));
+    ratioLearn(img.currentSrc || img.src, r);
   }
 }
 /* v5.82.146: the materials page's size seg — the identical
@@ -32809,7 +32859,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.249'; /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.250'; /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
