@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.245">
+<meta name="app-version" content="5.82.246">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -30796,9 +30796,14 @@ function mergeDataInto(local, incoming, opts){
        record stamped strictly newer (every device edit —
        editor save, thumbnail pin — stamps the moment it
        happens) keeps its text under eqConv as well. */
+    /* v5.82.246: 'intro' joins the scalar list — it was the
+       one normalized text field the merge never carried, so
+       a server-side intro edit (or clearing) could never
+       reach the device (his 2026-12-08 report: Iwakiri's
+       intro, moved to 来歴 on the server, still showed). */
     const scalarConverge = scalarFromRemote ||
       (!stampGt(la.updated_at, ia.updated_at) && !!(opts && opts.eqConv));
-    ['name','name_latin','name_native','name_kana','years','field','section','relation','evaluation','persona','key_works','notes','work_image','work_caption','portrait','portrait_src','birthplace','base','layer','birth_date','death_date','updated_at'].forEach(k=>{
+    ['name','name_latin','name_native','name_kana','years','field','section','relation','intro','evaluation','persona','key_works','notes','work_image','work_caption','portrait','portrait_src','birthplace','base','layer','birth_date','death_date','updated_at'].forEach(k=>{
       /* v5.72.1: a strictly newer incoming record states its
          scalar fields WHOLESALE — an empty string included.
          The old rule counted an incoming value only when it
@@ -32761,7 +32766,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.245'; /* v5.82.245: 写真グリッド試用の比率崩れを修正（figure.work .ph の 4/3 固定を試用面で解除） */
+const APP_VERSION = '5.82.246'; /* v5.82.246: 同期マージの対象に intro（紹介）を追加（欠けていたため紹介の編集・削除が端末に届かなかった） */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
