@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.248">
+<meta name="app-version" content="5.82.249">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25351,7 +25351,8 @@ function renderMatZoom(){
   let z = $('mtZoom');
   if(!z){ z = document.createElement('div'); z.id = 'mtZoom'; z.onclick = function(){ if(MATZOOM.edit) matZoomMemoSave(); z.style.display = 'none'; }; document.body.appendChild(z); }
   const src = directThumbUrlFromUrl(url, 1600) || url;
-  let h = '<div class="mtzbox"><img src="' + escA(src) + '" alt="">'
+  const lo = directThumbUrlFromUrl(url, 600) || src;
+  let h = '<div class="mtzbox"><img id="mtzImg" src="' + escA(lo) + '" alt="">'
     + (!MATZOOM.edit? '<div class="mtzbar">'
       + (!m._pending? '<button class="mtzeditbtn" onclick="event.stopPropagation(); matZoomEdit()" aria-label="メモを編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>': '<span class="mtzsp"></span>')
       + (m.tags && m.tags.length? '<div class="mtztags" onclick="event.stopPropagation()">' + m.tags.map(t=> '<button class="mtztag" onclick="event.stopPropagation(); matZoomTag(\'' + escA(t) + '\')">#' + esc(t) + '</button>').join('') + '</div>': '<div class="mtztags wait" onclick="event.stopPropagation()">タグ付け待ち</div>')
@@ -25361,6 +25362,14 @@ function renderMatZoom(){
     + '</div>';
   z.innerHTML = h;
   z.style.display = 'flex';
+  /* v5.82.249 (his video, 2026-12-08 「開くの遅い」): the zoom
+     used to wait for the full w1600 file before showing
+     anything — on 4G his own phone photos took seconds, so
+     the dim and the tag bar appeared with no photo. Show the
+     grid-size image first (already cached from the tile, so
+     it paints instantly), then swap in the w1600 when it
+     lands, if the zoom is still open on the same photo. */
+  if(src !== lo){ const curI = MATZOOM.i; const pre = new Image(); pre.onload = function(){ const im = $('mtzImg'); if(im && MATZOOM && MATZOOM.i === curI && z.style.display !== 'none') im.src = src; }; pre.src = src; }
   if(MATZOOM.edit){ const inp = $('mtzIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; } }
 }
 function randHistSegHTML(){
@@ -32800,7 +32809,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.248'; /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.249'; /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
