@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.265">
+<meta name="app-version" content="5.82.266">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3537,7 +3537,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <span class="topcount" id="topcount"></span>
     <span class="topsp"></span>
     <button class="txtbtn" id="navHumor" onclick="openHumor()" aria-label="人間的魅力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 14.2Q12 17.4 15.8 14.2"/></svg></button>
-    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg></button>
+    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg></button>
     <button class="txtbtn" id="navHub" onclick="openHub()" aria-label="メニュー（通知・アートビジネス・制作ガイド・年表・系譜・作家の言葉）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
   </div>
 </header>
@@ -3670,7 +3670,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <button onclick="viewerTurn(-1)">‹ 前</button>
     <span class="vcount" id="vcount"></span>
     <button id="vfav" onclick="toggleFavWork()" aria-label="作品をお気に入り">☆</button>
-    <button id="vhang" onclick="hangFromViewer()" aria-label="展示で見る" style="display:none"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><rect x="16" y="16" width="68" height="68" stroke-width="6"/><rect x="33" y="33" width="34" height="34" stroke-width="5"/></svg></button>
+    <button id="vhang" onclick="hangFromViewer()" aria-label="展示で見る" style="display:none"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="11" r="6" fill="currentColor" stroke="none"/><path d="M50 17 L21 34 M50 17 L79 34" stroke-width="5"/><rect x="15" y="32" width="70" height="52" stroke-width="6"/><rect x="26" y="43" width="48" height="30" stroke-width="4"/><path d="M26 73 L40 57 L50 66 L58 59 L74 73" stroke-width="4"/></svg></button>
     <button onclick="closeViewer()">閉じる</button>
     <button onclick="viewerTurn(1)">次 ›</button>
   </div>
@@ -3694,8 +3694,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
      its own position:fixed layer (the v5.53.0 #navshell wrapper
      is abolished — see the note at ensurePillAnchor). -->
 <nav id="pillnav">
-  <button id="pnEx" onclick="openExhibitions()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg><span>展示</span></button>
-  <button id="pnArtists" class="on" onclick="switchDataset('artists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg><span>作家</span></button>
+  <button id="pnEx" onclick="openExhibitions()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg><span>展示</span></button>
+  <button id="pnArtists" class="on" onclick="switchDataset('artists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg><span>作家</span></button>
   <button id="pnDesigners" onclick="switchDataset('designers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg><span>デザイナー</span></button>
   <button id="pnMakers" onclick="showView('makers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span>立役者</span></button>
   <button id="pnSet" onclick="showView('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>その他</span></button>
@@ -19345,7 +19345,7 @@ const genreRow = genresPresent.length >= 2? '<div class="wserieschips" role="gro
 + genresPresent.map(g=> '<button class="'+(genreKey === g.key? 'on': '')+'" onclick="setWorkGenre(\''+g.key+'\')">'+esc(g.label)+'</button>').join('')
 + '</div>': '';
 const hangN = (DS === 'artists')? ws.filter(w=> w && w.img && w.img.url && !szExcludedWork(w.caption, a) && szParseDim(w.caption)).length: 0;
-const hangBtn = hangN? '<button class="hangiconbtn' + (hlBtn? ' withhl': '') + '" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg></button>': '';
+const hangBtn = hangN? '<button class="hangiconbtn' + (hlBtn? ' withhl': '') + '" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg></button>': '';
 worksHTML = '<div class="worksreq shelf">' + hlBtn + hangBtn +
 /* v32.7.1: sort and display each get their OWN row again.
    v4.5 merged them into one row and v32.6.1 kept that inside
@@ -33320,7 +33320,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.265'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.266'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
