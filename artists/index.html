@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.264">
+<meta name="app-version" content="5.82.265">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -556,6 +556,8 @@ html[lang="en"] .sortrow .seg button{font-size:11.5px; padding:5px 10px;} html[l
 .worksfillmark{height:1px;}
 .favworks .fwartist{font-size:11.5px; color:var(--accent); margin-top:2px;}
 #vfav{font-size:17px; color:#cfd2e0;}
+#vhang svg{width:20px; height:20px; display:block;}
+#vhang{padding:8px 14px;}
 #vfav.on{color:#e3a93c;}
 /* v32.13.1 (his 2026-11-16 device report): the modebar NEVER
    compresses. v32.13.0 let it flex (min-width:0), so the order
@@ -878,6 +880,8 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .hanghead{display:flex; align-items:center; gap:12px; margin:2px 0 4px;}
 .hangback{flex:none; display:inline-flex; align-items:center; min-height:32px; padding:5px 13px; border-radius:999px; background:var(--bg2); border:1px solid var(--line); color:var(--text); font-family:var(--sans); font-size:12.5px; cursor:pointer; -webkit-touch-callout:none; user-select:none;}
 .hangtitle{font-size:15px; letter-spacing:.06em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.szcv rect.hangtap{fill:#000; fill-opacity:0; stroke:none; cursor:pointer;}
+.szcap.hangcap{cursor:pointer;}
 #szhang{position:fixed; left:50%; transform:translateX(-50%); bottom:112px; z-index:420; display:none; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--gold); border-radius:999px; padding:7px 8px 7px 16px; box-shadow:0 10px 30px rgba(0,0,0,.5); max-width:92vw;}
 #szhang.open{display:flex;}
 #szhang .szht{font-size:12.5px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:44vw;}
@@ -3533,7 +3537,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <span class="topcount" id="topcount"></span>
     <span class="topsp"></span>
     <button class="txtbtn" id="navHumor" onclick="openHumor()" aria-label="人間的魅力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.2" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 14.2Q12 17.4 15.8 14.2"/></svg></button>
-    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg></button>
+    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg></button>
     <button class="txtbtn" id="navHub" onclick="openHub()" aria-label="メニュー（通知・アートビジネス・制作ガイド・年表・系譜・作家の言葉）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
   </div>
 </header>
@@ -3666,6 +3670,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <button onclick="viewerTurn(-1)">‹ 前</button>
     <span class="vcount" id="vcount"></span>
     <button id="vfav" onclick="toggleFavWork()" aria-label="作品をお気に入り">☆</button>
+    <button id="vhang" onclick="hangFromViewer()" aria-label="展示で見る" style="display:none"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><rect x="16" y="16" width="68" height="68" stroke-width="6"/><rect x="33" y="33" width="34" height="34" stroke-width="5"/></svg></button>
     <button onclick="closeViewer()">閉じる</button>
     <button onclick="viewerTurn(1)">次 ›</button>
   </div>
@@ -3689,8 +3694,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
      its own position:fixed layer (the v5.53.0 #navshell wrapper
      is abolished — see the note at ensurePillAnchor). -->
 <nav id="pillnav">
-  <button id="pnEx" onclick="openExhibitions()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg><span>展示</span></button>
-  <button id="pnArtists" class="on" onclick="switchDataset('artists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg><span>作家</span></button>
+  <button id="pnEx" onclick="openExhibitions()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg><span>展示</span></button>
+  <button id="pnArtists" class="on" onclick="switchDataset('artists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg><span>作家</span></button>
   <button id="pnDesigners" onclick="switchDataset('designers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg><span>デザイナー</span></button>
   <button id="pnMakers" onclick="showView('makers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span>立役者</span></button>
   <button id="pnSet" onclick="showView('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>その他</span></button>
@@ -19340,7 +19345,7 @@ const genreRow = genresPresent.length >= 2? '<div class="wserieschips" role="gro
 + genresPresent.map(g=> '<button class="'+(genreKey === g.key? 'on': '')+'" onclick="setWorkGenre(\''+g.key+'\')">'+esc(g.label)+'</button>').join('')
 + '</div>': '';
 const hangN = (DS === 'artists')? ws.filter(w=> w && w.img && w.img.url && !szExcludedWork(w.caption, a) && szParseDim(w.caption)).length: 0;
-const hangBtn = hangN? '<button class="hangiconbtn' + (hlBtn? ' withhl': '') + '" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg></button>': '';
+const hangBtn = hangN? '<button class="hangiconbtn' + (hlBtn? ' withhl': '') + '" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/></svg></button>': '';
 worksHTML = '<div class="worksreq shelf">' + hlBtn + hangBtn +
 /* v32.7.1: sort and display each get their OWN row again.
    v4.5 merged them into one row and v32.6.1 kept that inside
@@ -20931,6 +20936,7 @@ writeDetailHash(); /* v5.82.10: the open work rides in the URL while paging the 
 updateVThumbBtn();
 { const vb = $('vback'); if(vb) vb.style.display = viewerBack? '': 'none'; }
 syncVFavBtn();
+syncVHangBtn();
 { const hb = $('vhires'); if(hb) hb.hidden = !w.hires; }
 const seq = ++viewerSeq;
 /* v5.41.4: before the new caption is written, any page-turn
@@ -25058,11 +25064,61 @@ function hangSel(i){
   const vd = $('viewDetail'); if(!vd) return;
   const gs = vd.querySelectorAll('.szscale .szcv');
   gs.forEach(g=> g.classList.remove('on'));
-  if(gs[i]) gs[i].classList.add('on');
+  vd.querySelectorAll('.hangtap').forEach(r=> r.remove());
+  if(gs[i]){
+    gs[i].classList.add('on');
+    const face = gs[i].querySelector('rect');
+    if(face){
+      const tr = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      tr.setAttribute('class', 'hangtap');
+      ['x', 'y', 'width', 'height'].forEach(at=> tr.setAttribute(at, face.getAttribute(at)));
+      tr.setAttribute('onclick', 'hangOpen()');
+      gs[i].appendChild(tr);
+    }
+  }
   const a = artistById(HANGV.id); if(!a) return;
   const items = hangItemsOf(a).slice(0, 60);
   const cap = vd.querySelector('.szcap');
   if(cap){ const tmp = document.createElement('div'); tmp.innerHTML = hangCapHTML(items); if(tmp.firstChild) cap.replaceWith(tmp.firstChild); }
+}
+/* v5.82.265 (his call, 2026-12-09): from the hang to the work's own
+   page — the selected work carries a transparent tap layer (and
+   its caption line is tappable too); tapping either opens the
+   viewer on that work. First tap selects, second tap opens. */
+function hangOpen(){
+  if(!HANGV) return;
+  const a = artistById(HANGV.id); if(!a) return;
+  const items = hangItemsOf(a).slice(0, 60);
+  const w = items[HANGV.sel]; if(!w) return;
+  openViewer([w], 0, a.id);
+}
+function hangIxOf(a, w){
+  const key = x=> ((x.img && x.img.url) || '') + '|' + (x.caption || '');
+  const k = key(w); const items = hangItemsOf(a);
+  for(let i = 0; i < items.length && i < 60; i++) if(key(items[i]) === k) return i;
+  return -1;
+}
+/* v5.82.265 (his screenshot, 2026-12-09): the viewer's bar gets
+   the frame button too — it lands on the artist's hang with this
+   work selected. Shown only when this work can actually hang. */
+function syncVHangBtn(){
+  const b = $('vhang'); if(!b) return;
+  let show = false;
+  if(DS === 'artists' && viewerKind === 'works' && viewerArtistId != null){
+    const a = artistById(viewerArtistId); const w = viewerWorks[viewerIdx];
+    if(a && w) show = hangIxOf(a, w) >= 0;
+  }
+  b.style.display = show? '': 'none';
+}
+function hangFromViewer(){
+  const a = artistById(viewerArtistId); if(!a) return;
+  const w = viewerWorks[viewerIdx]; if(!w) return;
+  const ix = hangIxOf(a, w); if(ix < 0) return;
+  closeViewer();
+  if(!state.detailId || String(state.detailId) !== String(a.id)) openDetail(a.id);
+  HANGV = { id: a.id, sel: ix };
+  renderDetail();
+  window.scrollTo(0, 0);
 }
 function hangFigureHTML(items){
   const K = 0.62, GY = 224, HANG = 150;
@@ -25080,7 +25136,8 @@ function hangFigureHTML(items){
     const url = directThumbUrlFromUrl(String(w.img.url), 500) || String(w.img.url);
     const id = 'hgc' + (clipN++);
     defs.push('<clipPath id="' + id + '"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '"/></clipPath>');
-    parts.push('<g class="szcv' + (HANGV && HANGV.sel === i? ' on': '') + '" onclick="hangSel(' + i + ')"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '"/><image href="' + escA(url) + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/><rect style="fill:none" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '"/></g>');
+    const isSel = HANGV && HANGV.sel === i;
+    parts.push('<g class="szcv' + (isSel? ' on': '') + '" onclick="hangSel(' + i + ')"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '"/><image href="' + escA(url) + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/><rect style="fill:none" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '"/>' + (isSel? '<rect class="hangtap" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + ww.toFixed(1) + '" height="' + hh.toFixed(1) + '" onclick="hangOpen()"/>': '') + '</g>');
     x += ww + 26;
   });
   const W = Math.max(368, Math.ceil(x + 4));
@@ -25093,7 +25150,7 @@ function hangCapHTML(items){
   const tm = /《([^》]+)》/.exec(cap);
   const ttl = tm? '《' + tm[1] + '》': cap.split(/[、,]/)[0].slice(0, 26);
   const dm = hangDims(w);
-  return '<div class="szcap">' + esc(ttl + (dm? '（' + dm.txt + '）': '')) + '</div>';
+  return '<div class="szcap hangcap" onclick="hangOpen()">' + esc(ttl + (dm? '（' + dm.txt + '）': '')) + '</div>';
 }
 function renderHangInto(vd, a){
   const items = hangItemsOf(a);
@@ -33263,7 +33320,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.264'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.265'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
