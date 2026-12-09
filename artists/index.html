@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.263">
+<meta name="app-version" content="5.82.264">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2014,6 +2014,9 @@ button.linkbtn{background:none; border:none; color:var(--accent); font-size:13px
    under them. */
 .hliconbtn{position:absolute; top:8px; right:10px; z-index:2; width:36px; height:36px; flex:none; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; font-family:inherit;}
 .hliconbtn svg{width:19px; height:19px; display:block;}
+.hangiconbtn{position:absolute; top:8px; right:10px; z-index:2; width:36px; height:36px; flex:none; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; font-family:inherit; -webkit-touch-callout:none; user-select:none;}
+.hangiconbtn.withhl{right:54px;}
+.hangiconbtn svg{width:19px; height:19px; display:block;}
 /* v5.79.1 (his order, 2026-11-20 15:01): the accent fill
    goes away — 「黄色くならなくていい」. Both states wear
    the plain card ground above; the glyph alone carries
@@ -19337,8 +19340,8 @@ const genreRow = genresPresent.length >= 2? '<div class="wserieschips" role="gro
 + genresPresent.map(g=> '<button class="'+(genreKey === g.key? 'on': '')+'" onclick="setWorkGenre(\''+g.key+'\')">'+esc(g.label)+'</button>').join('')
 + '</div>': '';
 const hangN = (DS === 'artists')? ws.filter(w=> w && w.img && w.img.url && !szExcludedWork(w.caption, a) && szParseDim(w.caption)).length: 0;
-const hangBtn = hangN? '<button class="reqiconbtn" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg></button>': '';
-worksHTML = '<div class="worksreq shelf">' + hlBtn +
+const hangBtn = hangN? '<button class="hangiconbtn' + (hlBtn? ' withhl': '') + '" onclick="openHang()" aria-label="展示で見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M7.30 7.30 Q8.47 8.35 9.65 7.30 Q10.82 6.25 12.00 7.30 Q13.18 8.35 14.35 7.30 Q15.52 6.25 16.70 7.30 Q15.65 8.47 16.70 9.65 Q17.75 10.82 16.70 12.00 Q15.65 13.18 16.70 14.35 Q17.75 15.52 16.70 16.70 Q15.52 15.65 14.35 16.70 Q13.18 17.75 12.00 16.70 Q10.82 15.65 9.65 16.70 Q8.48 17.75 7.30 16.70 Q8.35 15.52 7.30 14.35 Q6.25 13.18 7.30 12.00 Q8.35 10.82 7.30 9.65 Q6.25 8.48 7.30 7.30 Z"/></svg></button>': '';
+worksHTML = '<div class="worksreq shelf">' + hlBtn + hangBtn +
 /* v32.7.1: sort and display each get their OWN row again.
    v4.5 merged them into one row and v32.6.1 kept that inside
    the shelf; on his phone the shared row overflowed — the
@@ -19368,7 +19371,7 @@ worksHTML = '<div class="worksreq shelf">' + hlBtn +
 '<button class="'+(workSortMode()==='reg'?'on':'')+'" onclick="setWorkSort(\'reg\')">登録順</button>' +
 '<button class="'+(workSortMode()==='decades'?'on':'')+'" onclick="setWorkSort(\'decades\')">年代別</button>' +
 '<button class="clkbtn" onclick="toggleWorkClock()" aria-label="昇順／降順を切り替える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.1"/></svg><span class="clkdir">'+(workSortDir()==='desc'? '▼': '▲')+'</span></button>' +
-'</span>' + hangBtn + '</div>' +
+'</span></div>' +
 '<div class="wrrow"><span class="seg mini" role="group" aria-label="表示">' +
 /* v32.6.0 (item 2): the works mode seg is generated from the
    SAME MODES array as the list side — five stops including
@@ -25045,7 +25048,22 @@ function hangDims(w){
 }
 function openHang(){ const a = artistById(state.detailId); if(!a) return; HANGV = { id: a.id, sel: 0 }; renderDetail(); window.scrollTo(0, 0); }
 function closeHang(){ HANGV = null; renderDetail(); window.scrollTo(0, 0); }
-function hangSel(i){ if(HANGV){ HANGV.sel = i; renderDetail(); } }
+function hangSel(i){
+  if(!HANGV || HANGV.sel === i) return;
+  HANGV.sel = i;
+  /* v5.82.264: update in place. A full re-render rebuilt the
+     wall's scroll container and threw the reader back to the
+     left edge every time a work was tapped (his video,
+     2026-12-09). */
+  const vd = $('viewDetail'); if(!vd) return;
+  const gs = vd.querySelectorAll('.szscale .szcv');
+  gs.forEach(g=> g.classList.remove('on'));
+  if(gs[i]) gs[i].classList.add('on');
+  const a = artistById(HANGV.id); if(!a) return;
+  const items = hangItemsOf(a).slice(0, 60);
+  const cap = vd.querySelector('.szcap');
+  if(cap){ const tmp = document.createElement('div'); tmp.innerHTML = hangCapHTML(items); if(tmp.firstChild) cap.replaceWith(tmp.firstChild); }
+}
 function hangFigureHTML(items){
   const K = 0.62, GY = 224, HANG = 150;
   let pi = 0, clipN = 0;
@@ -25088,6 +25106,7 @@ function renderHangInto(vd, a){
 }
 function renderSize(){
   const v = $('viewSize'); if(!v) return;
+  const prevSL = (v.querySelector('.szscale') || {}).scrollLeft || 0; /* v5.82.264: keep the wall's scroll across re-renders (same jump-back bug as the hang view) */
   if(szIO){ szIO.disconnect(); szIO = null; }
   SZ = szBuild();
   if(SZSEL.key && !SZ.groups.some(g=> g.key === SZSEL.key)){
@@ -25118,6 +25137,7 @@ function renderSize(){
     gs.forEach(g=>{ h += secHTML(g); fill.push(g); });
   }
   v.innerHTML = h;
+  const sc0 = v.querySelector('.szscale'); if(sc0 && prevSL) sc0.scrollLeft = prevSL;
   fill.forEach(g=> szFillGroup(g));
 }
 function openSizeView(){
@@ -33243,7 +33263,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.263'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.264'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
