@@ -14269,7 +14269,7 @@
   }
  ],
  "actressPool": {
-  "version": 5,
+  "version": 6,
   "items": [
    {
     "id": "pool5-01",
@@ -14280,11 +14280,6 @@
     "id": "pool5-02",
     "name": "春川ゆの",
     "img": "1MyYMuon7kdDm8PXvbSTr6NTxVwDMUcFR"
-   },
-   {
-    "id": "pool5-03",
-    "name": "溝端恋",
-    "img": "1_Fv3FYuio9NJeiZmY28nq6mq3KPMo9Lu"
    },
    {
     "id": "pool5-04",
@@ -14407,11 +14402,6 @@
     "img": "1wj5rqZiAvuf57gpdI_tty6yiJQqJBJcG"
    },
    {
-    "id": "pool5-29",
-    "name": "黒木麻央",
-    "img": "191NdCIP8xdohS6VLpoVF_s07soz_8nQp"
-   },
-   {
     "id": "pool5-30",
     "name": "綾瀬ことね",
     "img": "1OjsIsHy4eZf1NxZYScMvcxY0Y_CmnCXv"
@@ -14472,11 +14462,6 @@
     "img": "14d2BIzH5Ok5WvBmWtz_01_2WSn_nYn8q"
    },
    {
-    "id": "pool5-42",
-    "name": "中山みずき",
-    "img": "1BSukPCfMtm_rnFEfRXXO558_9Y7_k1DC"
-   },
-   {
     "id": "pool5-43",
     "name": "羽川るる",
     "img": "1c5cWoFzGZ2PAEo27Jh0TFVqvCo4gRYCK"
@@ -14517,11 +14502,6 @@
     "img": "1lxTHxvBVJHJOU3hMrGsaB5CBRM2enYlr"
    },
    {
-    "id": "pool5-51",
-    "name": "果波あずさ",
-    "img": "1Oftxj3zXFAdQenXkT_QrPtQrEDc75PTs"
-   },
-   {
     "id": "pool5-52",
     "name": "白井いと",
     "img": "1WkX_zjCAk3AU1skOEUD5Ls_iTTWJK2vQ"
@@ -14535,11 +14515,6 @@
     "id": "pool5-54",
     "name": "栗原早苗",
     "img": "1yUBac9NMRn9L_B8WUqfcmd6j0flpz25i"
-   },
-   {
-    "id": "pool5-55",
-    "name": "七海ミミ",
-    "img": "12fTx0Z3QDJaByn3237uV26IfBFxBNN17"
    },
    {
     "id": "pool5-56",
@@ -14582,11 +14557,6 @@
     "img": "1pPc9xGA8PiK_sFSdzqVUhD72ekEMVYbR"
    },
    {
-    "id": "pool5-64",
-    "name": "湊ふうか",
-    "img": "19uYwKprkP_S7CIqKpSMCwvpR8NGSoxe7"
-   },
-   {
     "id": "pool5-65",
     "name": "桜野桃",
     "img": "1qDL99QQPXTh83JRPQtT-JK9R9oLJcdOu"
@@ -14597,19 +14567,9 @@
     "img": "14Puza557svbDefH_7EWgOETHKcezF3Bk"
    },
    {
-    "id": "pool5-67",
-    "name": "椿紗枝",
-    "img": "1NiBHZ8cJ7J-9jnAGWyAoFt_0HN2wdMWq"
-   },
-   {
     "id": "pool5-68",
     "name": "指原美奈",
     "img": "1tr9EIydO39AWx-O2hoYU4hQDSiTD77ru"
-   },
-   {
-    "id": "pool5-69",
-    "name": "しらこ",
-    "img": "1sf49iMdHtlCvvVw40TTvekLCy28M1G6p"
    },
    {
     "id": "pool5-70",
@@ -14625,11 +14585,6 @@
     "id": "pool5-72",
     "name": "堀北桃愛",
     "img": "1M6InuCcDz51c8mnqWDB06jEYgz9aOOuR"
-   },
-   {
-    "id": "pool5-73",
-    "name": "本田凛",
-    "img": "1HoSTl7WgOvqAEZp0Juzc_WK4exuZZpwP"
    },
    {
     "id": "pool5-74",
@@ -14717,19 +14672,9 @@
     "img": "1_E1UtclSEKaKGYOWyh8yCRXbFlvTZjjp"
    },
    {
-    "id": "pool5-91",
-    "name": "藍沢優葉",
-    "img": "13h7SIvOVPq6cY--uQ_fYqKCsT22bdKAG"
-   },
-   {
     "id": "pool5-92",
     "name": "長澤史華",
     "img": "1k05u7j1D_M09JB5ZHDm1tSWFmQCIbvOs"
-   },
-   {
-    "id": "pool5-93",
-    "name": "渋川あかり",
-    "img": "1KQMA18TkE3sFVwsvTMj-6MZT29s1K85A"
    },
    {
     "id": "pool5-94",
@@ -14745,11 +14690,6 @@
     "id": "pool5-96",
     "name": "月乃クロロ",
     "img": "1LnPyrrHYI0jOJ7Ffiao8jJxS3e9DBAc7"
-   },
-   {
-    "id": "pool5-97",
-    "name": "風香蒼",
-    "img": "1-SHWJhtQnpdNaVX9IkewaDK_KG1NrS1b"
    },
    {
     "id": "pool5-98",
@@ -16318,12 +16258,6 @@
    "height": 164,
    "kana": "あまなつゆい"
   },
-  "溝端恋": {
-   "birth": "2005",
-   "debut": "2026-01-30",
-   "height": 148,
-   "kana": "みぞはたれん"
-  },
   "森かおり": {
    "birth": "1988",
    "debut": "2025-11-07",
@@ -16647,11 +16581,6 @@
    "height": 170,
    "kana": "いちのせくれは"
   },
-  "黒木麻央": {
-   "debut": "2025-11-14",
-   "height": 172,
-   "kana": "くろきまお"
-  },
   "綾瀬ことね": {
    "birth": "1997",
    "debut": "2025-11-28",
@@ -16722,11 +16651,6 @@
    "height": 170,
    "kana": "あきばもも"
   },
-  "中山みずき": {
-   "debut": "2025-10-17",
-   "height": 170,
-   "kana": "なかやまみずき"
-  },
   "羽川るる": {
    "debut": "2025-12-12",
    "height": 165,
@@ -16772,12 +16696,6 @@
    "height": 160,
    "kana": "さくらいれあ"
   },
-  "果波あずさ": {
-   "birth": "2005",
-   "debut": "2025-10-31",
-   "height": 170,
-   "kana": "かなみあずさ"
-  },
   "白井いと": {
    "debut": "2025-09-26",
    "height": 156,
@@ -16794,12 +16712,6 @@
    "debut": "2025",
    "height": 178,
    "kana": "くりはらさなえ"
-  },
-  "七海ミミ": {
-   "birth": "2004-07-04",
-   "debut": "2025-11-07",
-   "height": 164,
-   "kana": "ななみみみ"
   },
   "美咲そのか": {
    "debut": "2025-10-09",
@@ -16846,12 +16758,6 @@
    "height": 170,
    "kana": "わたなべほの"
   },
-  "湊ふうか": {
-   "birth": "2001",
-   "debut": "2025-09-30",
-   "height": 167,
-   "kana": "みなとふうか"
-  },
   "桜野桃": {
    "debut": "2025-12-12",
    "height": 176,
@@ -16863,21 +16769,11 @@
    "height": 157,
    "kana": "たちばなみらい"
   },
-  "椿紗枝": {
-   "birth": "1985",
-   "debut": "2025-10-10",
-   "height": 165,
-   "kana": "つばきさえ"
-  },
   "指原美奈": {
    "birth": "2002",
    "debut": "2025-08-15",
    "height": 155,
    "kana": "さしはらみな"
-  },
-  "しらこ": {
-   "debut": "2025-10-24",
-   "height": 170
   },
   "夏色みか": {
    "birth": "2005",
@@ -16896,12 +16792,6 @@
    "debut": "2025-10-10",
    "height": 150,
    "kana": "ほりきたもあ"
-  },
-  "本田凛": {
-   "birth": "1996-12-02",
-   "debut": "2025-07-11",
-   "height": 163,
-   "kana": "ほんだりん"
   },
   "千咲ちな": {
    "debut": "2025",
@@ -16998,23 +16888,11 @@
    "height": 161,
    "kana": "つかはらかえで"
   },
-  "藍沢優葉": {
-   "birth": "2003",
-   "debut": "2025",
-   "height": 152,
-   "kana": "あいざわゆうは"
-  },
   "長澤史華": {
    "birth": "1975",
    "debut": "2025-08-28",
    "height": 167,
    "kana": "ながさわふみか"
-  },
-  "渋川あかり": {
-   "birth": "1971",
-   "debut": "2025-08-07",
-   "height": 157,
-   "kana": "しぶかわあかり"
   },
   "芦田希空": {
    "debut": "2025-10-03",
@@ -17030,11 +16908,6 @@
    "debut": "9717",
    "height": 167,
    "kana": "つきのくろろ"
-  },
-  "風香蒼": {
-   "debut": "2025-07-04",
-   "height": 170,
-   "kana": "ふかあお"
   },
   "新川空": {
    "debut": "2025-07-29",
