@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.253">
+<meta name="app-version" content="5.82.254">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24687,6 +24687,28 @@ let SZ = null, szIO = null;
 let SZSEL = { t: 'F', key: 'F100' };
 try{ const s = JSON.parse(storeGet('zukan.szsel') || 'null'); if(s && s.t && s.key) SZSEL = { t: s.t, key: s.key }; }catch(e){}
 const SZ_FIRST = 24, SZ_STEP = 48;
+/* v5.82.254 (his call, 2026-12-09): the size view is a canvas-size
+   (号数) browser for flat painting works. Sculptures, installations,
+   exhibition views, photographs and other non-painting works used to
+   be force-fed into it — three-dimension works by their first two
+   numbers (a Kapoor stone piece landed in F60), the rest into 変形 /
+   サイズ不明 — so every group was full of photos that are not
+   paintings. They are now left out of this view entirely (they stay
+   untouched on their artist pages). Prints stay in: a print is a
+   flat picture. Detection is caption-based: a three-number size,
+   variable dimensions, an exhibition-view caption, or a 3D /
+   photographic medium. */
+function szExcludedWork(cap){
+  const c = String(cap || '');
+  if(/\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?/.test(c)) return true;
+  if(/寸法可変|サイズ可変|dimensions variable/i.test(c)) return true;
+  if(/展示風景|会場風景|展示室|installation view/i.test(c)) return true;
+  if(/彫刻|立体|オブジェ|インスタレーション|sculpture|installation/i.test(c)) return true;
+  if(/陶器|陶芸|セラミック|ceramic/i.test(c)) return true;
+  if(/映像作品|ビデオ作品|video art/i.test(c)) return true;
+  if(/(、|\()写真(、|。|）|\s|・|／|\/|$)|ゼラチン|gelatin|フォトグラフ/i.test(c)) return true;
+  return false;
+}
 function szBuild(){
   const groups = new Map();
   const push = (key, label, n, t, item)=>{
@@ -24697,6 +24719,7 @@ function szBuild(){
   let total = 0;
   (DB.artists || []).forEach(a=>{
     worksOf(a).forEach(w=>{
+      if(szExcludedWork(w.caption)) return;
       total++;
       const d = szParseDim(w.caption);
       if(!d){ push('unknown', 'サイズ不明', 1e9, 9, { a: a, w: w, dim: '' }); return; }
@@ -24708,15 +24731,15 @@ function szBuild(){
   return { groups: Array.from(groups.values()).sort((x, y)=> (x.n - y.n) || (x.t - y.t)), total: total };
 }
 function szCardHTML(g, i){
-  const it = g.items[i];
-  const cap = it.w.caption || '';
-  const tm = /《([^》]+)》/.exec(cap);
-  const title = tm? '《' + tm[1] + '》': cardCapText(cap);
-  return '<figure class="work"><div class="ph" data-szw="' + g.key + ':' + i + '" onclick="szOpenWork(\'' + g.key + '\',' + i + ')">'
-    + imgHTML(it.w, IMG_SIZE.plate) + hiresBadgeHTML(it.w)
-    + '</div><figcaption onclick="openDetail(\'' + escA(it.a.id) + '\')"><div class="nm">' + esc(title) + '</div>'
-    + (it.dim? '<div class="sub">' + esc(it.dim) + '</div>': '')
-    + '<div class="fwartist">' + esc(dispName(it.a)) + '</div></figcaption></figure>';
+  /* v5.82.254: same photo-only tight-grid tile as every other work
+     surface since v5.82.247 (his word: this view's work display was
+     not the latest). Title, size and artist live behind the tap,
+     which opens the viewer on the work. */
+  const w = g.items[i].w;
+  const url = (w && w.img && w.img.url)? String(w.img.url): '';
+  const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
+  const rr = ratioOf(url);
+  return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" onclick="szOpenWork(\'' + g.key + '\',' + i + ')">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
 }
 /* v5.82.190: photo tap opens the viewer (single work, its own
    artist — the viewer thumb logic keys off the artist), caption
@@ -24739,7 +24762,8 @@ function szFillGroup(g, sec){
   if(to <= from) return;
   let h = '';
   for(let i = from; i < to; i++) h += szCardHTML(g, i);
-  grid.insertAdjacentHTML('beforeend', h);
+  const grow = grid.querySelector('.mtgrow');
+  if(grow) grow.insertAdjacentHTML('beforebegin', h); else grid.insertAdjacentHTML('beforeend', h);
   g.shown = to;
   szWire(grid);
   const more = sec.querySelector('.szmore'), rest = g.items.length - to;
@@ -24795,8 +24819,9 @@ function szSetKey(key){
   storeSet('zukan.szsel', JSON.stringify(SZSEL));
   renderSize(); window.scrollTo(0, 0);
 }
+function szModeClass(m){ return (m === 'compact' || m === 'mini' || m === 'micro')? ' m-' + m: ''; }
 function setSzMode(m){ if(MODES.indexOf(m) < 0) return; SURF.sz = m; storeSet('zukan.smode.sz', m);
-  document.querySelectorAll('.szgrid').forEach(g=>{ g.className = 'grid ' + m + ' szgrid'; }); syncSurfBar('sz'); }
+  document.querySelectorAll('.szgrid').forEach(g=>{ g.className = 'mtgrid' + szModeClass(m) + ' szgrid'; }); syncSurfBar('sz'); }
 function renderSize(){
   const v = $('viewSize'); if(!v) return;
   if(szIO){ szIO.disconnect(); szIO = null; }
@@ -24818,7 +24843,7 @@ function renderSize(){
   const g = SZ.groups.find(x=> x.key === SZSEL.key);
   if(g){
     const std = szStdLabel(g.key);
-    h += '<section class="szgroup" data-szg="' + g.key + '"><h2 class="sechead szghead"><span>' + esc(g.label) + '</span>' + (std? '<span class="szstd">' + esc(std) + '</span>': '') + '<span class="cnt">' + g.items.length + '点</span></h2><div class="grid ' + SURF.sz + ' szgrid"></div><button class="szmore hidden" onclick="szMore(\'' + g.key + '\')">もっと見る</button></section>';
+    h += '<section class="szgroup" data-szg="' + g.key + '"><h2 class="sechead szghead"><span>' + esc(g.label) + '</span>' + (std? '<span class="szstd">' + esc(std) + '</span>': '') + '<span class="cnt">' + g.items.length + '点</span></h2><div class="mtgrid' + szModeClass(SURF.sz) + ' szgrid"><div class="mtgrow"></div></div><button class="szmore hidden" onclick="szMore(\'' + g.key + '\')">もっと見る</button></section>';
   }
   v.innerHTML = h;
   if(g) szFillGroup(g);
@@ -27014,7 +27039,7 @@ function renderActressDetail(m, subSeg, checks){
     + (rows.length? '<div class="pfrows">' + rows.map(r=> '<span class="pfk">' + r[0] + '</span><span class="pfv">' + esc(r[1]) + '</span>').join('') + '</div>': '')
     + '</div>'
     + (m.memo? '<div class="small" style="margin:6px 4px 0">' + esc(m.memo) + '</div>': '')
-    + '<div class="dtabs">' + gw.map((g, gi)=> '<button class="' + (activeTab === gi? 'on': '') + '" onclick="setActressGenreTab(' + gi + ')">' + esc(g.genre) + '</button>').join('') + '<button class="' + (activeTab === 'photo'? 'on': '') + '" onclick="setActressGenreTab(\'photo\')">写真（' + all.length + '）</button></div></div>';
+    + '<div class="dtabs">' + gw.map((g, gi)=> '<button class="' + (activeTab === gi? 'on': '') + '" onclick="setActressGenreTab(' + gi + ')">' + esc(g.genre) + '（' + (g.items || []).length + '）</button>').join('') + '<button class="' + (activeTab === 'photo'? 'on': '') + '" onclick="setActressGenreTab(\'photo\')">写真（' + all.length + '）</button></div></div>';
   const sec = actressDetailSection(m, all, mainImg, activeTab);
   html += '<div id="actsecbody">' + sec.html + '</div>';
   return { html, wiring: [], actWiring: sec.actWiring, actNames: sec.actNames, actMembers: sec.actMembers, actImgs: sec.actImgs, actDetailMode: true, actMainWork: sec.actMainWork };
@@ -32946,7 +32971,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.253'; /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.254'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -34642,7 +34667,6 @@ function openHub(){
     ['年表', 'openTimeline()', HUB_ICONS.timeline],
     ['絵画の系譜', 'xOpenGenealogies()', HUB_ICONS.genealogy],
     ['作家の言葉', 'xOpenWords()', GUIDE_ICONS.dict],
-    ['資料', 'openMaterials()', HUB_ICONS.materials],
     ['サイズ別', 'openSizeView()', HUB_ICONS.size]
   ];
   list.innerHTML = cells.map((c, i) => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + (i === 0? '<span class="nbadge" id="hubBellBadge" style="display:none"></span>': '') + '</button>').join('');
