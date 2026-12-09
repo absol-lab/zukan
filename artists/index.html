@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.255">
+<meta name="app-version" content="5.82.256">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -870,6 +870,13 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .szscale{overflow-x:auto; margin:10px 0 2px; -webkit-overflow-scrolling:touch; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
 .szscale svg{display:block;}
 .szscale text{font-family:var(--sans);}
+.szcv{cursor:pointer;}
+.szcv rect{fill:#e9dfc9;stroke:#8a7a5c;stroke-width:1;}
+.szcv.on rect{stroke:var(--gold);stroke-width:2.2;}
+.szscale text{fill:var(--ink);}
+.szscale .szd{fill:var(--mut);}
+.szscale .szin{fill:#241f16;}
+.szscale .szin2{fill:#5c5340;}
 .szghead{scroll-margin-top:calc(var(--hdrh, 48px) + 10px);}
 .szgrid figure.work{-webkit-touch-callout:none;}
 .szmore{display:block; width:100%; margin:10px 0 4px; padding:11px; border:1px solid var(--line); border-radius:12px; background:var(--bg2); color:var(--text); font-size:13.5px; font-family:var(--sans); cursor:pointer;}
@@ -24014,7 +24021,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [ {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,155点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真だけのタイル表示で、押すとその作品の拡大表示が開く。", "対象は平面の絵画作品12,412点。彫刻・インスタレーション・展示風景・写真など絵画でない作品1,533点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,945点、規格に合わない「変形」に1,927点、寸法のない4,540点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の実寸比較は種別タブに連動してF／P／M／Sを切り替え、キャンバスは壁掛けの位置（中心150cm）に、人のシルエット（170cm）と実寸比で並ぶ。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り48人を、1人ずつ最高水準まで埋める作業が進行中。ベーコンはカンスト完了。いまは中園孔二。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全845人中563人。残り282人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★48人のうち残り41人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,155点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページ（ホーム右上の☺︎ボタン）のタブは24個（Secretを除く）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "サイズ別表示", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「サイズ別」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はF100が出る。写真だけのタイル表示で、押すとその作品の拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。変形・サイズ不明の時は種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -24687,26 +24694,43 @@ let SZ = null, szIO = null;
 let SZSEL = { t: 'F', key: 'F100' };
 try{ const s = JSON.parse(storeGet('zukan.szsel') || 'null'); if(s && s.t && s.key) SZSEL = { t: s.t, key: s.key }; }catch(e){}
 const SZ_FIRST = 24, SZ_STEP = 48;
-/* v5.82.254 (his call, 2026-12-09): the size view is a canvas-size
-   (号数) browser for flat painting works. Sculptures, installations,
-   exhibition views, photographs and other non-painting works used to
-   be force-fed into it — three-dimension works by their first two
-   numbers (a Kapoor stone piece landed in F60), the rest into 変形 /
-   サイズ不明 — so every group was full of photos that are not
-   paintings. They are now left out of this view entirely (they stay
-   untouched on their artist pages). Prints stay in: a print is a
-   flat picture. Detection is caption-based: a three-number size,
-   variable dimensions, an exhibition-view caption, or a 3D /
-   photographic medium. */
-function szExcludedWork(cap){
+/* v5.82.254–256 (his calls, 2026-12-09): the size view is a
+   canvas-size (号数) browser for flat painting works. Sculptures,
+   installations, exhibition views, photographs and other
+   non-painting works used to be force-fed into it — three-dimension
+   works by their first two numbers (a Kapoor stone piece landed in
+   F60), the rest into 変形 / サイズ不明 — so every group was full of
+   photos that are not paintings. Round 1 (v5.82.254) excluded by
+   caption: a three-number size, variable dimensions, an
+   exhibition-view caption, or a 3D / photographic medium. Round 2
+   (v5.82.256, after his "まだたくさんある" and a 48-work visual
+   audit): a caption carrying a painting medium (油彩・水彩・版画・
+   キャンバス…) is never excluded by the medium keywords, which let
+   the net widen safely — caves, lacquerware, wire / string / steel
+   plate / FRP works and English "photograph" now count; and a work
+   by an artist whose field is exclusively sculpture / photography /
+   installation / craft is excluded when its own caption names no
+   painting medium (catches the caption-less statues and rooms).
+   Prints stay in: a print is a flat picture. Excluded works stay
+   untouched on their artist pages. */
+const SZ_PAINT = /油彩|油絵|水彩|アクリル|グワッシュ|テンペラ|パステル|クレヨン|オイルスティック|日本画|岩絵具|水墨|墨|版画|エッチング|リトグラフ|シルクスクリーン|木版|銅版|インタリオ|スクリーンプリント|メゾチント|ドライポイント|アクアチント|キャンバス|パネル|ドローイング|素描/;
+const SZ_NONPAINT_GENRE = ['彫刻', '写真', 'インスタレーション', '陶芸', '工芸', '建築', '洞窟壁画', '先史美術（遺跡）', '遺跡'];
+function szFieldNonPaint(field){
+  const toks = String(field || '').split('、').pop().split('／').map(s=> s.trim()).filter(Boolean);
+  return toks.length > 0 && toks.every(t=> SZ_NONPAINT_GENRE.indexOf(t) >= 0);
+}
+function szExcludedWork(cap, artist){
   const c = String(cap || '');
   if(/\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?/.test(c)) return true;
   if(/寸法可変|サイズ可変|dimensions variable/i.test(c)) return true;
   if(/展示風景|会場風景|展示室|installation view/i.test(c)) return true;
+  if(SZ_PAINT.test(c)) return false;
   if(/彫刻|立体|オブジェ|インスタレーション|sculpture|installation/i.test(c)) return true;
   if(/陶器|陶芸|セラミック|ceramic/i.test(c)) return true;
   if(/映像作品|ビデオ作品|video art/i.test(c)) return true;
-  if(/(、|\()写真(、|。|）|\s|・|／|\/|$)|ゼラチン|gelatin|フォトグラフ/i.test(c)) return true;
+  if(/(、|\()写真(、|。|）|\s|・|／|\/|$)|ゼラチン|gelatin|フォトグラフ|photograph/i.test(c)) return true;
+  if(/洞窟|蒔絵|ワイヤー|wire|ロープ|string|鋼板|FRP|ファイバーグラス/i.test(c)) return true;
+  if(artist && szFieldNonPaint(artist.field)) return true;
   return false;
 }
 function szBuild(){
@@ -24719,7 +24743,7 @@ function szBuild(){
   let total = 0;
   (DB.artists || []).forEach(a=>{
     worksOf(a).forEach(w=>{
-      if(szExcludedWork(w.caption)) return;
+      if(szExcludedWork(w.caption, a)) return;
       total++;
       const d = szParseDim(w.caption);
       if(!d){ push('unknown', 'サイズ不明', 1e9, 9, { a: a, w: w, dim: '' }); return; }
@@ -24778,37 +24802,63 @@ function szStdLabel(key){ const e = SZ_ENTRIES.find(x=> x.key === key); return e
    standing in every few canvases, so the sizes land as a bodily
    feeling rather than numbers (his call, 2026-12-04). Each canvas
    carries its number and its dimensions; tapping one selects it. */
+function szEntryOf(key){ for(const e of SZ_ENTRIES){ if(e.key === key) return e; } return null; }
 function szScaleHTML(){
-  /* v5.82.254 (his calls, 2026-12-09): the strip used to draw only
-     the F series, with the canvases standing on the floor line and
-     a blocky pictogram for the person. Now the strip follows the
-     selected series (F / P / M / S), the canvases hang on the wall
-     with their centre at 150cm like a gallery hang (the largest
-     sizes settle lower and the very largest reach the floor, as
-     they would in a real room), and the person is a natural
-     standing silhouette at the same 170cm scale. */
+  /* v5.82.254–256 (his calls, 2026-12-09): the strip hangs the
+     canvases on the wall (centre 150cm) beside a natural 170cm
+     silhouette, drawn as cream canvas faces (until v5.82.255 the
+     rects had no CSS at all and rendered as black slabs with
+     overlapping black labels — his "見づらくなった"). v5.82.256:
+     when a standard size is selected, the figure is dedicated to
+     that size — the person plus the canvas in both orientations
+     （横 and 縦； a square shows once) at real scale, with the size
+     name and dimensions aligned on the canvas itself (beside it
+     when the canvas is too small to hold text). With 変形 /
+     サイズ不明 selected, the strip shows the whole series of the
+     current type, each canvas in a slot wide enough for its
+     dimension label, name above and dimensions below, centred on
+     the canvas. */
   const K = 0.62, GY = 196, HANG = 150;
-  const T = (SZSEL.t === 'P' || SZSEL.t === 'M' || SZSEL.t === 'S')? SZSEL.t: 'F';
-  const COL = { F: 3, P: 4, M: 5, S: 2 }[T];
-  let x = 6, parts = [], pi = 0;
+  let pi = 0;
   const person = px=>{
     const label = pi === 0? '<text x="' + (px + 18) + '" y="' + (GY + 27) + '" font-size="8.5" fill="var(--mut)" text-anchor="middle">170cm</text>': '';
     pi++;
     return '<g transform="translate(' + px + ',' + (GY - 104) + ')" fill="var(--mut)" opacity=".55"><ellipse cx="18" cy="7" rx="5.4" ry="6.6"/><path d="M18 13.2 C21.5 13.2 25.8 14.6 27.6 17.6 C29.6 20.8 30.6 31 31.1 42.5 C31.3 47.5 30.4 50.8 28.9 50.8 C27.6 50.8 26.9 48 26.7 43.5 C26.5 39 26.1 34.5 25.9 31.5 C25.7 37 26 44.5 26.4 52.5 C27 64 27.3 82 27.5 96.5 C27.6 100 26.9 102 25.3 102 C23.9 102 23.3 100.2 23 96.8 C22.4 87 21.7 73.5 20.7 61.5 C20.4 58.2 19.7 56.8 18 56.8 C16.3 56.8 15.6 58.2 15.3 61.5 C14.3 73.5 13.6 87 13 96.8 C12.7 100.2 12.1 102 10.7 102 C9.1 102 8.4 100 8.5 96.5 C8.7 82 9 64 9.6 52.5 C10 44.5 10.3 37 10.1 31.5 C9.9 34.5 9.5 39 9.3 43.5 C9.1 48 8.4 50.8 7.1 50.8 C5.6 50.8 4.7 47.5 4.9 42.5 C5.4 31 6.4 20.8 8.4 17.6 C10.2 14.6 14.5 13.2 18 13.2 Z"/></g>' + label;
   };
-  parts.push(person(x)); x += 46;
+  const hangY = h=>{ let y = GY - HANG * K - h / 2; if(y < 4) y = 4; if(y + h > GY) y = GY - h; return y; };
+  const wrap = (parts, x)=> '<div class="szscale"><svg width="' + Math.ceil(x + 4) + '" height="' + (GY + 34) + '" viewBox="0 0 ' + Math.ceil(x + 4) + ' ' + (GY + 34) + '"><line x1="0" y1="' + GY + '" x2="' + Math.ceil(x + 4) + '" y2="' + GY + '" stroke="var(--line)" stroke-width="1"/>' + parts.join('') + '</svg></div>';
+  const ent = szEntryOf(SZSEL.key);
+  if(ent){
+    let x = 6; const parts = [person(x)]; x += 46;
+    const variants = ent.t === 'S'? [[ent.L, ent.S, '']]: [[ent.L, ent.S, '横'], [ent.S, ent.L, '縦']];
+    variants.forEach(v=>{
+      const w = v[0] * K, h = v[1] * K, y = hangY(h), cx = x + w / 2, cy = y + h / 2;
+      const name = ent.key + (v[2]? '（' + v[2] + '）': ''), dims = v[0] + '×' + v[1] + 'cm';
+      let label, adv;
+      if(w >= 58 && h >= 34){
+        label = '<text class="szin" x="' + cx.toFixed(1) + '" y="' + (cy - 1).toFixed(1) + '" font-size="11" text-anchor="middle">' + name + '</text><text class="szin2" x="' + cx.toFixed(1) + '" y="' + (cy + 12).toFixed(1) + '" font-size="8.5" text-anchor="middle">' + dims + '</text>';
+        adv = w + 26;
+      } else {
+        label = '<text x="' + (x + w + 8).toFixed(1) + '" y="' + (cy - 1).toFixed(1) + '" font-size="11">' + name + '</text><text class="szd" x="' + (x + w + 8).toFixed(1) + '" y="' + (cy + 12).toFixed(1) + '" font-size="8.5">' + dims + '</text>';
+        adv = w + 96;
+      }
+      parts.push('<g class="szcv on"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"/>' + label + '</g>');
+      x += adv;
+    });
+    return wrap(parts, x);
+  }
+  const T = (SZSEL.t === 'P' || SZSEL.t === 'M' || SZSEL.t === 'S')? SZSEL.t: 'F';
+  const COL = { F: 3, P: 4, M: 5, S: 2 }[T];
+  let x = 6; const parts = [person(x)]; x += 46;
   SZ_TABLE.filter(r=> typeof r[0] === 'number').forEach((r, idx)=>{
     if(idx && idx % 5 === 0){ parts.push(person(x)); x += 46; }
     const key = T + r[0], short = (T === 'S')? r[2]: r[COL];
-    const w = r[2] * K, h = short * K;
-    let y = GY - HANG * K - h / 2;
-    if(y < 4) y = 4;
-    if(y + h > GY) y = GY - h;
-    const ly = Math.min(y + h + 14, GY + 15);
-    parts.push('<g class="szcv' + (SZSEL.key === key? ' on': '') + '" onclick="szSetKey(\'' + key + '\')"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"/><text x="' + (x + w / 2).toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="10" text-anchor="middle">' + key + '</text><text x="' + (x + w / 2).toFixed(1) + '" y="' + (ly + 12).toFixed(1) + '" font-size="8.5" class="szd" text-anchor="middle">' + r[2] + '×' + short + 'cm</text></g>');
-    x += w + 14;
+    const w = r[2] * K, h = short * K, y = hangY(h);
+    const slot = Math.max(w + 14, 74), cx = x + slot / 2, rx = cx - w / 2;
+    parts.push('<g class="szcv" onclick="szSetKey(\'' + key + '\')"><rect x="' + rx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5"/><text x="' + cx.toFixed(1) + '" y="' + Math.max(y - 6, 9).toFixed(1) + '" font-size="10" text-anchor="middle">' + key + '</text><text class="szd" x="' + cx.toFixed(1) + '" y="' + Math.min(y + h + 13, GY + 15).toFixed(1) + '" font-size="8.5" text-anchor="middle">' + r[2] + '×' + short + 'cm</text></g>');
+    x += slot;
   });
-  return '<div class="szscale"><svg width="' + Math.ceil(x + 4) + '" height="' + (GY + 34) + '" viewBox="0 0 ' + Math.ceil(x + 4) + ' ' + (GY + 34) + '"><line x1="0" y1="' + GY + '" x2="' + Math.ceil(x + 4) + '" y2="' + GY + '" stroke="var(--line)" stroke-width="1"/>' + parts.join('') + '</svg></div>';
+  return wrap(parts, x);
 }
 function szSetType(t){
   if(!SZ) return;
@@ -32977,7 +33027,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.255'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.256'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
