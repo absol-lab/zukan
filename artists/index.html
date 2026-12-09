@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.266">
+<meta name="app-version" content="5.82.267">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24717,6 +24717,9 @@ let SZ = null, szIO = null;
    wrong place because unfilled groups above the target kept
    growing as their cards streamed in. */
 let SZSEL = { t: 'F', key: null };
+let SZSTD = true;
+try{ SZSTD = localStorage.getItem('zukan.szStd') !== '0'; }catch(e){}
+function szStdToggle(){ SZSTD = !SZSTD; try{ localStorage.setItem('zukan.szStd', SZSTD? '1': '0'); }catch(e){} renderSize(); }
 let SZIMG = {};
 try{ const s = JSON.parse(storeGet('zukan.szsel') || 'null'); if(s && s.t) SZSEL = { t: s.t, key: ('key' in s)? s.key: null }; }catch(e){}
 const SZ_FIRST = 24, SZ_STEP = 48;
@@ -25175,9 +25178,10 @@ function renderSize(){
   let h = '<div class="tlhead"><h2>サイズ別</h2><span class="topsp"></span><span class="szcount">全' + SZ.total + '点</span></div>';
   h += szScaleHTML();
   h += szCapHTML();
-  h += '<div class="szchips">' + types.filter(tp=> cnt(tp[0]) > 0).map(tp=> '<button class="szchip' + (SZSEL.t === tp[0]? ' on': '') + '" onclick="szSetType(\'' + tp[0] + '\')">' + tp[1] + '<span>' + cnt(tp[0]) + '</span></button>').join('') + '</div>';
+  const stdType = SZSEL.t !== 'henkei' && SZSEL.t !== 'unknown';
+  h += '<div class="szchips">' + types.filter(tp=> cnt(tp[0]) > 0).map(tp=> '<button class="szchip' + (SZSEL.t === tp[0]? ' on': '') + '" onclick="szSetType(\'' + tp[0] + '\')">' + tp[1] + '<span>' + cnt(tp[0]) + '</span></button>').join('') + (stdType? '<button class="szchip szstdfold" onclick="szStdToggle()">規格<span>' + (SZSTD? '▴': '▾') + '</span></button>': '') + '</div>';
   const gs = SZ.groups.filter(g=> szTypeOf(g.key) === SZSEL.t);
-  if(SZSEL.t !== 'henkei' && SZSEL.t !== 'unknown'){
+  if(stdType && SZSTD){
     h += '<div class="szchips">' + gs.map(g=> '<button class="szchip' + (SZSEL.key === g.key? ' on': '') + '" onclick="szSetKey(\'' + g.key + '\')">' + esc(szNumLabel(g.key)) + '<span>' + g.items.length + '</span></button>').join('') + '</div>';
   }
   h += '<div class="smodewrap">' + surfModebarHTML('sz', 'setSzMode') + '</div>';
@@ -33320,7 +33324,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.266'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.267'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
