@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.267">
+<meta name="app-version" content="5.82.268">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24785,14 +24785,13 @@ function szBuild(){
 }
 function szCardHTML(g, i){
   /* v5.82.254: same photo-only tight-grid tile as every other work
-     surface since v5.82.247 (his word: this view's work display was
-     not the latest). Title, size and artist live behind the tap,
-     which opens the viewer on the work. */
+     surface since v5.82.247. v5.82.268: the tap hangs the work in
+     the figure above; a second tap opens the viewer (szTileTap). */
   const w = g.items[i].w;
   const url = (w && w.img && w.img.url)? String(w.img.url): '';
   const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
   const rr = ratioOf(url);
-  return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" onclick="szOpenWork(\'' + g.key + '\',' + i + ')">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+  return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" onclick="szTileTap(\'' + g.key + '\',' + i + ')">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
 }
 /* v5.82.190: photo tap opens the viewer (single work, its own
    artist — the viewer thumb logic keys off the artist), caption
@@ -25001,7 +25000,7 @@ function szHangShow(key, i){
   szHangTimer = setTimeout(szHangHide, 6000);
 }
 function szHangHide(){ const b = $('szhang'); if(b) b.classList.remove('open'); SZPEND = null; if(szHangTimer) clearTimeout(szHangTimer); }
-function szHangGo(){
+function szHangGo(noScroll){
   if(!SZPEND) return;
   const g = SZ && SZ.groups.find(x=> x.key === SZPEND.key); if(!g){ szHangHide(); return; }
   const it = g.items[SZPEND.i];
@@ -25010,7 +25009,28 @@ function szHangGo(){
   SZSEL = { t: szTypeOf(g.key), key: g.key };
   storeSet('zukan.szsel', JSON.stringify(SZSEL));
   szHangHide();
-  renderSize(); window.scrollTo(0, 0);
+  renderSize(); if(!noScroll) window.scrollTo(0, 0);
+}
+/* v5.82.268 (his call, 2026-12-09): on the size grids, ONE tap
+   hangs the work in the wall figure above (the 飾る move), TWO
+   taps open its detail. The scroll to the top is what makes the
+   hang visible, but it waits out the double-tap window first —
+   an instant scroll would move the tapped tile away before the
+   second tap could land on it. */
+let SZTAP = { k: null, i: -1, t: 0 }, SZSCROLLT = null;
+function szTileTap(key, i){
+  const now = Date.now();
+  if(SZTAP.k === key && SZTAP.i === i && now - SZTAP.t < 350){
+    SZTAP = { k: null, i: -1, t: 0 };
+    if(SZSCROLLT){ clearTimeout(SZSCROLLT); SZSCROLLT = null; }
+    szOpenWork(key, i);
+    return;
+  }
+  SZTAP = { k: key, i: i, t: now };
+  SZPEND = { key: key, i: i };
+  szHangGo(true);
+  if(SZSCROLLT) clearTimeout(SZSCROLLT);
+  SZSCROLLT = setTimeout(()=>{ SZSCROLLT = null; window.scrollTo(0, 0); }, 380);
 }
 function szWireLP(grid, g){
   grid.querySelectorAll('figure[data-wi]').forEach(fig=>{
@@ -33324,7 +33344,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.267'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.268'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
