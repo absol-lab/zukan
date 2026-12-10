@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.284">
+<meta name="app-version" content="5.82.285">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -255,6 +255,7 @@ body main{max-width:1120px; padding-left:calc(env(safe-area-inset-left, 0px) + 8
 body .gpcard{max-width:1120px}
 body #pillnav{left:calc(env(safe-area-inset-left, 0px) + 10px); right:auto; top:50%; bottom:auto; transform:translateY(-50%); flex-direction:column; width:56px; height:auto; max-width:none; margin:0}
 body #pillnav button{flex:none; width:100%; height:52px; font-size:9.5px; letter-spacing:-.02em}
+body .hubpop{left:calc(env(safe-area-inset-left, 0px) + 78px); right:auto; bottom:14px}
 body #pillnav svg{width:20px; height:20px}
 body .grid.wide{grid-template-columns:repeat(2,1fr)}
 body .grid.def{grid-template-columns:repeat(3,1fr)}
@@ -2615,7 +2616,7 @@ button.blockbtn:disabled{opacity:.4;}
    never returned). The active button now carries the highlight
    itself; nothing inside or above the pill ever transforms. */
 #pillnav button.on{color:var(--text); font-weight:600; background:var(--card2); background:linear-gradient(180deg, color-mix(in srgb, var(--text) 21%, transparent), color-mix(in srgb, var(--text) 8%, transparent) 58%, color-mix(in srgb, var(--text) 13%, transparent)); border:1px solid color-mix(in srgb, var(--text) 16%, transparent); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 -6px 10px rgba(255,255,255,.05), 0 2px 10px rgba(0,0,0,.25);}
-#pillnav button{border:1px solid transparent;}
+#pillnav button{border:1px solid transparent; box-sizing:border-box;}
 /* v21.9 (his call): inside Art Business the bottom bar itself changes
    jobs — the main pill nav steps aside and the chapter pills live in
    the same floating bar, so the thumb reaches them like any tab. */
@@ -2852,8 +2853,8 @@ h2.sechead{font-family:var(--headfont); letter-spacing:.07em;}
 }
 /* ==== v32.4 ==== */
 /* hub button (item 2) */
-#navHub{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
-#navHub svg{width:17px; height:17px;}
+#navBell{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
+#navBell svg{width:17px; height:17px; display:block;}
 /* v5.82.15: the humour button — same circular chrome as the hub
    button, sitting immediately to its left in the header row
    (his screenshot call, 2026-11-26: a ☺︎ smiley). Artists book
@@ -2875,8 +2876,9 @@ h2.sechead{font-family:var(--headfont); letter-spacing:.07em;}
    invisible between the smiley and the hub (his 2026-11-29
    report 「みえない」; measured here: rect 8x33, svg 0x0).
    Same 36x33 icon pill as #navHumor / #navHub. */
-#navMaterials{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
-#navMaterials svg{width:17px; height:17px; display:block;}
+#navGear{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
+#navGear svg{width:17px; height:17px; display:block;}
+#navGear.on{color:var(--accent); border-color:var(--accent);}
 /* v5.82.50: the Instagram button on the artists-home toolbar row —
    the same 36x33 icon pill as #navHumor, inline SVG centred. */
 #navInsta{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none; align-self:center; cursor:pointer;}
@@ -3117,7 +3119,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 @media (prefers-reduced-motion: reduce){ #instasheet .tscard{animation:none;} }
 #instasheet .gsecrow{padding-top:2px;}
 #instasheet textarea.reqinput{resize:vertical; min-height:64px; line-height:1.5;}
-#navHub .nbadge{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; line-height:17px; text-align:center; box-sizing:border-box;}
+#navBell .nbadge{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; line-height:17px; text-align:center; box-sizing:border-box;}
 /* v32.5.0: the hub opens a small icon popup under the header's
    top-right (2 rows x 3 cols, icons only — his call 2026-11-16:
    not text rows). The fixed layer itself is transparent; it only
@@ -3126,7 +3128,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
    destinations and their order are unchanged. */
 #hubsheet{position:fixed; inset:0; z-index:320;}
 #hubsheet.hidden{display:none;}
-.hubpop{position:absolute; top:calc(var(--hdrh, 56px) + 6px); right:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 14px 34px rgba(0,0,0,.45);}
+.hubpop{position:absolute; bottom:calc(env(safe-area-inset-bottom, 0px) + 78px); right:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 14px 34px rgba(0,0,0,.45);}
 /* v32.6 (item G): field-symbol legend — icon button in the sticky
    bars (left of the era chip), popup in the hub's manner */
 .legendbtn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:34px; height:26px; margin:0; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:0; cursor:pointer;}
@@ -3139,9 +3141,8 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .legendpop .legendent b{margin-right:3px;}
 .hubgrid{display:grid; grid-template-columns:repeat(3, 52px); gap:8px;}
 .hubrow{position:relative; display:flex; align-items:center; justify-content:center; width:52px; height:52px; padding:0; background:var(--bg2); border:1px solid var(--line); border-radius:14px; color:var(--text); cursor:pointer;}
-#hublist .hubrow .nbadge{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; line-height:17px; text-align:center; box-sizing:border-box;}
 /* v5.53.0: the hub badges are presence dots (see refreshReqNotifBtn) */
-#navHub .nbadge.dot, #hublist .hubrow .nbadge.dot{min-width:0; width:9px; height:9px; padding:0; top:-3px; right:-3px;}
+#navBell .nbadge.dot{min-width:0; width:9px; height:9px; padding:0; top:-3px; right:-3px;}
 .hubrow svg{width:24px; height:24px;}
 /* sticky era row (item 9) */
 .erarow{display:flex; align-items:center; gap:8px; padding:5px 2px 7px; border-top:1px solid var(--line); min-height:34px; box-sizing:border-box;}
@@ -3537,8 +3538,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
     <h1 class="appname" id="appname">Arcanum</h1><span id="syncdot" onclick="onSyncBarTap()" title="Drive同期の状態（緑＝同期済み／赤＝未接続・エラー／明滅＝同期中）"></span><span class="appsub" id="appsub">ART ATLAS</span>
     <span class="topcount" id="topcount"></span>
     <span class="topsp"></span>
-    <button class="txtbtn" id="navMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21"/><path d="M9 7L15 7"/><path d="M6.5 15L19 15"/><path d="M6.5 18L19 18"/><path d="M6.5 21L19 21"/><path d="M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15"/><path d="M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18"/></svg></button>
-    <button class="txtbtn" id="navHub" onclick="openHub()" aria-label="メニュー（通知・アートビジネス・制作ガイド・年表・系譜・作家の言葉）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
+    <button class="txtbtn" id="navBell" onclick="openRequestNotifs()" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l1.2 2.6a.6.6 0 01-.55.9H5.35a.6.6 0 01-.55-.9L6 16z"/><path d="M10 21a2.2 2.2 0 004 0"/></svg><span class="nbadge" id="hubBadge" style="display:none"></span></button>
+    <button class="txtbtn" id="navGear" onclick="showView('settings')" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 </header>
 
@@ -3693,11 +3694,12 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
      its own position:fixed layer (the v5.53.0 #navshell wrapper
      is abolished — see the note at ensurePillAnchor). -->
 <nav id="pillnav">
-  <button id="pnEx" onclick="openExhibitions()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg><span>展示</span></button>
-  <button id="pnArtists" class="on" onclick="switchDataset('artists')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="2.7" r="1.5" fill="currentColor" stroke="none"/><path d="M12 4.2 L5.2 8.6 M12 4.2 L18.8 8.6"/><rect x="3.8" y="8.2" width="16.4" height="12.6" rx="1"/><rect x="6.4" y="10.8" width="11.2" height="7.4"/><path d="M6.4 18.2 L9.9 13.9 L12.1 16.4 L13.9 14.8 L17.6 18.2"/></svg><span>作家</span></button>
-  <button id="pnDesigners" onclick="switchDataset('designers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg><span>デザイナー</span></button>
-  <button id="pnMakers" onclick="showView('makers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg><span>立役者</span></button>
-  <button id="pnSet" onclick="showView('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>その他</span></button>
+  <button id="pnEx" onclick="openExhibitions()" aria-label="展示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 20.5h15"/><path d="M6 20.5v-8M10 20.5v-8M14 20.5v-8M18 20.5v-8"/><path d="M3.5 12.5h17"/></svg></button>
+  <button id="pnArtists" class="on" onclick="switchDataset('artists')" aria-label="作家"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.7 0-.7-.5-1.1-.5-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.9 17.2 3.5 12 3.5z"/><circle cx="7.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+  <button id="pnDesigners" onclick="switchDataset('designers')" aria-label="デザイナー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg></button>
+  <button id="pnMakers" onclick="showView('makers')" aria-label="立役者"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg></button>
+  <button id="pnMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21"/><path d="M9 7L15 7"/><path d="M6.5 15L19 15"/><path d="M6.5 18L19 18"/><path d="M6.5 21L19 21"/><path d="M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15"/><path d="M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18"/></svg></button>
+  <button id="pnHub" onclick="openHub()" aria-label="メニュー（アートビジネス・制作ガイド・年表・系譜・作家の言葉・展示シミュレーター）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg></button>
 </nav>
 <div id="bizpillbar" style="display:none"><div class="bizpillscroll"></div></div>
 
@@ -14065,10 +14067,11 @@ refreshBizBtn(); refreshGuideBtn(); refreshTlBtn();
    to the artists dataset, and while it is shown the 展示 segment — not
    作家 — carries the active state. */
 $('pnEx').classList.toggle('on', view==='ex' || view==='news' || view==='cal');
-$('pnArtists').classList.toggle('on', DS==='artists' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail');
-$('pnDesigners').classList.toggle('on', DS==='designers' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail');
+$('pnArtists').classList.toggle('on', DS==='artists' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials');
+$('pnDesigners').classList.toggle('on', DS==='designers' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials');
 const _pnMk = $('pnMakers'); if(_pnMk) _pnMk.classList.toggle('on', view==='makers' || view==='makerdetail');
-$('pnSet').classList.toggle('on', view==='settings');
+$('navGear').classList.toggle('on', view==='settings');
+const _pnMat = $('pnMaterials'); if(_pnMat) _pnMat.classList.toggle('on', view==='materials');
 }
 /* v2.35: the exhibitions entry point. Exhibitions live in the artists
    dataset, so from designers this first crosses over (instantly, per
@@ -24228,8 +24231,6 @@ function refreshReqNotifBtn(){
   b.textContent = '';
   b.classList.toggle('dot', n > 0);
   b.style.display = n? '': 'none';
-  const bb = $('hubBellBadge');
-  if(bb){ bb.textContent = ''; bb.classList.toggle('dot', n > 0); bb.style.display = n? '': 'none'; }
 }
 /* v7.0: new-registration notifications (his ask, 2026-11-13).
    Until now only request-driven registrations produced a
@@ -30793,7 +30794,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.284'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.285'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32483,7 +32484,6 @@ const HUB_ICONS = {
 function openHub(){
   const list = $('hublist'); if(!list) return;
   const cells = [
-    ['通知', 'openRequestNotifs()', SICON.bell],
     ['アートビジネス', 'openBiz()', HUB_ICONS.biz],
     ['制作ガイド', 'openGuide()', GUIDE_ICONS.process],
     ['年表', 'openTimeline()', HUB_ICONS.timeline],
@@ -32491,7 +32491,7 @@ function openHub(){
     ['作家の言葉', 'xOpenWords()', GUIDE_ICONS.dict],
     ['展示シミュレーター', 'openSizeView()', HUB_ICONS.size]
   ];
-  list.innerHTML = cells.map((c, i) => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + (i === 0? '<span class="nbadge" id="hubBellBadge" style="display:none"></span>': '') + '</button>').join('');
+  list.innerHTML = cells.map(c => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + '</button>').join('');
   refreshReqNotifBtn(); /* v32.6 (item I): the bell badge is drawn fresh at every open */
   $('hubsheet').classList.remove('hidden');
   sheetLockSync();
