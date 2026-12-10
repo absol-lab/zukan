@@ -2,13 +2,13 @@
 <html lang="ja" data-theme="wood-wenge" data-fontsize="standard" data-fontfamily="mincho" data-lineheight="standard">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.272">
+<meta name="app-version" content="5.82.273">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -13988,6 +13988,51 @@ try{ placeModeSeg(); }catch(e){} /* v5.82.186: app opened already in landscape *
    a backdrop-sampling layer is exactly what made the stale copy visible
    as a ghost instead of failing silently. */
 document.addEventListener('touchstart', function(){}, { passive:true }); /* enables :active press feedback on iOS */
+/* v5.82.273 (his calls, 2026-12-10): the whole page no longer
+   pinch-zooms (viewport maximum-scale plus this gesture block;
+   the photo viewer keeps its own deep-zoom, so it is exempt).
+   Pinch zoom instead lives inside the white cube only: two
+   fingers on the figure preview-scale it, and releasing commits
+   the factor to the cube's own zoom (szZoom / hangZoom). */
+document.addEventListener('gesturestart', e=>{ if(!(e.target.closest && e.target.closest('#viewer'))) e.preventDefault(); });
+document.addEventListener('gesturechange', e=>{ if(!(e.target.closest && e.target.closest('#viewer'))) e.preventDefault(); });
+function szCenterWork(){
+  const sc = document.querySelector('#viewSize .szfigwrap .szscale');
+  if(!sc) return;
+  const img = sc.querySelector('g.szcv.on image');
+  if(!img) return;
+  const cx = parseFloat(img.getAttribute('x')) + parseFloat(img.getAttribute('width')) / 2;
+  sc.scrollLeft = Math.max(0, cx - sc.clientWidth / 2);
+}
+(()=>{
+  let pz = null;
+  const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  document.addEventListener('touchstart', e=>{
+    if(e.touches.length !== 2) return;
+    const fw = e.target.closest && e.target.closest('.szfigwrap');
+    if(!fw) return;
+    const svg = fw.querySelector('.szscale svg');
+    if(!svg) return;
+    pz = { d: dist(e.touches), f: 1, svg, inSz: !!e.target.closest('#viewSize') };
+    const r = svg.getBoundingClientRect();
+    svg.style.transformOrigin = (((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left) / Math.max(1, r.width) * 100) + '% ' + (((e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top) / Math.max(1, r.height) * 100) + '%';
+    e.preventDefault();
+  }, { passive:false });
+  document.addEventListener('touchmove', e=>{
+    if(!pz || e.touches.length !== 2) return;
+    e.preventDefault();
+    pz.f = dist(e.touches) / Math.max(1, pz.d);
+    pz.svg.style.transform = 'scale(' + pz.f.toFixed(3) + ')';
+  }, { passive:false });
+  const endPz = e=>{
+    if(!pz || e.touches.length >= 2) return;
+    const f = pz.f, svg = pz.svg, inSz = pz.inSz; pz = null;
+    svg.style.transform = ''; svg.style.transformOrigin = '';
+    if(Math.abs(f - 1) > 0.02){ if(inSz) szZoom(f); else hangZoom(f); }
+  };
+  document.addEventListener('touchend', endPz);
+  document.addEventListener('touchcancel', endPz);
+})();
 /* v5.82.34 (his report, 2026-11-26): double-tap zoom still fired
    inside the app despite touch-action:manipulation on html,body
    (v2.41) — touch-action is only intersected up to the first
@@ -25031,7 +25076,7 @@ function szScaleHTML(){
       parts.push('<g class="szcv on" onclick="szCycle(\'' + ent.key + '\')"><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>' + inner + '</g>');
       x += adv;
     });
-    const fwrap = wrap(parts, FURN? Math.max(x, FURN.stageW - 4): x, defs.join(''), Math.min(GY + 34, GY2 + 34), GY2);
+    const fwrap = wrap(parts, FURN? Math.max(x, FURN.stageW - 4): x, defs.join(''), FURN? (GY2 + 34): Math.min(GY + 34, GY2 + 34), GY2);
     return FURN? fwrap.replace('<div class="szscale">', '<button class="szzoom" style="right:94px" onclick="szShuffle()">\u27f3</button><div class="szscale">'): fwrap;
   }
   const T = (SZSEL.t === 'P' || SZSEL.t === 'M' || SZSEL.t === 'S')? SZSEL.t: 'F';
@@ -25330,6 +25375,7 @@ function renderSize(){
   }
   v.innerHTML = h;
   const sc0 = v.querySelector('.szscale'); if(sc0 && prevSL) sc0.scrollLeft = prevSL;
+  if(SZSEL.key) szCenterWork(); /* v5.82.273: a focused work opens centred, not at the scroll's left edge */
   fill.forEach(g=> szFillGroup(g));
 }
 function openSizeView(){
@@ -33462,7 +33508,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.272'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.273'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
