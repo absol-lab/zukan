@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.274">
+<meta name="app-version" content="5.82.275">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25000,7 +25000,16 @@ function szScaleHTML(){
        is what makes it read as a close-up. */
     const longCm = wv? Math.max(wv.W, wv.H): ent.L;
     const ZS = Math.min(3.2, Math.max(1, 96 / (longCm * K))) * SZZOOM;
-    const K2 = K * ZS, GY2 = (GY - HANG * K) + HANG * K2;
+    let K2 = K * ZS, GY2 = (GY - HANG * K) + HANG * K2;
+    /* v5.82.275 (his call, 2026-12-10 — if the work does not fit
+       the wall, pull back): shrink the whole figure (person and
+       furniture share the scale) until the work hangs with a
+       margin above it, instead of jamming it against the top. */
+    if(wv){
+      let hh = wv.H * K2, yy = hangY(hh, K2, GY2);
+      while(yy < 14 && K2 > 0.2){ K2 *= 0.92; GY2 = (GY - HANG * K) + HANG * K2; hh = wv.H * K2; yy = hangY(hh, K2, GY2); }
+    }
+    const ZSe = K2 / K;
     const variants = ent.t === 'S'? [[ent.L, ent.S, '']]: [[ent.L, ent.S, '横'], [ent.S, ent.L, '縦']];
     /* v5.82.270 (his screenshot, 2026-12-10 — 「なんでこんな
        はじっこなの」): the stage has a minimum width, so a lone
@@ -25013,7 +25022,7 @@ function szScaleHTML(){
       if(isWS) return sum + wv.W * K2 + 26;
       const w = v[0] * K2, h = v[1] * K2;
       return sum + ((w >= 58 && h >= 34)? w + 26: w + 96);
-    }, 46 * ZS);
+    }, 46 * ZSe);
     const dx = (keptW < 362)? (362 - keptW) / 2: 0;
     let startX = 6 + dx;
     /* v5.82.271 (his call, 2026-12-10 — the work should be the
@@ -25022,7 +25031,7 @@ function szScaleHTML(){
        as the fallback for wide works and the empty-canvas figure. */
     if(it && wv){
       const wx = 184 - (wv.W * K2) / 2;
-      const px = wx - 46 * ZS;
+      const px = wx - 46 * ZSe;
       if(px >= 6) startX = px;
     }
     /* v5.82.272 (his call, 2026-12-10 — add furniture to the
@@ -25043,8 +25052,8 @@ function szScaleHTML(){
       });
       const L = sized.filter(s => s.side === 'L'), R = sized.filter(s => s.side === 'R');
       const span = arr => arr.reduce((s, q) => s + q.w + q.gap, 0);
-      const stageW = Math.max(368, Math.ceil(6 + span(L) + 46 * ZS + wv.W * K2 + span(R) + 6));
-      const workX = (stageW - wv.W * K2) / 2, personX = workX - 46 * ZS;
+      const stageW = Math.max(368, Math.ceil(6 + span(L) + 46 * ZSe + wv.W * K2 + span(R) + 6));
+      const workX = (stageW - wv.W * K2) / 2, personX = workX - 46 * ZSe;
       const fhtml = [];
       let cx = personX;
       L.forEach(s => { cx -= (s.gap + s.w); fhtml.push(szFurnTag(s, cx, GY2)); });
@@ -25053,7 +25062,7 @@ function szScaleHTML(){
       FURN = { stageW, html: fhtml };
       startX = personX;
     }
-    let x = startX; const parts = [person(x, K2, GY2)]; x += 46 * ZS;
+    let x = startX; const parts = [person(x, K2, GY2)]; x += 46 * ZSe;
     if(FURN) parts.unshift(FURN.html.join(''));
     variants.forEach(v=>{
       const isWorkSlot = wv && (ent.t === 'S' || (v[0] >= v[1]) === (wv.W >= wv.H));
@@ -33515,7 +33524,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.274'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.275'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
