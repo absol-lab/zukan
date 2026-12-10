@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.279">
+<meta name="app-version" content="5.82.280">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -24359,11 +24359,11 @@ async function detectNewPeople(kind){
     if(!todo.length) return;
     const at = new Date().toISOString();
     const mk = (a)=>({ id:'reg'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), dataset:kind, personId:a.id, name:a.name, at, seen:false });
-    const entries = todo.slice(0, 8).map(mk);
-    /* v27.13: the summary note stores its member roster
-       (personId + name) — without it the row was a dead end
-       (his report: 「ほか 62 名」 with nowhere to go). */
-    if(todo.length > 8) entries.push({ id:'regsum'+Date.now().toString(36), summary:true, count: todo.length - 8, members: todo.slice(8).map(a=>({ personId:a.id, name:a.name })), dataset:kind, at, seen:false });
+    /* v5.82.280 (his order, 2026-12-10 — 「他12人みたいに
+       省略するのはやめてほしい」): no summary note. Every
+       detected person gets their own note, however many
+       arrived at once. (regNotifsSave keeps the newest 60.) */
+    const entries = todo.map(mk);
     regNotifsSave(entries.concat(regNotifsLoad()));
     refreshReqNotifBtn();
     if(settingsPanel==='reqnotif') renderRequestNotifs('reqnotiflist');
@@ -24575,6 +24575,30 @@ function reqNotifGroupJump(repId){
   reqMarkUpdateGroupRead(rep);
   reqNotifJump(repId);
 }
+/* v5.82.280: a stored summary note (pre-.280 detections)
+   with NO roster keeps the old expandable row — its names
+   were never saved on this device, so there is nothing to
+   list. Summaries WITH a roster render one row per member
+   (regMemberRow below), never a bundled 「ほか ○ 名」 row. */
+function regSummaryLegacyRow(n, isNew){
+  const key = 'reg:' + n.id;
+  const open = !!notifOpen[key];
+  let detail = '';
+  if(open){
+    detail = '<div class="ndetail"><div class="upat">この通知が作られた時点の名簿は保存されていません（名簿つきの通知はこの版からです）</div></div>';
+  }
+  return { ds: n.dataset, t: Date.parse(n.at||'')||0, html: '<div class="uprow tap'+(isNew?' hasnew':'')+'" onclick="toggleNotifDetail(\''+key+'\')"><div class="nhead"><div class="nrow"><span class="nname">ほか '+n.count+' 名</span><span class="nkind reg">登録</span></div><div class="upat" style="margin-top:2px;">'+esc(notifWhen(n.at))+'</div>'+(isNew? '<span class="newtag">NEW</span>': '')+'<span class="nexp'+(open?' open':'')+'">›</span></div>' + detail + '</div>' };
+}
+/* v5.82.280: one panel row per member of a summary note —
+   same shape as an individual registration row (thumb,
+   name, 登録 chip, time), jumping via regSummaryJump. */
+function regMemberRow(n, mb, isNew){
+  const ma = artistById(mb.personId);
+  const mth = ma? thumbOf(ma): null;
+  const mname = ma? dispName(ma): (mb.name || '');
+  const mthumb = '<span class="nthumb">' + (mth? '<figure class="work"><div class="ph" data-work="'+escA(ma.id)+'">'+imgHTML(mth, IMG_SIZE.thumb)+'</div></figure>': '<span class="genini" style="display:flex; width:100%; height:100%;"><span class="genini-c" style="font-size:19px;">'+esc((Array.from(mname||'')[0]||''))+'</span></span>') + '</span>';
+  return { ds: n.dataset, t: Date.parse(n.at||'')||0, html: '<div class="uprow tap nflex'+(isNew?' hasnew':'')+'" onclick="regSummaryJump(\''+escA(n.id)+'\',\''+escA(mb.personId)+'\')">' + mthumb + '<div class="nhead"><div class="nrow"><span class="nname">'+esc(mname)+'</span><span class="nkind reg">登録</span></div><div class="upat" style="margin-top:2px;">'+esc(notifWhen(n.at))+'</div>'+(isNew? '<span class="newtag">NEW</span>': '')+'<span class="upgo">›</span></div></div>' };
+}
 function renderRequestNotifs(targetId){
   const el = $(targetId || 'reqnotiflist'); if(!el) return;
   const done = reqGroupUpdates(reqDoneForDS(DS));
@@ -24637,27 +24661,20 @@ function renderRequestNotifs(targetId){
   /* v7.0: registration detections (see detectNewPeople) ride
      the same panel. v13.1: only the current book's notes are
      mapped in (the filter above), matching the per-book badge. */
-  const regRows = regNotifsLoad().filter(n => n.dataset === DS).map(n => {
+  const regRows = regNotifsLoad().filter(n => n.dataset === DS).flatMap(n => {
     const isNew = !n.seen;
     if(n.summary){
-      /* v27.13: the summary row expands in place like every
-         other row (toggleNotifDetail marks it seen on expand,
-         the v27.10 rule — the old row-level regSummarySeen tap
-         was a dead end that showed nothing). Members stored at
-         detection time list as tappable rows; notes from before
-         v27.13 carry no roster and say so honestly. */
-      const key = 'reg:' + n.id;
-      const open = !!notifOpen[key];
-      let detail = '';
-      if(open){
-        if(Array.isArray(n.members) && n.members.length){
-          detail = '<div class="ndetail">' + n.members.map(mb=> { const ma = artistById(mb.personId); return '<button class="nmember" onclick="event.stopPropagation(); regSummaryJump(\''+escA(n.id)+'\',\''+escA(mb.personId)+'\')">'+esc(ma? dispName(ma): mb.name)+' ›</button>'; }).join('')
-            + (n.members.length < n.count? '<div class="upat">ほか '+(n.count - n.members.length)+' 名は名簿が保存されていません</div>': '') + '</div>';
-        } else {
-          detail = '<div class="ndetail"><div class="upat">この通知が作られた時点の名簿は保存されていません（名簿つきの通知はこの版からです）</div></div>';
-        }
-      }
-      return { ds: n.dataset, t: Date.parse(n.at||'')||0, html: '<div class="uprow tap'+(isNew?' hasnew':'')+'" onclick="toggleNotifDetail(\''+key+'\')"><div class="nhead"><div class="nrow"><span class="nname">ほか '+n.count+' 名</span><span class="nkind reg">登録</span></div><div class="upat" style="margin-top:2px;">'+esc(notifWhen(n.at))+'</div>'+(isNew? '<span class="newtag">NEW</span>': '')+'<span class="nexp'+(open?' open':'')+'">›</span></div>' + detail + '</div>' };
+      /* v5.82.280 (his order, 2026-12-10): a summary note
+         with a roster renders as one row per member — names
+         are never bundled into 「ほか ○ 名」. A roster-less
+         legacy note keeps the old row (nothing to list). A
+         partial roster adds one legacy row for the unnamed
+         remainder only. */
+      const members = Array.isArray(n.members)? n.members: [];
+      if(!members.length) return [regSummaryLegacyRow(n, isNew)];
+      const rows = members.map(mb => regMemberRow(n, mb, isNew));
+      if(n.count > members.length) rows.push(regSummaryLegacyRow(Object.assign({}, n, { count: n.count - members.length, members: null }), isNew));
+      return rows;
     }
     /* v30.6: a single-person registration note — the WHOLE row
        jumps straight to the person's page (regNotifJump marks
@@ -24670,7 +24687,7 @@ function renderRequestNotifs(targetId){
        no longer holds. The initial tile follows the shown name. */
     const rname = ra? dispName(ra): (n.name || '');
     const rthumb = '<span class="nthumb">' + (rth? '<figure class="work"><div class="ph" data-work="'+escA(ra.id)+'">'+imgHTML(rth, IMG_SIZE.thumb)+'</div></figure>': '<span class="genini" style="display:flex; width:100%; height:100%;"><span class="genini-c" style="font-size:19px;">'+esc((Array.from(rname||'')[0]||''))+'</span></span>') + '</span>';
-    return { ds: n.dataset, t: Date.parse(n.at||'')||0, html: '<div class="uprow tap nflex'+(isNew?' hasnew':'')+'" onclick="regNotifJump(\''+escA(n.id)+'\')">' + rthumb + '<div class="nhead"><div class="nrow"><span class="nname">'+esc(rname)+'</span><span class="nkind reg">登録</span></div><div class="upat" style="margin-top:2px;">'+esc(notifWhen(n.at))+'</div>'+(isNew? '<span class="newtag">NEW</span>': '')+'<span class="upgo">›</span></div></div>' };
+    return [{ ds: n.dataset, t: Date.parse(n.at||'')||0, html: '<div class="uprow tap nflex'+(isNew?' hasnew':'')+'" onclick="regNotifJump(\''+escA(n.id)+'\')">' + rthumb + '<div class="nhead"><div class="nrow"><span class="nname">'+esc(rname)+'</span><span class="nkind reg">登録</span></div><div class="upat" style="margin-top:2px;">'+esc(notifWhen(n.at))+'</div>'+(isNew? '<span class="newtag">NEW</span>': '')+'<span class="upgo">›</span></div></div>' }];
   });
   /* v13.1: one chronological stream again, but only THIS
      book's rows reach it (the v13.0 sections mixed both books
@@ -33571,7 +33588,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.279'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.280'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
