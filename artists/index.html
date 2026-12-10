@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.280">
+<meta name="app-version" content="5.82.281">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -25394,7 +25394,35 @@ function layoutRoomWork(){
     if(pts.every(p=> p[0] >= 4 && p[0] <= dispW - 4 && p[1] >= 4 && p[1] <= dispH - 4)) break;
     f *= 0.92; pts = sub(f);
   }
-  placeQuad($('roomframe'), q.map(p=> [cx + (p[0] - cx) * 1.07, cy + (p[1] - cy) * 1.07]));
+  let fpts = q.map(p=> [cx + (p[0] - cx) * 1.07, cy + (p[1] - cy) * 1.07]);
+  /* v5.82.281 (his report, 2026-12-10 — 「ソファとかぶってる」):
+     a work taller than the render's placeholder sinks over
+     the furniture and, being drawn on top of the photo,
+     covers it. Lift the work (and its frame) so its bottom
+     clears the furniture's top line — the same hang rule as
+     the cube view — and if the lift pushes the top out of
+     the photo, shrink toward the bottom anchor. Lines
+     measured on the renders (900x1125 space): living sofa
+     back top y=585 (x 230-690), red bench top y=760
+     (x 495-860). */
+  const FURN = { living: { y: 585, x0: 230, x1: 690 }, red: { y: 760, x0: 495, x1: 860 } }[HANGROOM];
+  if(FURN){
+    const fy = (FURN.y - 8) * S, fx0 = FURN.x0 * S, fx1 = FURN.x1 * S;
+    const xs = pts.map(p=> p[0]), ys = pts.map(p=> p[1]);
+    const bx0 = Math.min.apply(null, xs), bx1 = Math.max.apply(null, xs), by1 = Math.max.apply(null, ys);
+    if(by1 > fy && bx1 > fx0 && bx0 < fx1){
+      const dy = fy - by1;
+      pts = pts.map(p=> [p[0], p[1] + dy]);
+      fpts = fpts.map(p=> [p[0], p[1] + dy]);
+      const minY = Math.min.apply(null, pts.map(p=> p[1]));
+      if(minY < 4){
+        const k = (fy - 4) / Math.max(1, fy - minY);
+        pts = pts.map(p=> [cx + (p[0] - cx) * k, fy + (p[1] - fy) * k]);
+        fpts = fpts.map(p=> [cx + (p[0] - cx) * k, fy + (p[1] - fy) * k]);
+      }
+    }
+  }
+  placeQuad($('roomframe'), fpts);
   placeQuad($('roomwork'), pts);
   const img = $('roomworkimg');
   const url = directThumbUrlFromUrl(String(w.img.url), 800) || String(w.img.url);
@@ -33588,7 +33616,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.280'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.281'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
