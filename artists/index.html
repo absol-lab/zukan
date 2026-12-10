@@ -953,7 +953,7 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .plcode{flex:1 1 auto; min-width:0; font-size:15px; font-weight:600;}
 .plchk{flex:0 0 auto; display:flex; align-items:center; padding:2px 0 2px 2px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
 .plchk input{width:22px; height:22px; margin:0; accent-color:var(--accent);}
-.plsample{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:3px 10px; font-size:12px; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation; cursor:pointer;}
+.plsample{flex:0 0 auto; width:26px; height:26px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:50%; padding:0 0 0 2px; font-size:11px; line-height:1; display:inline-flex; align-items:center; justify-content:center; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation; cursor:pointer;}
 #samplepop{position:fixed; inset:0; z-index:810;}
 #samplepop .gwedbackdrop{position:absolute; inset:0; background:rgba(0,0,0,.72);}
 #samplepop .samplebox{position:absolute; left:0; right:0; bottom:0; background:var(--bg); border-top:1px solid var(--line); border-radius:16px 16px 0 0; padding:14px 16px calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -12px 32px rgba(0,0,0,.35);}
@@ -27630,7 +27630,7 @@ function actressSampleUrl(code){
 }
 function actressSampleBtn(code){
   if(!actressSampleUrl(code)) return '';
-  return '<button class="plsample" data-code="' + esc(code) + '" onclick="event.stopPropagation(); actressSampleOpen(this)">▶ サンプル</button>';
+  return '<button class="plsample" data-code="' + esc(code) + '" aria-label="サンプル再生" onclick="event.stopPropagation(); actressSampleOpen(this)">▶</button>';
 }
 function actressSampleOpen(btn){
   const u = actressSampleUrl(btn.getAttribute('data-code')); if(!u) return;
@@ -33616,7 +33616,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.281'; /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.282'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
