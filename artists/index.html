@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.288">
+<meta name="app-version" content="5.82.289">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -28671,7 +28671,6 @@ F('タグ（カンマ区切り）', I('ef_tags', a?(a.tags||[]).join(', '):''))+
 F('代表作ファイル名', I('ef_wimg', a?a.work_image:''))+
 F('代表作キャプション', I('ef_wcap', a?a.work_caption:''))+
 F('見どころ', '<textarea class="textin" id="ef_relation">'+esc(a?a.relation:'')+'</textarea>')+
-F('紹介（プロフィールの下部）', '<textarea class="textin" id="ef_intro">'+esc(a?a.intro:'')+'</textarea>')+
 F('見るべき代表作', '<textarea class="textin" id="ef_keyworks">'+esc(a?a.key_works:'')+'</textarea>')+
 F('本文（来歴・技法・特徴メモ）', '<textarea class="textin" id="ef_notes" style="min-height:180px;">'+esc(a?a.notes:'')+'</textarea><div class="small">「【来歴】」「【技法・メディウム】」の見出しで区切ると、詳細画面のタブに振り分けられます。</div>')+
 '<div class="setrow"><div class="setlabel">作品（works）</div><div id="ef_works"></div>'+
@@ -28730,7 +28729,7 @@ years: $('ef_years').value.trim(), field: $('ef_field').value.trim(),
 section: $('ef_section').value.trim(), layer: 'canon',
 tags: $('ef_tags').value.split(/[,、]/).map(s=>s.trim()).filter(Boolean),
 work_image: $('ef_wimg').value.trim(), work_caption: $('ef_wcap').value.trim(),
-relation: $('ef_relation').value, intro: $('ef_intro').value, key_works: $('ef_keyworks').value, notes: $('ef_notes').value,
+relation: $('ef_relation').value, intro: '', key_works: $('ef_keyworks').value, notes: $('ef_notes').value,
 works: editWorks.filter(w=>w.file||w.caption||w.img),
 updated_at: now
 });
@@ -28741,6 +28740,8 @@ const old = DB.artists.find(a=>String(a.id)===String(id));
 if(old && old.books && old.books.length) rec.books = old.books;
 /* v4.6: nor the reading (the form has no field for it) */
 if(old && old.name_kana) rec.name_kana = old.name_kana;
+/* v5.82.289: intro （紹介） was abolished (2026-12-09; display stopped in v5.82.288, canonical text migrated into notes 2026-12-15) and its editor field is gone — but carry any intro an unsynced device still holds, so an edit here cannot erase unmigrated text (name_kana lesson). */
+if(old && old.intro) rec.intro = old.intro;
 /* v8.4: nor the aliases (no form field either) */
 if(old && old.aliases && old.aliases.length) rec.aliases = old.aliases;
 /* v15.0: nor the auction prices (no form field either) */
@@ -30864,7 +30865,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.288'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.289'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
