@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.287">
+<meta name="app-version" content="5.82.288">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1447,7 +1447,7 @@ body.vt-run .dpager .dpage.vtcur{visibility:visible;}
    collapsed and the pills read as empty (his Klimt screenshot). */
 #viewDetail .gallery.wm-micro{grid-template-columns:repeat(5, 1fr); gap:7px 5px;}
 #viewDetail .gallery.wm-micro figcaption .sub{font-size:10px; line-height:1.3;}
-#viewDetail .worksreq .seg button svg{width:17px; height:17px; display:block;}
+#viewDetail .worksreq .seg button svg, #viewDetail .dispsegrow .seg button svg{width:17px; height:17px; display:block;}
 .mgrid.micro{grid-template-columns:repeat(5, 1fr); gap:7px 5px;}
 .mgrid.micro .mcap{font-size:10.5px; line-height:1.3;}
 h3.subhead{font-family:var(--sans); font-size:13px; font-weight:600; letter-spacing:.14em; color:var(--muted); margin:22px 4px 0; scroll-margin-top:calc(var(--hdrh, 56px) + 56px);}
@@ -1919,9 +1919,13 @@ button.linkbtn{background:none; border:none; color:var(--accent); font-size:13px
    wrapping mid-group (the cluster itself may still wrap as a
    unit), same reduced padding and height. Scoped to the detail
    view so the list screens' .seg groups keep the standing size. */
-#viewDetail .worksreq .seg{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px;}
-#viewDetail .worksreq .seg::-webkit-scrollbar{display:none;}
-#viewDetail .worksreq .seg button{flex:none; white-space:nowrap; min-height:32px; padding:5px 11px; font-size:12.5px;}
+#viewDetail .worksreq .seg, #viewDetail .dispsegrow .seg{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px;}
+#viewDetail .worksreq .seg::-webkit-scrollbar, #viewDetail .dispsegrow .seg::-webkit-scrollbar{display:none;}
+#viewDetail .worksreq .seg button, #viewDetail .dispsegrow .seg button{flex:none; white-space:nowrap; min-height:32px; padding:5px 11px; font-size:12.5px;}
+/* v5.82.288: the shared display-size row outside the works shelf
+   （制作風景 / drawings) — breathing room under its subhead; the
+   grid below keeps its own margin-top. */
+#viewDetail .dispsegrow{margin-top:8px;}
 /* v32.9.0: the works-request control is a pill-outlined icon
    button (person + plus) — his 2026-11-16 call: the big text
    pill on the count row goes, an icon takes its place.
@@ -12299,13 +12303,15 @@ function profileBandHTML(a){
      home changed, from the works tab to this band. */
   const reqBtn = '<button class="reqiconbtn" onclick="requestWorks()" aria-label="'+(DS==='designers'? 'デザイナー情報をリクエスト': '作家情報をリクエスト')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M4.6 19.2c.6-3.1 2.7-4.7 5.4-4.7 1.1 0 2.2.3 3 .8"/><path d="M17.9 14.8v5.6M15.1 17.6h5.6"/></svg></button>';
   /* v5.78.0 (his ruling, 2026-11-20): the introduction row —
-     the `intro` field (positioning / career / significance,
-     split out of 見どころ on the data side) closes the band
-     as a full-width row under the photo/rows line, in the
-     compact .pfintro scale. Only when non-empty; the band
-     takes .hasintro (wrap) only then, so pages without an
-     intro render byte-identically to before. */
-  const introHTML = a.intro? '<div class="pfintro"><span class="pfintrolb">紹介</span><div class="pfintrotxt">' + proseHTML(a.intro) + '</div></div>': '';
+     the `intro` field closed the band as a full-width row.
+     v5.82.288: 作家紹介 (intro) was abolished on 2026-12-09, but
+     the render path survived, so a record registered with intro
+     text (高江洲とし子, 2026-12-14) showed it again (his
+     screenshot, 2026-12-15). The band no longer renders intro.
+     The field itself stays in normalize / merge / editor so a
+     device write-back cannot erase stored text (the name_kana
+     lesson); removing it from the data is a data-side decision. */
+  const introHTML = '';
   if(!hasPortrait && !rows.length){
     if(!introHTML) return '<div class="profband pfonly">' + reqBtn + '</div>';
     return '<div class="profband pfonly hasintro">' + reqBtn + introHTML + '</div>';
@@ -12394,9 +12400,14 @@ function setWorkMode(m){ setWorkModeCore(m); renderDetail(); }
    the drawings panel (drawings / source materials) and the process
    photos gallery render the same photo grids sized by workMode but
    carried no switch of their own; they now show the identical seg
-   (his call: put the size button where it is missing). */
+   (his call: put the size button where it is missing).
+   v5.82.288 (his screenshot, 2026-12-15): the row carries
+   .dispsegrow because the compact detail-seg CSS was scoped to
+   .worksreq (the works shelf) only — outside it the glyph svg had
+   no size and collapsed, leaving five tall empty capsules on the
+   制作風景 / drawings panels. The CSS below now covers both. */
 function dispSegHTML(){
-  return '<div class="wrrow"><span class="seg mini" role="group" aria-label="表示">'
+  return '<div class="wrrow dispsegrow"><span class="seg mini" role="group" aria-label="表示">'
     + MODES.map(mo=>'<button class="'+(workMode===mo?'on':'')+'" onclick="setWorkMode(\''+mo+'\')" aria-label="'+modeLabel(mo)+'">'+modeIcon(mo)+'</button>').join('')
     + '</span></div>';
 }
@@ -19684,7 +19695,7 @@ if(mats.length) materialsHTML = '<div class="worksreq"><span class="small">資�
    (his call, 2026-11-27); with materials but no drawings the
    panel opens on the materials side. */
 const effDrawMode = ((drawingsMode==='materials' && mats.length) || (!dws.length && mats.length))? 'materials': 'drawings';
-const drawToggleHTML = mats.length? '<div class="wrrow"><span class="seg mini" role="group" aria-label="ドローイングと資料の切替"><button class="'+(effDrawMode==='drawings'?'on':'')+'" onclick="setDrawingsMode(\'drawings\')">ドローイング</button><button class="'+(effDrawMode==='materials'?'on':'')+'" onclick="setDrawingsMode(\'materials\')">資料</button></span></div>': '';
+const drawToggleHTML = mats.length? '<div class="wrrow dispsegrow"><span class="seg mini" role="group" aria-label="ドローイングと資料の切替"><button class="'+(effDrawMode==='drawings'?'on':'')+'" onclick="setDrawingsMode(\'drawings\')">ドローイング</button><button class="'+(effDrawMode==='materials'?'on':'')+'" onclick="setDrawingsMode(\'materials\')">資料</button></span></div>': '';
 const drawPanelBody = drawToggleHTML + dispSegHTML() + (effDrawMode==='materials'? materialsHTML: drawingsHTML);
 /* v2.65: books tab — cover, title, publisher, year, price WITH
    the date it was checked (prices move; a price without its date
@@ -30853,7 +30864,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.287'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.288'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
