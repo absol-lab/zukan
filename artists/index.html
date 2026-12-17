@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.297">
+<meta name="app-version" content="5.82.298">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3774,17 +3774,181 @@ async function fmHashKey(pin){
 /* Key pad overlay. purpose: 'enter' (unlock 自分モード),
    'set-current' -> 'set-new' -> 'set-confirm' (settings). */
 let FM_KEY_STATE = null;
+
+/* v5.82.298 (his order 2026-12-17 23:10 「damplowの電卓と音を
+   ここに持ってきて欲しい」): the key pad is Damplow's secret
+   calculator transplanted verbatim from diary-standalone
+   app-core.js (damplowCalculatorHTML, v7.157) — markup, CSS
+   and key layout copied as-is, only the pin value and the key
+   handler differ; the Arcanum background stays. Sounds are
+   Damplow's too: every key is the real sampled cash-register
+   press (CC0, embedded below exactly as in Damplow), a correct
+   password fires the meme shotgun clip, a wrong one shows the
+   huh cat. The shotgun / cat clips are rights-unclear, so they
+   are never in this public file: they are fetched through the
+   relay from the same private files Damplow uses
+   (damplow-passcode-shotgun-v2.json / damplow-lock-sounds.json)
+   and cached on device under the same keys. Playback goes
+   through sndCtx(), so the ambient session, the silent switch
+   and the sound setting all keep their standing behaviour,
+   and no AudioContext is created before the key pad is used. */
+const FM_REGISTER_B64 = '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';
+let fmRegisterBuf = null, fmRegisterLoading = false, fmPendingBeeps = 0;
+let fmShotgunBuf = null, fmShotgunLoading = false, fmPendingShotgun = 0;
+let fmCatUrl = '', fmCatLoading = false, fmPendingCat = 0;
+function fmSndPlay(buf, gainV){
+  try{
+    const ac = sndCtx(); if(!ac || !buf) return;
+    const pos = sndVolume(); const vol = pos * pos; if(vol <= 0.001) return;
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const g = ac.createGain(); g.gain.value = (gainV || 1) * vol;
+    src.connect(g); g.connect(ac.destination);
+    src.start();
+  }catch(e){}
+}
+async function fmDecodeB64(b64){
+  const ac = sndCtx(); if(!ac) return null;
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return await ac.decodeAudioData(arr.buffer);
+}
+async function fmLoadRegister(){
+  if(fmRegisterBuf || fmRegisterLoading) return;
+  fmRegisterLoading = true;
+  try{
+    fmRegisterBuf = await fmDecodeB64(FM_REGISTER_B64);
+    const n = fmPendingBeeps; fmPendingBeeps = 0;
+    for(let i = 0; i < n; i++) setTimeout(()=> fmSndPlay(fmRegisterBuf, 1.25), i * 70);
+  }catch(e){} finally{ fmRegisterLoading = false; }
+}
+function fmCalcBeep(){
+  try{
+    if(!sndEnabled()) return;
+    sndCtx(); /* unlock/resume inside the tap gesture */
+    fmLoadRegister(); fmLoadShotgun(); fmLoadCat();
+    if(!fmRegisterBuf){ if(fmPendingBeeps < 12) fmPendingBeeps++; return; }
+    fmSndPlay(fmRegisterBuf, 1.25);
+  }catch(e){}
+}
+async function fmLoadShotgun(){
+  if(fmShotgunBuf || fmShotgunLoading) return;
+  fmShotgunLoading = true;
+  try{
+    let b64 = null;
+    try{ b64 = localStorage.getItem('damplow.passcodeShotgunB64.v2'); }catch(e){}
+    if(!b64 && typeof relayCall === 'function'){
+      const j = await relayCall('get', 'damplow-passcode-shotgun-v2.json');
+      b64 = (JSON.parse(j.content) || {}).shotgun;
+      if(b64){ try{ localStorage.setItem('damplow.passcodeShotgunB64.v2', b64); }catch(e){} }
+    }
+    if(b64){
+      fmShotgunBuf = await fmDecodeB64(b64);
+      if(fmPendingShotgun && Date.now() - fmPendingShotgun < 20000){
+        fmPendingShotgun = 0; fmSndPlay(fmShotgunBuf, 1);
+      }
+    }
+  }catch(e){
+    try{ localStorage.removeItem('damplow.passcodeShotgunB64.v2'); }catch(e2){}
+  } finally{ fmShotgunLoading = false; }
+}
+function fmPlayShotgun(){
+  try{
+    if(!sndEnabled()) return;
+    sndCtx();
+    if(fmShotgunBuf){ fmSndPlay(fmShotgunBuf, 1); return; }
+    fmPendingShotgun = Date.now();
+    fmLoadShotgun();
+  }catch(e){}
+}
+async function fmLoadCat(){
+  if(fmCatUrl || fmCatLoading) return;
+  fmCatLoading = true;
+  try{
+    let data = null;
+    try{ data = JSON.parse(localStorage.getItem('zukan.locksnd.v10') || 'null'); }catch(e){}
+    if((!data || !data.cat) && typeof relayCall === 'function'){
+      const j = await relayCall('get', 'damplow-lock-sounds.json');
+      data = JSON.parse(j.content);
+      try{ localStorage.setItem('zukan.locksnd.v10', JSON.stringify(data)); }
+      catch(e){
+        try{
+          const slim = Object.assign({}, data); delete slim.cat;
+          localStorage.setItem('zukan.locksnd.v10', JSON.stringify(slim));
+        }catch(e2){}
+      }
+    }
+    if(data && data.cat){
+      const cb = atob(data.cat); const ca = new Uint8Array(cb.length);
+      for(let i = 0; i < cb.length; i++) ca[i] = cb.charCodeAt(i);
+      fmCatUrl = URL.createObjectURL(new Blob([ca], {type:'video/mp4'}));
+      if(fmPendingCat && Date.now() - fmPendingCat < 6000){
+        fmPendingCat = 0; fmShowCat();
+      }
+    }
+  }catch(e){} finally{ fmCatLoading = false; }
+}
+function fmShowCat(){
+  try{
+    if(!sndEnabled()) return;
+    if(!fmCatUrl){ fmPendingCat = Date.now(); fmLoadCat(); return; }
+    const old = document.getElementById('fmkey-cat'); if(old) old.remove();
+    const v = document.createElement('video');
+    v.id = 'fmkey-cat'; v.src = fmCatUrl; v.playsInline = true;
+    const pos = sndVolume(); v.volume = Math.min(1, pos * pos);
+    v.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:200px;border-radius:14px;z-index:230;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.55)';
+    document.body.appendChild(v);
+    const p = v.play();
+    if(p && p.catch) p.catch(()=>{ try{ v.muted = true; const p2 = v.play(); if(p2 && p2.catch) p2.catch(()=>{}); }catch(e){} });
+    setTimeout(()=>{ try{ v.remove(); }catch(e){} }, 1600);
+  }catch(e){}
+}
+
+function fmCalculatorHTML(pin, handler){
+const lcd = pin? '●'.repeat(pin.length): '0.';
+let pad = '<style>'
+  + '.fxwrap{perspective:900px;padding:6px 0 18px}'
+  + '.fxcase{max-width:272px;margin:0 auto;transform:rotateX(7deg);transform-origin:50% 100%;background:linear-gradient(160deg,#d6d0ba,#b8b198 55%,#a39c82);border-radius:16px;padding:9px 9px 13px;box-shadow:0 3px 0 #8f8870,0 7px 0 #7c7660,0 11px 0 #6a6450,0 26px 38px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 6px rgba(60,55,35,.45);position:relative}'
+  + '.fxcase:before{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:.5;background:radial-gradient(120px 60px at 18% 8%,rgba(90,80,50,.20),transparent 70%),radial-gradient(90px 50px at 85% 92%,rgba(70,60,35,.25),transparent 70%),repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 3px)}'
+  + '.fxhead{background:linear-gradient(180deg,#22262a,#101315);border-radius:10px;padding:11px 11px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 5px rgba(0,0,0,.7)}'
+  + '.fxlcd{position:relative;background:linear-gradient(180deg,#0b1719,#04090b 70%);border:2px solid #2c3438;border-radius:6px;padding:10px 12px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:25px;letter-spacing:5px;color:#3fe6cc;text-shadow:0 0 9px rgba(63,230,204,.85),0 0 2px rgba(63,230,204,.9);min-height:32px;overflow:hidden}'
+  + '.fxlcd:before{content:"8.8.8.8.8.8.";position:absolute;right:12px;top:10px;color:rgba(63,230,204,.10);text-shadow:none}'
+  + '.fxlcd:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.13) 0%,transparent 42%)}'
+  + '.fxplate{background:linear-gradient(180deg,#26292d,#17191c);border-radius:10px;padding:11px 9px 11px;margin-top:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 6px rgba(0,0,0,.75)}'
+  + '.fxfnlab{color:#e6e2d4;font-size:10px;text-align:center;margin-bottom:2px;letter-spacing:.4px}'
+  + '.fxkey{border:none;cursor:pointer;-webkit-touch-callout:none;user-select:none;transition:transform .03s}'
+  + '.fxkey:active{transform:translateY(3px)}'
+  + '.fxfn{height:22px;border-radius:6px;background:linear-gradient(180deg,#55666d,#33424a 60%,#26333a);box-shadow:0 2px 0 #10151a,inset 0 1px 0 rgba(255,255,255,.28)}'
+  + '.fxnum{height:42px;border-radius:11px;background:linear-gradient(180deg,#faf6e8,#e7e1cb 65%,#d5cdb0);color:#1c1c1c;font-size:20px;box-shadow:0 5px 0 #8a8468,0 7px 4px rgba(0,0,0,.45),inset 0 1px 0 #fff,inset 0 -3px 4px rgba(120,110,80,.4)}'
+  + '.fxred{height:42px;border-radius:11px;background:linear-gradient(180deg,#f04438,#c81e1e 65%,#a31414);color:#fff;font-size:18px;box-shadow:0 5px 0 #6e1212,0 7px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 4px rgba(0,0,0,.35)}'
+  + '.fxop{height:42px;border-radius:11px;background:linear-gradient(180deg,#55666d,#33424a 65%,#26333a);color:#eef2f2;font-size:19px;box-shadow:0 5px 0 #141c22,0 7px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 4px rgba(0,0,0,.45)}'
+  + '</style>';
+pad += '<div class="fxwrap"><div class="fxcase"><div class="fxhead">';
+pad += '<div class="fxlcd">' + lcd + '</div>';
+pad += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px"><span style="width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d8ffb0,#7ac74f 60%,#4a7d2e);box-shadow:0 0 8px rgba(140,220,90,.9);display:inline-block"></span><span style="color:#d8d8d8;font-size:12px;letter-spacing:1px">CASIO <i>fx-10</i> <span style="font-size:8px;letter-spacing:1.5px;color:#9aa0a4">SCIENTIFIC CALCULATOR</span></span></div>';
+pad += '</div><div class="fxplate">';
+pad += '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">';
+['log','ln','eˣ','aⁿ','ˣ√y','°\'"','sin','cos','tan','√'].forEach(k=>{
+  pad += '<div><div class="fxfnlab">' + k + '</div><button onclick="fmCalcBeep(880,0.07)" class="fxkey fxfn" style="width:100%"></button></div>';
+});
+pad += '</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px">';
+[['7','fxnum'],['8','fxnum'],['9','fxnum'],['del','fxred'],['C','fxred'],
+ ['4','fxnum'],['5','fxnum'],['6','fxnum'],['×','fxop'],['÷','fxop'],
+ ['1','fxnum'],['2','fxnum'],['3','fxnum'],['+','fxop'],['−','fxop'],
+ ['0','fxnum'],['.','fxnum'],['π','fxnum'],['',null],['=','fxop']].forEach(([k,cls])=>{
+  if(!cls){ pad += '<span></span>'; return; }
+  const label = k === 'del'? 'C': (k === 'C'? 'AC': k);
+  const act = (k === '×' || k === '÷' || k === '+' || k === '−' || k === '.' || k === 'π')
+    ? 'fmCalcBeep(1047,0.07)' : handler + '(\'' + k + '\')';
+  pad += '<button onclick="' + act + '" class="fxkey ' + cls + '">' + label + '</button>';
+});
+pad += '</div></div></div></div>';
+  return pad;
+}
 function fmKeyPadHTML(title, sub){
-  let pad = '';
-  ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k => {
-    if(k === '') pad += '<span></span>';
-    else if(k === 'del') pad += '<button onclick="fmKeyTap(\'del\')" aria-label="1文字消す">⌫</button>';
-    else pad += '<button onclick="fmKeyTap(\'' + k + '\')">' + k + '</button>';
-  });
   return '<div class="fmkttl">' + title + '</div><div class="fmksub" id="fmksub">' + sub + '</div>'
-    + '<div class="fmkdots" id="fmkdots"></div><div class="fmkpad">' + pad + '</div>'
-    + '<div class="fmkrow"><button onclick="fmKeyCancel()">やめる</button>'
-    + '<button class="fmok" id="fmkok" onclick="fmKeyOk()" disabled>' + (FM_KEY_STATE && FM_KEY_STATE.purpose === 'enter'? '開く': '決定') + '</button></div>';
+    + '<div id="fmcalc"></div>'
+    + '<div class="fmkrow"><button onclick="fmKeyCancel()">やめる</button></div>';
 }
 function fmOpenKeyPad(purpose){
   fmCloseKeyPad();
@@ -3797,22 +3961,26 @@ function fmOpenKeyPad(purpose){
       : purpose === 'set-current'? '今の暗証番号を入力してください'
       : '新しい暗証番号（数字4〜8桁）を入力してください');
   document.body.appendChild(el);
+  try{ if(sndEnabled()){ sndCtx(); fmLoadRegister(); fmLoadShotgun(); fmLoadCat(); } }catch(e){}
   fmKeyRender();
 }
 function fmCloseKeyPad(){
   const el = document.getElementById('fmkey'); if(el) el.remove();
+  const cat = document.getElementById('fmkey-cat'); if(cat) cat.remove();
+  fmPendingBeeps = 0; fmPendingCat = 0;
   FM_KEY_STATE = null;
 }
 function fmKeyRender(){
   if(!FM_KEY_STATE) return;
-  const d = document.getElementById('fmkdots');
-  if(d) d.textContent = '●'.repeat(FM_KEY_STATE.pin.length);
-  const ok = document.getElementById('fmkok');
-  if(ok) ok.disabled = FM_KEY_STATE.pin.length < 4;
+  const c = document.getElementById('fmcalc');
+  if(c) c.innerHTML = fmCalculatorHTML(FM_KEY_STATE.pin, 'fmKeyTap');
 }
 function fmKeyTap(k){
   if(!FM_KEY_STATE) return;
+  fmCalcBeep(); /* every calculator key is a register press */
   if(k === 'del') FM_KEY_STATE.pin = FM_KEY_STATE.pin.slice(0, -1);
+  else if(k === 'C') FM_KEY_STATE.pin = '';
+  else if(k === '='){ fmKeyOk(); return; }
   else if(FM_KEY_STATE.pin.length < 8) FM_KEY_STATE.pin += k;
   fmKeyRender();
 }
@@ -3827,8 +3995,8 @@ async function fmKeyOk(){
   const st = FM_KEY_STATE, pin = st.pin;
   if(st.purpose === 'enter' || st.purpose === 'set-current'){
     const h = await fmHashKey(pin);
-    if(h !== fmKeyHashEffective()){ fmKeyMsg('鍵が違います'); return; }
-    if(st.purpose === 'enter'){ fmCloseKeyPad(); fmChoose('owner'); return; }
+    if(h !== fmKeyHashEffective()){ fmShowCat(); fmKeyMsg('鍵が違います'); return; }
+    if(st.purpose === 'enter'){ fmPlayShotgun(); fmCloseKeyPad(); fmChoose('owner'); return; }
     st.purpose = 'set-new'; st.pin = '';
     const t = document.querySelector('#fmkey .fmkttl'); if(t) t.textContent = '開発者モードの鍵の設定';
     fmKeyMsg('新しい暗証番号（数字4〜8桁）を入力してください');
@@ -3841,13 +4009,13 @@ async function fmKeyOk(){
   }
   if(st.purpose === 'set-confirm'){
     if(pin !== st.firstPin){
-      st.purpose = 'set-new'; st.firstPin = ''; st.pin = '';
+      fmShowCat(); st.purpose = 'set-new'; st.firstPin = ''; st.pin = '';
       fmKeyMsg('一致しませんでした。新しい暗証番号を入力してください');
       return;
     }
     const h = await fmHashKey(pin);
     try{ localStorage.setItem(FM_KEY_LS, h); }catch(e){}
-    fmCloseKeyPad();
+    fmPlayShotgun(); fmCloseKeyPad();
     try{ toast('開発者モードの鍵を設定しました'); }catch(e){}
     try{ if(typeof view !== 'undefined' && view === 'settings') renderSettings(); }catch(e){}
   }
@@ -25004,11 +25172,46 @@ SZ_TABLE.forEach(r=>{
 const SZ_TYPE_ORDER = { F:0, P:1, M:2, S:3 };
 function szFmtDim(v){ return String(Math.round(v * 10) / 10).replace(/\.0$/, ''); }
 function szParseDim(cap){
-  const m = /(\d+(?:\.\d+)?)\s*[×x✕]\s*(\d+(?:\.\d+)?)\s*(cm|mm)/.exec(String(cap || ''));
-  if(!m) return null;
-  let x = parseFloat(m[1]), y = parseFloat(m[2]);
-  if(m[3] === 'mm'){ x /= 10; y /= 10; }
-  return { L: Math.max(x, y), S: Math.min(x, y), txt: szFmtDim(x) + '×' + szFmtDim(y) + 'cm' };
+  const c = String(cap || '');
+  let m = /(\d+(?:\.\d+)?)\s*[×x✕]\s*(\d+(?:\.\d+)?)\s*(cm|mm)/.exec(c);
+  if(m){
+    let x = parseFloat(m[1]), y = parseFloat(m[2]);
+    if(m[3] === 'mm'){ x /= 10; y /= 10; }
+    return { L: Math.max(x, y), S: Math.min(x, y), txt: szFmtDim(x) + '×' + szFmtDim(y) + 'cm' };
+  }
+  /* v5.82.298 (his order 2026-12-17): read the notations that
+     used to fall out of the simulator — H×W, inches (fractions
+     included), diameter, and 号数-only captions. A three-axis
+     H×W×D is a solid and is never picked up here (it is also
+     excluded in szExcludedWork). */
+  m = /H\s*(\d+(?:\.\d+)?)\s*[×x✕]\s*W\s*(\d+(?:\.\d+)?)\s*(cm|mm)/i.exec(c);
+  if(m && !/[×x✕]\s*D\s*\d/i.test(c)){
+    let x = parseFloat(m[1]), y = parseFloat(m[2]);
+    if(m[3].toLowerCase() === 'mm'){ x /= 10; y /= 10; }
+    return { L: Math.max(x, y), S: Math.min(x, y), txt: szFmtDim(x) + '×' + szFmtDim(y) + 'cm' };
+  }
+  const inchNum = '(\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?)';
+  m = new RegExp(inchNum + '\\s*[×x✕]\\s*' + inchNum + '\\s*(?:in\\b|inch|インチ|″|")', 'i').exec(c);
+  if(m){
+    const conv = v=>{ const p = v.trim().split(/\s+/); let n = parseFloat(p[0]);
+      if(p[1]){ const f = p[1].split('/'); n += parseFloat(f[0]) / parseFloat(f[1]); }
+      return n * 2.54; };
+    const x = conv(m[1]), y = conv(m[2]);
+    return { L: Math.max(x, y), S: Math.min(x, y), txt: szFmtDim(x) + '×' + szFmtDim(y) + 'cm' };
+  }
+  m = /(?:直径|[φΦ∅])\s*(\d+(?:\.\d+)?)\s*(cm|mm)/.exec(c);
+  if(m){
+    let d = parseFloat(m[1]);
+    if(m[2] === 'mm') d /= 10;
+    return { L: d, S: d, txt: '直径' + szFmtDim(d) + 'cm' };
+  }
+  m = /([FPMS])\s*(\d+)\s*号/.exec(c) || /(SM)\s*号/.exec(c);
+  if(m){
+    const key = m[2]? m[1] + m[2]: 'FSM';
+    const e = SZ_ENTRIES.find(en=> en.key === key);
+    if(e) return { L: e.L, S: e.S, txt: key + '号（' + szFmtDim(e.L) + '×' + szFmtDim(e.S) + 'cm）' };
+  }
+  return null;
 }
 function szMatch(L, S){
   let best = null;
@@ -25063,6 +25266,7 @@ function szFieldNonPaint(field){
 function szExcludedWork(cap, artist){
   const c = String(cap || '');
   if(/\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?\s*[×x✕]\s*\d+(?:\.\d+)?/.test(c)) return true;
+  if(/H\s*\d+(?:\.\d+)?\s*[×x✕]\s*W\s*\d+(?:\.\d+)?\s*[×x✕]\s*D\s*\d/i.test(c)) return true; /* v5.82.298: H×W×D solid */
   if(/寸法可変|サイズ可変|dimensions variable/i.test(c)) return true;
   if(/展示風景|会場風景|展示室|installation view/i.test(c)) return true;
   if(SZ_PAINT.test(c)) return false;
@@ -30951,7 +31155,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.297'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.298'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
