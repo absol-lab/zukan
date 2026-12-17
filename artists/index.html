@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.291">
+<meta name="app-version" content="5.82.292">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2603,8 +2603,13 @@ button.blockbtn:disabled{opacity:.4;}
    Friend mode strips the app to the encyclopedia itself:
    no materials/designers/makers nav, no bell, no Instagram. */
 body.friendmode #pnDesigners, body.friendmode #pnMakers, body.friendmode #pnMaterials,
+body.friendmode #pnHub,
 body.friendmode #navBell, body.friendmode #navInsta{display:none !important;}
-body.friendmode #pillnav{width:calc(100vw - 170px); max-width:300px;}
+body.friendmode #pillnav{width:calc(100vw - 110px); max-width:340px;}
+/* v5.82.292: friend mode drops the hub; 年表 and 展示シミュレーター
+   sit directly in the pill nav (his device verdict 2026-12-17). */
+#pillnav #pnTimeline, #pillnav #pnSize{display:none;}
+body.friendmode #pillnav #pnTimeline, body.friendmode #pillnav #pnSize{display:flex;}
 #fmstart{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; box-sizing:border-box; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
 #fmstart .fmlogo{font-family:var(--sans); font-size:34px; font-weight:700; letter-spacing:.14em; color:var(--text);}
 #fmstart .fmsub{font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.3em; color:var(--accent); margin-bottom:34px;}
@@ -3715,6 +3720,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
   <button id="pnDesigners" onclick="switchDataset('designers')" aria-label="デザイナー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg></button>
   <button id="pnMakers" onclick="showView('makers')" aria-label="立役者"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg></button>
   <button id="pnMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21"/><path d="M9 7L15 7"/><path d="M6.5 15L19 15"/><path d="M6.5 18L19 18"/><path d="M6.5 21L19 21"/><path d="M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15"/><path d="M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18"/></svg></button>
+  <button id="pnTimeline" onclick="openTimeline()" aria-label="年表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h17"/><circle cx="7.5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12.3" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="17.1" cy="12" r="1.9" fill="currentColor" stroke="none"/></svg></button>
+  <button id="pnSize" onclick="openSizeView()" aria-label="展示シミュレーター"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="12.5" height="10" rx="1"/><rect x="8.5" y="9.5" width="12.5" height="10" rx="1"/></svg></button>
   <button id="pnHub" onclick="openHub()" aria-label="メニュー（アートビジネス・制作ガイド・年表・系譜・作家の言葉・展示シミュレーター）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg></button>
 </nav>
 <div id="bizpillbar" style="display:none"><div class="bizpillscroll"></div></div>
@@ -14139,11 +14146,13 @@ refreshBizBtn(); refreshGuideBtn(); refreshTlBtn();
    to the artists dataset, and while it is shown the 展示 segment — not
    作家 — carries the active state. */
 $('pnEx').classList.toggle('on', view==='ex' || view==='news' || view==='cal');
-$('pnArtists').classList.toggle('on', DS==='artists' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials');
+$('pnArtists').classList.toggle('on', DS==='artists' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials' && !(isFriendMode() && (view==='timeline' || view==='size'))); /* v5.82.292 */
 $('pnDesigners').classList.toggle('on', DS==='designers' && view!=='settings' && view!=='ex' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials');
 const _pnMk = $('pnMakers'); if(_pnMk) _pnMk.classList.toggle('on', view==='makers' || view==='makerdetail');
 $('navGear').classList.toggle('on', view==='settings');
 const _pnMat = $('pnMaterials'); if(_pnMat) _pnMat.classList.toggle('on', view==='materials');
+const _pnTl = $('pnTimeline'); if(_pnTl) _pnTl.classList.toggle('on', view==='timeline'); /* v5.82.292 */
+const _pnSz = $('pnSize'); if(_pnSz) _pnSz.classList.toggle('on', view==='size'); /* v5.82.292 */
 }
 /* v2.35: the exhibitions entry point. Exhibitions live in the artists
    dataset, so from designers this first crosses over (instantly, per
@@ -30958,7 +30967,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.291'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.292'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32661,6 +32670,7 @@ const HUB_ICONS = {
   size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="12.5" height="10" rx="1"/><rect x="8.5" y="9.5" width="12.5" height="10" rx="1"/></svg>'
 };
 function openHub(){
+  if(isFriendMode()) return; /* v5.82.292: no hub in friend mode */
   const list = $('hublist'); if(!list) return;
   const cells = [
     ['アートビジネス', 'openBiz()', HUB_ICONS.biz],
@@ -32670,8 +32680,7 @@ function openHub(){
     ['作家の言葉', 'xOpenWords()', GUIDE_ICONS.dict],
     ['展示シミュレーター', 'openSizeView()', HUB_ICONS.size]
   ];
-  const fmCells = isFriendMode()? cells.filter(c => c[0] === '年表' || c[0] === '展示シミュレーター'): cells; /* v5.82.291 */
-  list.innerHTML = fmCells.map(c => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + '</button>').join('');
+  list.innerHTML = cells.map(c => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + '</button>').join('');
   refreshReqNotifBtn(); /* v32.6 (item I): the bell badge is drawn fresh at every open */
   $('hubsheet').classList.remove('hidden');
   sheetLockSync();
