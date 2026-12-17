@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.299">
+<meta name="app-version" content="5.82.300">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -875,8 +875,13 @@ button, .gsec, .bizpill, .chip, .pill, .hubcell{
 .szscale svg{display:block;}
 .szscale text{font-family:var(--sans);}
 .szcv{cursor:pointer;}
-.szcv rect{fill:#e9dfc9;stroke:#8a7a5c;stroke-width:1;}
-.szcv.on rect{stroke:#8a7a5c;stroke-width:2;}
+/* v5.82.300 (his call, 2026-12-17 — the frame-like border around
+   hung works is not wanted): no stroke on the canvas rect in the
+   simulator or the artist hang view; the face hangs as-is, with
+   only a faint drop shadow so a pale work does not melt into
+   the white wall. */
+.szcv rect{fill:#e9dfc9;stroke:none;}
+.szcv image{filter:drop-shadow(0 1px 1px rgba(60,50,35,.22));}
 .szscale{background:#f7f5f0;}
 .szfigwrap{position:relative;}
 .szzoom{position:absolute; bottom:10px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(24,20,14,.6); color:#f3ead8; font-size:17px; line-height:1; z-index:5; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
@@ -31178,7 +31183,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.299'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.300'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
