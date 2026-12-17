@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.290">
+<meta name="app-version" content="5.82.291">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2598,6 +2598,18 @@ button.blockbtn:disabled{opacity:.4;}
 /* (v2.25: the + FAB was removed at the user's direction — new entries
    arrive via the harvest/registration flow, not manual adds. The editor
    itself stays, reachable from a detail view's 編集 button.) */
+
+/* v5.82.291: start screen + friend mode (his order 2026-12-17).
+   Friend mode strips the app to the encyclopedia itself:
+   no materials/designers/makers nav, no bell, no Instagram. */
+body.friendmode #pnDesigners, body.friendmode #pnMakers, body.friendmode #pnMaterials,
+body.friendmode #navBell, body.friendmode #navInsta{display:none !important;}
+body.friendmode #pillnav{width:calc(100vw - 170px); max-width:300px;}
+#fmstart{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; box-sizing:border-box; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
+#fmstart .fmlogo{font-family:var(--sans); font-size:34px; font-weight:700; letter-spacing:.14em; color:var(--text);}
+#fmstart .fmsub{font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.3em; color:var(--accent); margin-bottom:34px;}
+#fmstart button{width:min(320px,86vw); min-height:58px; border-radius:999px; border:1px solid var(--lineStrong); background:var(--bg2); color:var(--text); font-family:var(--sans); font-size:17px; letter-spacing:.12em; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
+#fmstart button.fmown{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700;}
 /* bottom pill navigation (ported from diary #pillnav: fixed height, glass, sliding indicator) */
 #pillnav{position:fixed; pointer-events:auto; left:0; right:0; margin-left:auto; margin-right:auto; z-index:40; bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); width:calc(100vw - 92px); max-width:430px; height:56px; display:flex; gap:0; padding:3px; box-sizing:border-box; font-family:var(--sans); background:var(--nav); border:1px solid var(--line); border:1px solid color-mix(in srgb, var(--text) 13%, transparent); border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -8px 16px rgba(255,255,255,.03);}
 /* v2.28: the pill is centred WITHOUT a transform (left/right 0 + auto
@@ -3709,6 +3721,54 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 
 <script>
 'use strict';
+
+/* v5.82.291: start screen + friend mode (his order 2026-12-17).
+   First launch asks 自分モード / 友人モード; the choice is stored
+   on the device and the start screen never returns. ?mode=friend
+   (the link handed to a friend) and ?mode=owner set it directly.
+   Friend mode is display-only stripping for now — data delivery
+   (snapshot vs read-only key) is undecided; every write path is
+   blocked in friend mode regardless. */
+const FM_LS = 'zukan.appMode.v1';
+let FM_MODE = null;
+try{
+  const fmQ = new URLSearchParams(location.search).get('mode');
+  if(fmQ === 'friend' || fmQ === 'owner'){ FM_MODE = fmQ; localStorage.setItem(FM_LS, fmQ); }
+  else FM_MODE = localStorage.getItem(FM_LS);
+}catch(e){}
+function isFriendMode(){ return FM_MODE === 'friend'; }
+const FM_HIDDEN_TABS = ['process','relations','prices','evaluation','persona'];
+const FM_HIDDEN_VIEWS = ['makers','makerdetail','materials','biz','bizch','bizp'];
+function fmApplyBody(){ if(document.body) document.body.classList.toggle('friendmode', isFriendMode()); }
+function fmChoose(m){
+  FM_MODE = m;
+  try{ localStorage.setItem(FM_LS, m); }catch(e){}
+  fmApplyBody();
+  const st = document.getElementById('fmstart'); if(st) st.remove();
+  fmAfterModeChange();
+}
+function fmToggleMode(){ fmChoose(isFriendMode()? 'owner': 'friend'); }
+function fmAfterModeChange(){
+  try{ closeHub(); }catch(e){}
+  try{ FAVS_MEM = null; FAVS_SRC = undefined; }catch(e){}
+  if(isFriendMode() && typeof DS !== 'undefined' && DS !== 'artists') switchDataset('artists');
+  if(typeof view !== 'undefined'){
+    if(isFriendMode() && FM_HIDDEN_VIEWS.indexOf(view) >= 0) showView('list');
+    else if(view === 'detail'){ if(isFriendMode() && String(state.detailId) === '36') showView('list'); else renderDetail(); }
+    else if(view === 'settings') renderSettings();
+    else if(view === 'list'){ markListDirty(); renderList(); }
+  }
+  try{ updatePill(); updateHeader(); }catch(e){}
+}
+fmApplyBody();
+if(!FM_MODE && document.body){
+  const fmStart = document.createElement('div');
+  fmStart.id = 'fmstart';
+  fmStart.innerHTML = '<div class="fmlogo">Arcanum</div><div class="fmsub">ART ATLAS</div>'
+    + '<button class="fmown" onclick="fmChoose(\'owner\')">自分モード</button>'
+    + '<button onclick="fmChoose(\'friend\')">友人モード</button>';
+  document.body.appendChild(fmStart);
+}
 const CFG_ARTISTS = {"appName": "作家図鑑", "kind": "artists", "dataFile": "artists.json", "prefix": "zukanArtists.", "facets": true, "exsort": true, "seedUrl": null};
 const CFG_DESIGNERS = {"appName": "デザイナー図鑑", "kind": "designers", "dataFile": "designers.json", "prefix": "zukanDesigners.", "facets": true, "exsort": false, "seedUrl": "../designers/seed.json"};
 const EMBEDDED_SEED = {
@@ -11875,7 +11935,7 @@ function rosterBase(){
 /* v5.82.8: people he hid locally (isHiddenPerson) leave the
    roster too — the same surfaces as the holding layer, but
    the state is his own on-device toggle, not a data mark. */
-const base = DS==='artists'? DB.artists.filter(a=>!isHeld(a)): DB.artists;
+const base = DS==='artists'? DB.artists.filter(a=>!isHeld(a) && !(isFriendMode() && String(a.id)==='36')): DB.artists; /* v5.82.291: his own page leaves the friend roster */
 return base.filter(a=>!isHiddenPerson(a));
 }
 function rosterCount(){ return rosterBase().length; }
@@ -12301,7 +12361,7 @@ function profileBandHTML(a){
      and filing path to the one that sat in the works shelf
      (requestWorks, kind:'works' via the outbox); only its
      home changed, from the works tab to this band. */
-  const reqBtn = '<button class="reqiconbtn" onclick="requestWorks()" aria-label="'+(DS==='designers'? 'デザイナー情報をリクエスト': '作家情報をリクエスト')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M4.6 19.2c.6-3.1 2.7-4.7 5.4-4.7 1.1 0 2.2.3 3 .8"/><path d="M17.9 14.8v5.6M15.1 17.6h5.6"/></svg></button>';
+  const reqBtn = isFriendMode()? '': '<button class="reqiconbtn" onclick="requestWorks()" aria-label="'+(DS==='designers'? 'デザイナー情報をリクエスト': '作家情報をリクエスト')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M4.6 19.2c.6-3.1 2.7-4.7 5.4-4.7 1.1 0 2.2.3 3 .8"/><path d="M17.9 14.8v5.6M15.1 17.6h5.6"/></svg></button>';
   /* v5.78.0 (his ruling, 2026-11-20): the introduction row —
      the `intro` field closed the band as a full-width row.
      v5.82.288: 作家紹介 (intro) was abolished on 2026-12-09, but
@@ -13454,6 +13514,7 @@ function setLang(l){
 trStart();
 
 function showView(v){
+if(isFriendMode() && FM_HIDDEN_VIEWS.indexOf(v) >= 0) v = 'list'; /* v5.82.291 friend mode */
 if(v === 'list') detailStack = [];
 if(swipeSt && swipeSt.engaged){ const st = swipeSt; swipeSt = null; teardownSwipe(st, false); }
 const prev = view;
@@ -14159,7 +14220,7 @@ function openBiz(){ showView('biz'); bizEnsure(); }
    numeric and slug ids. */
 const MUST_SEE_ARTISTS = new Set(['1','3','4','5','8','14','18','19','20','22','28','44','48','52','53','54','55','56','57','58','60','61','62','63','64','65','66','67','68','69','70','71','73','74','78','79','80','81','82','83','85','88','89','90','102','106','170','192','195','196','198','230','231','233','ai-weiwei','albrecht-durer','amedeo-modigliani','auguste-rodin','barnett-newman','dan-flavin','diego-velazquez','el-greco','ernst-ludwig-kirchner','francisco-goya','georges-braque','jan-van-eyck','jasper-johns','jean-michel-basquiat','jeff-koons','judy-chicago','kitagawa-utamaro','makoto-aida','marc-chagall','michelangelo-pistoletto','nam-june-paik','olafur-eliasson','rene-magritte','robert-rauschenberg','ryusei-kishida','titian','toshusai-sharaku','tsuguharu-fujita','unkei','ushio-shinohara','utagawa-hiroshige','willem-de-kooning','yasumasa-morimura','yoko-ono']);
 function mustSeeChipHTML(){ return ' <span class="mschip">必見</span>'; }
-function isMustSeeArtist(dsKind, a){ return !!a && dsKind === 'artists' && MUST_SEE_ARTISTS.has(String(a.id)); }
+function isMustSeeArtist(dsKind, a){ return !isFriendMode() && !!a && dsKind === 'artists' && MUST_SEE_ARTISTS.has(String(a.id)); } /* v5.82.291 */
 let guideData = null, guideError = false, guideView = 'howto', guideMajorId = null, guideChapterId = null, guideTermName = null, guideDictQ = '';
 /* v28.0: in-guide navigation stack. A term jump (from chapter
    text or from the dict list) PUSHES a full snapshot — view,
@@ -16062,6 +16123,7 @@ $('topcount').textContent = '全'+rosterCount()+'名'; /* v5.67.0: the header co
 }
 /* ---------- dataset switching （ページ遷移なし・文脈はデータセット毎に保持） ---------- */
 function switchDataset(kind){
+if(isFriendMode() && kind !== 'artists') kind = 'artists'; /* v5.82.291 friend mode */
 if(kind===DS){
 /* v2.46/v2.47: re-tapping the ACTIVE pill tab returns to that tab's
    INITIAL screen (the user's words: 最初の画面) — not just scroll
@@ -16596,6 +16658,7 @@ return arr;
    current side of the encyclopedia. The other dataset is matched
    with the same index; tapping a hit switches over and opens. */
 function crossMatches(){
+if(isFriendMode()) return []; /* v5.82.291: no designer hits in friend mode */
 const toks = queryToks(); if(!toks.length) return [];
 const other = DS==='artists'? 'designers':'artists';
 const oc = CTX[other];
@@ -18138,6 +18201,7 @@ im.src = directThumbUrl(w, IMG_SIZE.viewer) || sizedThumbUrl(String(w.img.url), 
 }
 function openDetail(id){
 const a = artistById(id); if(!a) return;
+if(isFriendMode() && (DS !== 'artists' || String(a.id) === '36')) return; /* v5.82.291 friend mode */
 /* v27.2: a hop from one person's detail to another's (the
    influence rows and friends) stacks the person being left,
    tab included, so ‹ 前へ can walk back one step at a time.
@@ -18319,7 +18383,8 @@ function setTab(t){
 if(t === 'quotes') t = 'interviews'; /* v5.59.0: the merged tab's old name */
 if(t === 'influences') t = 'relations'; /* v5.69.0: the merged tab's old name */
 if(t === 'feat') t = 'works'; /* v5.72.0: the abolished 特徴 tab lands on 作品 */
-if(t === 'humor') t = 'works'; /* v5.82.215: the abolished ユーモア tab lands on 作品 (his call, 2026-12-05: no ユーモア on artist pages; the humor data stays in the records) */
+if(t === 'humor') t = 'works';
+if(isFriendMode() && FM_HIDDEN_TABS.indexOf(t) >= 0) t = 'works'; /* v5.82.291 friend mode */ /* v5.82.215: the abolished ユーモア tab lands on 作品 (his call, 2026-12-05: no ユーモア on artist pages; the humor data stays in the records) */
 state.tab = t;
 const pg = $('dpager');
 if(!pg){ renderDetail(); return; }
@@ -18441,8 +18506,8 @@ if(!d || !e.changedTouches || !e.changedTouches.length) return;
 const t = e.changedTouches[0];
 const dx = t.clientX - d.x, dy = t.clientY - d.y;
 if(Math.abs(dx) < 52 || Math.abs(dx) <= Math.abs(dy)*1.25) return;
-if(dx < 0 && d.idx < DTABS.length-1) setTab(DTABS[d.idx+1]);
-else if(dx > 0 && d.idx > 0) setTab(DTABS[d.idx-1]);
+const fmStep = dir => { let i = d.idx + dir; while(i >= 0 && i < DTABS.length && isFriendMode() && FM_HIDDEN_TABS.indexOf(DTABS[i]) >= 0) i += dir; return (i >= 0 && i < DTABS.length)? DTABS[i]: null; }; /* v5.82.291: swipe skips friend-hidden tabs */
+const fmNext = fmStep(dx < 0? 1: -1); if(fmNext) setTab(fmNext);
 }, { passive:true });
 }
 /* v3.1: 作品でたどる歩み — in the biography tab, the person's
@@ -19385,7 +19450,7 @@ const shelfCount = (seriesKey || genreKey)? esc([seriesKey? ((wgArr.find(g=> g.k
    and the count keeps its own slot in the display row. */
 const hlEyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const hlEyeSlash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4.5 4.5l15 15"/></svg>';
-const hlBtn = a.relation? '<button class="hliconbtn'+(showHighlights?'':' on')+'" onclick="setShowHighlights('+(showHighlights?'false':'true')+')" aria-label="見どころの表示を切り替える" aria-pressed="'+(showHighlights?'true':'false')+'" title="見どころ">'+(showHighlights? hlEyeSlash: hlEyeOpen)+'</button>': '';
+const hlBtn = (!isFriendMode() && a.relation)? '<button class="hliconbtn'+(showHighlights?'':' on')+'" onclick="setShowHighlights('+(showHighlights?'false':'true')+')" aria-label="見どころの表示を切り替える" aria-pressed="'+(showHighlights?'true':'false')+'" title="見どころ">'+(showHighlights? hlEyeSlash: hlEyeOpen)+'</button>': '';
 const hlCountSlot = '<span class="small wcount">'+shelfCount+'</span>';
 /* The 見どころ prose (v5.79.0, his order 2026-11-20 14:52):
    composed here so the shelf string below can weave it in
@@ -19394,7 +19459,7 @@ const hlCountSlot = '<span class="small wcount">'+shelfCount+'</span>';
    sits between the frame and the works grid. Renders only
    when the shared preference is on; off — nothing at all. */
 let highlightsHTML = '';
-if(a.relation && showHighlights){
+if(!isFriendMode() && a.relation && showHighlights){
 highlightsHTML = '<div class="hlhead"><h3 class="subhead">見どころ</h3></div><div class="hlbody">'+proseHTML(a.relation)+'</div>';
 }
 const genreRow = genresPresent.length >= 2? '<div class="wserieschips" role="group" aria-label="ジャンルで絞る">'
@@ -19628,8 +19693,8 @@ if(state.tab==='humor') state.tab = 'works'; /* v5.82.215: ユーモア tab abol
 if(state.tab==='persona' && !(a.persona && String(a.persona).trim())) state.tab = 'works'; /* v5.82.67: no persona text, no 人物像 tab */
 let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" onclick="detailHome()">'+(((detailOrigin && detailOrigin.view && detailOrigin.view !== 'list' && detailOrigin.view !== 'detail') || (detailStack[0] && (detailStack[0].panel === 'schools' || detailStack[0].panel === 'heldlist' || detailStack[0].panel === 'subjects')))? '‹ 戻る': '‹ 一覧へ戻る')+'</button>'+
 (detailStack.length? '<button class="backbtn" onclick="detailBack()">‹ 前へ</button>': '')+
-'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn framebtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+'<button class="txtbtn framebtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button></div></div>'+
-'<h2 class="dname">'+esc(dispName(a))+(isMustSeeArtist(DS, a)? mustSeeChipHTML(): '')+'</h2>'+
+'<div style="float:right"><button class="favbtn" id="favBtn" onclick="toggleFavPerson()" aria-label="お気に入り">☆</button>'+(String(a.id)==='36'? '<button class="txtbtn framebtn" onclick="openBook(\''+escA(a.id)+'\')">画集</button>': '')+(isFriendMode()? '': '<button class="txtbtn framebtn" onclick="openEditor(\''+escA(a.id)+'\')">編集</button>')+'</div></div>'+
+'<h2 class="dname">'+esc(dispName(a))+(!isFriendMode() && isMustSeeArtist(DS, a)? mustSeeChipHTML(): '')+'</h2>'+
 ((subName(a)||snsLinksHTML(a))? '<div class="dlatinrow">'+detailNameLineHTML(a)+snsLinksHTML(a)+'</div>': '')+
 /* v5.54.0: the .dmeta strip that sat here (years / field /
    section) is gone from the header — its information moved
@@ -19641,13 +19706,13 @@ profileBandHTML(a)+
 '<div class="dtabs">'+
 '<button class="'+(state.tab==='works'?'on':'')+'" onclick="setTab(\'works\')">作品'+(ws.some(w=>w.video)? '（動画'+ws.filter(w=>w.video).length+'）': '')+'</button>'+
 '<button class="'+(state.tab==='drawings'?'on':'')+'" onclick="setTab(\'drawings\')"'+((dws.length || mats.length)? '': ' style="display:none"')+'>ドローイング</button>'+
-'<button class="'+(state.tab==='process'?'on':'')+'" onclick="setTab(\'process\')"'+((hasProcessContent || pps.length)? '': ' style="display:none"')+'>制作過程</button>'+
-'<button class="'+(state.tab==='relations'?'on':'')+'" onclick="setTab(\'relations\')"'+((relCount || inflArr.length || inflGiven.length)? '': ' style="display:none"')+'>関係</button>'+
+'<button class="'+(state.tab==='process'?'on':'')+'" onclick="setTab(\'process\')"'+((!isFriendMode() && (hasProcessContent || pps.length))? '': ' style="display:none"')+'>制作過程</button>'+
+'<button class="'+(state.tab==='relations'?'on':'')+'" onclick="setTab(\'relations\')"'+((!isFriendMode() && (relCount || inflArr.length || inflGiven.length))? '': ' style="display:none"')+'>関係</button>'+
 '<button class="'+(state.tab==='interviews'?'on':'')+'" onclick="setTab(\'interviews\')"'+((intvArr.length || hasQuotesTab)? '': ' style="display:none"')+'>インタビュー</button>'+
 '<button class="'+(state.tab==='exhibitions'?'on':'')+'" onclick="setTab(\'exhibitions\')"'+(exsOfA.length? '': ' style="display:none"')+'>展示</button>'+
-'<button class="'+(state.tab==='prices'?'on':'')+'" onclick="setTab(\'prices\')"'+((pricesArr.length || a.breakthrough)? '': ' style="display:none"')+'>価格</button>'+
-'<button class="'+(state.tab==='evaluation'?'on':'')+'" onclick="setTab(\'evaluation\')"'+((a.evaluation && String(a.evaluation).trim())? '': ' style="display:none"')+'>評価</button>'+
-'<button class="'+(state.tab==='persona'?'on':'')+'" onclick="setTab(\'persona\')"'+((a.persona && String(a.persona).trim())? '': ' style="display:none"')+'>キャラクター</button>'+
+'<button class="'+(state.tab==='prices'?'on':'')+'" onclick="setTab(\'prices\')"'+((!isFriendMode() && (pricesArr.length || a.breakthrough))? '': ' style="display:none"')+'>価格</button>'+
+'<button class="'+(state.tab==='evaluation'?'on':'')+'" onclick="setTab(\'evaluation\')"'+((!isFriendMode() && a.evaluation && String(a.evaluation).trim())? '': ' style="display:none"')+'>評価</button>'+
+'<button class="'+(state.tab==='persona'?'on':'')+'" onclick="setTab(\'persona\')"'+((!isFriendMode() && a.persona && String(a.persona).trim())? '': ' style="display:none"')+'>キャラクター</button>'+
 '<button class="'+(state.tab==='bio'?'on':'')+'" onclick="setTab(\'bio\')">来歴</button>'+
 '<button class="'+(state.tab==='books'?'on':'')+'" onclick="setTab(\'books\')">作品集</button>'+
 '</div>';
@@ -20100,13 +20165,13 @@ if(a.persona && String(a.persona).trim()) personaHTML = proseHTML(a.persona);
 html += '<div class="dpager" id="dpager">'
 +'<div class="dpage" data-dtab="works">'+worksHTML+'</div>'
 +'<div class="dpage" data-dtab="drawings">'+collectBtnHTML(a, 'drawings')+drawPanelBody+'</div>'
-+'<div class="dpage" data-dtab="process">'+collectBtnHTML(a, 'process')+processHTML+'</div>'
-+'<div class="dpage" data-dtab="relations">'+collectBtnHTML(a, 'relations')+relationsHTML+'</div>'
++'<div class="dpage" data-dtab="process">'+(isFriendMode()? '': collectBtnHTML(a, 'process')+processHTML)+'</div>'
++'<div class="dpage" data-dtab="relations">'+(isFriendMode()? '': collectBtnHTML(a, 'relations')+relationsHTML)+'</div>'
 +'<div class="dpage" data-dtab="interviews">'+interviewsHTML+'</div>'
 +'<div class="dpage" data-dtab="exhibitions">'+collectBtnHTML(a, 'exhibitions')+exhibitionsHTML+'</div>'
-+'<div class="dpage" data-dtab="prices">'+collectBtnHTML(a, 'prices')+pricesHTML+'</div>'
-+'<div class="dpage" data-dtab="evaluation">'+collectBtnHTML(a, 'evaluation')+evaluationHTML+'</div>'
-+'<div class="dpage" data-dtab="persona">'+collectBtnHTML(a, 'persona')+personaHTML+'</div>'
++'<div class="dpage" data-dtab="prices">'+(isFriendMode()? '': collectBtnHTML(a, 'prices')+pricesHTML)+'</div>'
++'<div class="dpage" data-dtab="evaluation">'+(isFriendMode()? '': collectBtnHTML(a, 'evaluation')+evaluationHTML)+'</div>'
++'<div class="dpage" data-dtab="persona">'+(isFriendMode()? '': collectBtnHTML(a, 'persona')+personaHTML)+'</div>'
 +'<div class="dpage" data-dtab="bio">'+collectBtnHTML(a, 'bio')+bioHTML+'</div>'
 +'<div class="dpage" data-dtab="books">'+collectBtnHTML(a, 'books')+booksHTML+'</div>'
 +'</div>';
@@ -23406,6 +23471,7 @@ function ratingsMerge(fileMap){
    and merges take the newest `at` per key, so an older file
    copy cannot resurrect a removed favorite. */
 const LS_FAVS = 'zukan.favorites';
+function fmFavsKey(){ return isFriendMode()? 'zukan.favorites.friend': LS_FAVS; } /* v5.82.291: friend favorites never mix with his */
 /* v27.6: FAVS_MEM is the single read source (storeInit loaded it
    from IndexedDB at boot); favsSave persists to IDB and verifies
    by re-reading the IDB copy byte-for-byte. localStorage is no
@@ -23414,7 +23480,7 @@ const LS_FAVS = 'zukan.favorites';
    a favorite must not fail, not merely fail honestly. */
 let FAVS_MEM = null, FAVS_SRC = undefined;   /* FAVS_SRC: the raw string FAVS_MEM was derived from (kvAdopt coherence) */
 function favsLoad(){
-  const raw = kvAdopt(LS_FAVS);
+  const raw = kvAdopt(fmFavsKey());
   if(FAVS_MEM && FAVS_SRC === raw) return FAVS_MEM;
   let d = null;
   try{ d = JSON.parse(raw || '{}'); }catch(e){}
@@ -23641,7 +23707,7 @@ async function favsSave(m){
   FAVS_MEM = m;
   const s = JSON.stringify(m);
   FAVS_SRC = s;
-  const ok = await kvSetVerified(LS_FAVS, s);
+  const ok = await kvSetVerified(fmFavsKey(), s);
   if(ok) favFailClear();
   else favFailNote('favsSave', IDB_OK? ('idb: ' + (IDB_ERR || 'verify-mismatch')): 'indexedDB unavailable');
   return ok;
@@ -23710,6 +23776,7 @@ async function setFavDrawing(a, w, on){
   return false;
 }
 function favsMerge(fileFavs){
+  if(isFriendMode()) return favsLoad(); /* v5.82.291: his favorites never merge into friend mode */
   const m = favsLoad();
   if(fileFavs && typeof fileFavs==='object'){
     let ch = false;
@@ -24528,6 +24595,7 @@ function notifRefreshOnce(){
   }).catch(()=>{ notifFlushInFlight = false; });
 }
 function openRequestNotifs(){
+  if(isFriendMode()) return; /* v5.82.291 friend mode */
   /* v27.10: a second bell press with the panel already open
      marks the current tab all read (his rule). */
   if(view === 'settings' && settingsPanel === 'reqnotif'){ bellMarkAllRead(); return; }
@@ -28668,6 +28736,7 @@ v.innerHTML = html;
 /* ---------- editor ---------- */
 let editWorks = [];
 function openEditor(id){
+if(isFriendMode()) return; /* v5.82.291 friend mode */
 const a = id!=null? artistById(id): null;
 editWorks = a? worksOf(a).map(w=>({ caption:w.caption, file:w.file, img:w.img})): [];
 const F = (label, inner)=>'<div class="setrow"><div class="setlabel">'+label+'</div>'+inner+'</div>';
@@ -29317,6 +29386,7 @@ function appStatusInfo(){
    when disconnected, re-syncs when connected, retries on error.
    The settings Drive panel keeps the details and disconnect. */
 function onSyncBarTap(){
+  if(isFriendMode()) return; /* v5.82.291 friend mode */
   if(appSyncRunning) return;
   if(getValidToken() || relayReady()) appSyncBtn(); else connectDrive();
 }
@@ -29508,6 +29578,7 @@ function relayCfg(){
 }
 function relayReady(){ return !!relayCfg(); }
 async function relayCall(op, name, content, extra){
+  if(isFriendMode() && op === 'put') throw new Error('友人モードでは保存できません'); /* v5.82.291 */
   const c = relayCfg(); if(!c) throw new Error('中継が未設定です');
   const body = JSON.stringify(Object.assign({ secret: c.secret, op: op, name: name, content: content }, extra || {}));
   let healed = false;
@@ -29628,6 +29699,7 @@ async function findDataFileFor(tok, dataFile, ms){
   return files.length ? files[0] : null;
 }
 async function createDataFileFor(tok, dataFile, data){
+  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
   if(relayReady()){ await relayCall('put', dataFile, JSON.stringify(data)); return { id: dataFile }; }
   const meta = { name: dataFile, mimeType:'application/json' };
   const form = new FormData();
@@ -29638,6 +29710,7 @@ async function createDataFileFor(tok, dataFile, data){
   return res.json();
 }
 async function uploadDataUpdateFor(tok, fileId, data){
+  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
   if(relayReady()){ await relayCall('put', fileId, JSON.stringify(data)); return; }
   const res = await fetchT(UPLOAD_API+'/files/'+encodeURIComponent(fileId)+'?uploadType=media', {
     method:'PATCH', headers:{ Authorization:'Bearer '+tok, 'Content-Type':'application/json' }, body: JSON.stringify(data)
@@ -29646,6 +29719,7 @@ async function uploadDataUpdateFor(tok, fileId, data){
 }
 /* そのデータセットの保留画像をアップロードし、fileId を data 内の作品へ書き込む */
 async function uploadPendingImagesFor(prefix, data, tok){
+  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
   /* v27.18: the pending map is the context's in-memory object
      (hydrated from IndexedDB at boot) — the deletions below are
      the live object, and the remainder is persisted back to the
@@ -30139,6 +30213,7 @@ function requestName(name, source){
    distinguished by kind:'works' + artist_id + dataset so the
    watcher can prioritise harvesting for this person. */
 function requestWorks(){
+  if(isFriendMode()) return; /* v5.82.291 */
   const a = (state.detailId!=null)? artistById(state.detailId): null;
   if(!a){ toast('対象の人物が開かれていません'); return; }
   if(reqAllItems().some(r=> r.kind==='works' && String(r.artist_id)===String(a.id) && (r._local || r.status==='pending'))){ toast('「'+a.name+'」の情報はすでにリクエスト中です'); return; }
@@ -30181,6 +30256,7 @@ function collectReqItemFor(a, section){
 const COLLECT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg>';
 const COLLECT_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
 function collectBtnHTML(a, section){
+  if(isFriendMode()) return ''; /* v5.82.291: no collect requests in friend mode */
   const label = COLLECT_LABELS[section] || section;
   if(collectReqItemFor(a, section)) return '<div class="collectreq" id="collectreq-'+section+'"><span class="collectreq-filed">'+COLLECT_CHECK+'回収中</span></div>';
   return '<div class="collectreq" id="collectreq-'+section+'"><button type="button" class="collecticonbtn" onclick="requestCollect(\''+section+'\')" aria-label="'+label+'の回収リクエスト" title="回収リクエスト">'+COLLECT_ICON+'</button></div>';
@@ -30189,6 +30265,7 @@ function collectReqSyncUI(a, section){
   const el = $('collectreq-'+section); if(el && a) el.outerHTML = collectBtnHTML(a, section);
 }
 function requestCollect(section){
+  if(isFriendMode()) return; /* v5.82.291 */
   const a = (state.detailId!=null)? artistById(state.detailId): null;
   if(!a){ toast('対象の人物が開かれていません'); return; }
   if(collectReqItemFor(a, section)){ toast('すでに回収中です'); return; }
@@ -30203,6 +30280,7 @@ function removeReqItemFor(a){
   return reqAllItems().find(r=> r.kind==='remove' && String(r.artist_id)===String(a.id) && r.dataset===DS && (r._local || r.status==='pending')) || null;
 }
 function removeReqHTML(a){
+  if(isFriendMode()) return ''; /* v5.82.291 */
   const it = removeReqItemFor(a);
   if(it){
     if(it._local) return '<div class="removereq" id="removereq"><button type="button" class="removereq-btn" onclick="withdrawRemove()">解除申請中（取り消す）</button></div>';
@@ -30254,6 +30332,7 @@ async function withdrawRemove(){
 }
 let _reqFlushP = null, _reqFlushAgain = false;
 async function flushArtistRequests(){
+  if(isFriendMode()) return; /* v5.82.291: no request/favorites mirror in friend mode */
   if(_reqFlushP){ _reqFlushAgain = true; return _reqFlushP; }
   _reqFlushP = (async()=>{
     do{ _reqFlushAgain = false; await flushArtistRequestsImpl(); }while(_reqFlushAgain);
@@ -30879,7 +30958,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.290'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.291'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -31252,6 +31331,18 @@ function renderSettingsMain(){
       srow(SICON.db, 'ストレージ診断（不具合調査用）', '', "openSettingsPanel('storage')")+
     '</div>'+
     '';
+  /* v5.82.291: mode switch + friend-mode settings strip */
+  const fmRow = document.createElement('button');
+  fmRow.className = 'pillrow'; fmRow.id = 'fmModeRow';
+  fmRow.innerHTML = '<span class="ic"></span><span class="lb">表示モード</span><span>' + (isFriendMode()? '友人モード': '自分モード') + '</span><span class="chev">›</span>';
+  fmRow.onclick = () => fmToggleMode();
+  m.insertBefore(fmRow, m.children[1] || null);
+  if(isFriendMode()){
+    m.querySelectorAll('button').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if(/openSettingsPanel\('(drive|request|relay|heldlist|data|diag|storage|geo|subjects|money)'\)|xOpenSchools/.test(oc)) b.remove();
+    });
+  }
   /* v32.6 (item G): the field-symbol legend moved OUT of settings —
      it now lives behind the legend icon button in the list sticky
      bars (see legendBtnHTML / openSymLegend). */
@@ -31368,7 +31459,7 @@ async function runImgDiagnostics(){
   } else put('P4 Drive API（データファイル）: スキップ（トークン' + (tok ? 'あり' : 'なし') + ' / データファイルID' + (dataFid ? 'あり' : 'なし') + '）');
   put('=== 終了 ===');
 }
-function openSettingsPanel(name){ settingsPanel = name; renderSettingsPanel(); window.scrollTo(0,0); }
+function openSettingsPanel(name){ if(isFriendMode() && ['drive','request','relay','heldlist','data','diag','storage','geo','subjects','money','reqnotif'].indexOf(name) >= 0) name = 'about'; /* v5.82.291 */ settingsPanel = name; renderSettingsPanel(); window.scrollTo(0,0); }
 function closeSettingsPanel(){
   /* v2.95: the request-notifications panel remembers the screen
      it was opened from — its back goes THERE, not to その他. */
@@ -32579,7 +32670,8 @@ function openHub(){
     ['作家の言葉', 'xOpenWords()', GUIDE_ICONS.dict],
     ['展示シミュレーター', 'openSizeView()', HUB_ICONS.size]
   ];
-  list.innerHTML = cells.map(c => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + '</button>').join('');
+  const fmCells = isFriendMode()? cells.filter(c => c[0] === '年表' || c[0] === '展示シミュレーター'): cells; /* v5.82.291 */
+  list.innerHTML = fmCells.map(c => '<button class="hubrow" aria-label="' + c[0] + '" onclick="closeHub(); ' + c[1] + '">' + c[2] + '</button>').join('');
   refreshReqNotifBtn(); /* v32.6 (item I): the bell badge is drawn fresh at every open */
   $('hubsheet').classList.remove('hidden');
   sheetLockSync();
