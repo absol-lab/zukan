@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.295">
+<meta name="app-version" content="5.82.296">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2599,7 +2599,7 @@ button.blockbtn:disabled{opacity:.4;}
    arrive via the harvest/registration flow, not manual adds. The editor
    itself stays, reachable from a detail view's 編集 button.) */
 
-/* v5.82.291: start screen + friend mode (his order 2026-12-17).
+/* v5.82.291: friend mode (his order 2026-12-17).
    Friend mode strips the app to the encyclopedia itself:
    no materials/designers/makers nav, no bell, no Instagram. */
 body.friendmode #pnDesigners, body.friendmode #pnMakers, body.friendmode #pnMaterials,
@@ -2610,12 +2610,6 @@ body.friendmode #pillnav{width:calc(100vw - 110px); max-width:340px;}
    sit directly in the pill nav (his device verdict 2026-12-17). */
 #pillnav #pnTimeline, #pillnav #pnSize{display:none;}
 body.friendmode #pillnav #pnTimeline, body.friendmode #pillnav #pnSize{display:flex;}
-#fmstart{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; box-sizing:border-box; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
-#fmstart .fmlogo{font-family:var(--sans); font-size:34px; font-weight:700; letter-spacing:.14em; color:var(--text);}
-#fmstart .fmsub{font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.3em; color:var(--accent); margin-bottom:34px;}
-#fmstart button{width:min(320px,86vw); min-height:58px; border-radius:999px; border:1px solid var(--lineStrong); background:var(--bg2); color:var(--text); font-family:var(--sans); font-size:17px; letter-spacing:.12em; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
-#fmstart button.fmown{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700;}
-#fmstart button .fmlock{font-size:12px; letter-spacing:.2em; margin-left:10px; opacity:.75;}
 /* v5.82.295: owner-mode key pad */
 #fmkey{position:fixed; inset:0; z-index:210; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; box-sizing:border-box; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
 #fmkey .fmkttl{font-family:var(--sans); font-size:17px; font-weight:700; letter-spacing:.14em; color:var(--text);}
@@ -3741,11 +3735,14 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 <script>
 'use strict';
 
-/* v5.82.291: start screen + friend mode (his order 2026-12-17).
+/* v5.82.291: friend mode (his order 2026-12-17); the start
+   screen was abolished in v5.82.296 (his order 2026-12-17
+   「スタート画面は作らなくていいや」「最初から友人モードで」):
+   a device with no stored mode opens directly in 友人モード.
    The chosen mode is stored on the device and a reopen starts in
    the same mode (v5.82.295, his order: keep the remembering and
    lock the 自分モード entrance instead). Entering 自分モード —
-   start-screen button, settings switch, ?mode=owner — asks for
+   settings switch, ?mode=owner — asks for
    the owner key (4-8 digit PIN, set in settings, stored hashed)
    when one is set; with no key set it opens freely so the first
    setup cannot lock him out. 友人モード entry needs no key.
@@ -3762,13 +3759,13 @@ try{
   const fmQ = new URLSearchParams(location.search).get('mode');
   if(fmQ === 'friend'){ FM_MODE = 'friend'; localStorage.setItem(FM_LS, 'friend'); }
   else if(fmQ === 'owner'){
-    if(fmKeySet()){ FM_PENDING_OWNER = true; }
+    if(fmKeySet()){ FM_PENDING_OWNER = true; FM_MODE = 'friend'; }
     else{ FM_MODE = 'owner'; localStorage.setItem(FM_LS, 'owner'); }
   }
   else{
     const fmSaved = localStorage.getItem(FM_LS);
     if(fmSaved === 'owner' || fmSaved === 'friend') FM_MODE = fmSaved;
-    else if(fmSaved) localStorage.removeItem(FM_LS);
+    else{ FM_MODE = 'friend'; localStorage.setItem(FM_LS, 'friend'); }
   }
 }catch(e){}
 function isFriendMode(){ return FM_MODE === 'friend'; }
@@ -3804,7 +3801,7 @@ function fmOpenKeyPad(purpose){
   const el = document.createElement('div');
   el.id = 'fmkey';
   el.innerHTML = fmKeyPadHTML(
-    purpose === 'enter'? '自分モードの鍵': '自分モードの鍵の設定',
+    purpose === 'enter'? '開発者モードの鍵': '開発者モードの鍵の設定',
     purpose === 'enter'? '暗証番号を入力してください'
       : purpose === 'set-current'? '今の暗証番号を入力してください'
       : '新しい暗証番号（数字4〜8桁）を入力してください');
@@ -3842,7 +3839,7 @@ async function fmKeyOk(){
     if(h !== fmKeyHashStored()){ fmKeyMsg('鍵が違います'); return; }
     if(st.purpose === 'enter'){ fmCloseKeyPad(); fmChoose('owner'); return; }
     st.purpose = 'set-new'; st.pin = '';
-    const t = document.querySelector('#fmkey .fmkttl'); if(t) t.textContent = '自分モードの鍵の設定';
+    const t = document.querySelector('#fmkey .fmkttl'); if(t) t.textContent = '開発者モードの鍵の設定';
     fmKeyMsg('新しい暗証番号（数字4〜8桁）を入力してください');
     return;
   }
@@ -3860,7 +3857,7 @@ async function fmKeyOk(){
     const h = await fmHashKey(pin);
     try{ localStorage.setItem(FM_KEY_LS, h); }catch(e){}
     fmCloseKeyPad();
-    try{ toast('自分モードの鍵を設定しました'); }catch(e){}
+    try{ toast('開発者モードの鍵を設定しました'); }catch(e){}
     try{ if(typeof view !== 'undefined' && view === 'settings') renderSettings(); }catch(e){}
   }
 }
@@ -3880,7 +3877,6 @@ function fmChoose(m){
      same mode. The owner key guards entering 自分モード. */
   try{ localStorage.setItem(FM_LS, m); }catch(e){}
   fmApplyBody();
-  const st = document.getElementById('fmstart'); if(st) st.remove();
   fmAfterModeChange();
 }
 function fmToggleMode(){ if(isFriendMode()) fmEnterOwner(); else fmChoose('friend'); }
@@ -3897,15 +3893,7 @@ function fmAfterModeChange(){
   try{ updatePill(); updateHeader(); }catch(e){}
 }
 fmApplyBody();
-if(!FM_MODE && document.body){
-  const fmStart = document.createElement('div');
-  fmStart.id = 'fmstart';
-  fmStart.innerHTML = '<div class="fmlogo">Arcanum</div><div class="fmsub">ART ATLAS</div>'
-    + '<button class="fmown" onclick="fmEnterOwner()">自分モード' + (fmKeySet()? '<span class="fmlock">鍵</span>': '') + '</button>'
-    + '<button onclick="fmChoose(\'friend\')">友人モード</button>';
-  document.body.appendChild(fmStart);
-  if(FM_PENDING_OWNER) fmOpenKeyPad('enter');
-}
+if(FM_PENDING_OWNER && document.body) fmOpenKeyPad('enter');
 const CFG_ARTISTS = {"appName": "作家図鑑", "kind": "artists", "dataFile": "artists.json", "prefix": "zukanArtists.", "facets": true, "exsort": true, "seedUrl": null};
 const CFG_DESIGNERS = {"appName": "デザイナー図鑑", "kind": "designers", "dataFile": "designers.json", "prefix": "zukanDesigners.", "facets": true, "exsort": false, "seedUrl": "../designers/seed.json"};
 const EMBEDDED_SEED = {
@@ -29734,7 +29722,7 @@ function relayCfg(){
 }
 function relayReady(){ return !!relayCfg(); }
 async function relayCall(op, name, content, extra){
-  if(isFriendMode() && op === 'put') throw new Error('友人モードでは保存できません'); /* v5.82.291 */
+  if(isFriendMode() && op === 'put') throw new Error('通常表示では保存できません'); /* v5.82.291 */
   const c = relayCfg(); if(!c) throw new Error('中継が未設定です');
   const body = JSON.stringify(Object.assign({ secret: c.secret, op: op, name: name, content: content }, extra || {}));
   let healed = false;
@@ -29855,7 +29843,7 @@ async function findDataFileFor(tok, dataFile, ms){
   return files.length ? files[0] : null;
 }
 async function createDataFileFor(tok, dataFile, data){
-  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
+  if(isFriendMode()) throw new Error('通常表示では保存できません'); /* v5.82.291 */
   if(relayReady()){ await relayCall('put', dataFile, JSON.stringify(data)); return { id: dataFile }; }
   const meta = { name: dataFile, mimeType:'application/json' };
   const form = new FormData();
@@ -29866,7 +29854,7 @@ async function createDataFileFor(tok, dataFile, data){
   return res.json();
 }
 async function uploadDataUpdateFor(tok, fileId, data){
-  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
+  if(isFriendMode()) throw new Error('通常表示では保存できません'); /* v5.82.291 */
   if(relayReady()){ await relayCall('put', fileId, JSON.stringify(data)); return; }
   const res = await fetchT(UPLOAD_API+'/files/'+encodeURIComponent(fileId)+'?uploadType=media', {
     method:'PATCH', headers:{ Authorization:'Bearer '+tok, 'Content-Type':'application/json' }, body: JSON.stringify(data)
@@ -29875,7 +29863,7 @@ async function uploadDataUpdateFor(tok, fileId, data){
 }
 /* そのデータセットの保留画像をアップロードし、fileId を data 内の作品へ書き込む */
 async function uploadPendingImagesFor(prefix, data, tok){
-  if(isFriendMode()) throw new Error('友人モードでは保存できません'); /* v5.82.291 */
+  if(isFriendMode()) throw new Error('通常表示では保存できません'); /* v5.82.291 */
   /* v27.18: the pending map is the context's in-memory object
      (hydrated from IndexedDB at boot) — the deletions below are
      the live object, and the remainder is persisted back to the
@@ -30361,7 +30349,7 @@ function requestName(name, source){
   const item = { id:'rq'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), name:name, requested_at:new Date().toISOString(), status:'pending' };
   const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
   flushArtistRequests();
-  toast(isFriendMode()? 'リクエストをこの端末に保存しました（友人モードではまだ送信されません）' : ((getValidToken() || relayReady())? '登録を依頼しました（完了まで数十分かかることがあります）' : '送信待ちに保存しました（Drive接続時に送られます）'), 3600);
+  toast(isFriendMode()? 'リクエストをこの端末に保存しました（通常表示ではまだ送信されません）' : ((getValidToken() || relayReady())? '登録を依頼しました（完了まで数十分かかることがあります）' : '送信待ちに保存しました（Drive接続時に送られます）'), 3600);
   if(settingsPanel==='request') renderRequestList();
   if(source==='search') renderListBody();
   return true;
@@ -30381,7 +30369,7 @@ function requestWorks(){
   const item = { id:'rq'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), kind:'works', artist_id:a.id, name:a.name, dataset:DS, requested_at:new Date().toISOString(), status:'pending' };
   const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
   flushArtistRequests();
-  toast(isFriendMode()? 'リクエストをこの端末に保存しました（友人モードではまだ送信されません）' : ((getValidToken() || relayReady())? '情報をリクエストしました（優先的に探します）' : '送信待ちに保存しました（接続時に送られます）'), 3600);
+  toast(isFriendMode()? 'リクエストをこの端末に保存しました（通常表示ではまだ送信されません）' : ((getValidToken() || relayReady())? '情報をリクエストしました（優先的に探します）' : '送信待ちに保存しました（接続時に送られます）'), 3600);
 }
 /* v5.65.0: deregistration request — the quiet button at the very
    bottom of the detail page (his order, 2026-11-18). Same
@@ -30434,7 +30422,7 @@ function requestCollect(section){
   const ob = reqOutbox(); ob.push(item); reqSaveOutbox(ob);
   flushArtistRequests();
   collectReqSyncUI(a, section);
-  toast(isFriendMode()? 'リクエストをこの端末に保存しました（友人モードではまだ送信されません）' : ((getValidToken() || relayReady())? (COLLECT_LABELS[section] || section)+'の回収をリクエストしました（優先的に調べます）' : '送信待ちに保存しました（接続時に送られます）'), 3600);
+  toast(isFriendMode()? 'リクエストをこの端末に保存しました（通常表示ではまだ送信されません）' : ((getValidToken() || relayReady())? (COLLECT_LABELS[section] || section)+'の回収をリクエストしました（優先的に調べます）' : '送信待ちに保存しました（接続時に送られます）'), 3600);
 }
 function removeReqItemFor(a){
   if(!a) return null;
@@ -31119,7 +31107,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.295'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.296'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -31495,13 +31483,13 @@ function renderSettingsMain(){
   /* v5.82.291: mode switch + friend-mode settings strip */
   const fmRow = document.createElement('button');
   fmRow.className = 'pillrow'; fmRow.id = 'fmModeRow';
-  fmRow.innerHTML = '<span class="ic"></span><span class="lb">表示モード</span><span>' + (isFriendMode()? '友人モード': '自分モード') + '</span><span class="chev">›</span>';
+  fmRow.innerHTML = '<span class="ic"></span><span class="lb">開発者モード</span><span>' + (isFriendMode()? '通常表示': '開発者モード') + '</span><span class="chev">›</span>';
   fmRow.onclick = () => fmToggleMode();
   m.insertBefore(fmRow, m.children[1] || null);
   if(!isFriendMode()){
     const fmKeyRow = document.createElement('button');
     fmKeyRow.className = 'pillrow'; fmKeyRow.id = 'fmKeyRow';
-    fmKeyRow.innerHTML = '<span class="ic"></span><span class="lb">自分モードの鍵</span><span>' + (fmKeySet()? '設定済み': '未設定') + '</span><span class="chev">›</span>';
+    fmKeyRow.innerHTML = '<span class="ic"></span><span class="lb">開発者モードの鍵</span><span>' + (fmKeySet()? '設定済み': '未設定') + '</span><span class="chev">›</span>';
     fmKeyRow.onclick = () => fmKeySettingsTap();
     m.insertBefore(fmKeyRow, fmRow.nextSibling || null);
   }
