@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.289">
+<meta name="app-version" content="5.82.290">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -17407,7 +17407,8 @@ function searchSnipHTML(a){
   const q = (state.query || '').trim();
   if(!q || !queryToks().length) return '';
   const lq = q.toLowerCase();
-  const nameHit = [a.name, a.name_latin, a.name_kana, a.name_native].concat(Array.isArray(a.aliases)? a.aliases: []).some(x=> x && String(x).toLowerCase().includes(lq));
+  const nq = normSearch(q);
+  const nameHit = [a.name, a.name_latin, a.name_kana, a.name_native].concat(Array.isArray(a.aliases)? a.aliases: []).some(x=> x && normSearch(x).includes(nq));
   if(nameHit) return '';
   const fields = [];
   if(a.relation) fields.push(a.relation);
@@ -17746,14 +17747,27 @@ function subName(a){
    artists and records whose primary already is the kana form
    never reach the swap branch, so they get no line. */
 function isKanaOnly(s){ return /^[ぁ-んァ-ヶー・\s]+$/.test(s); }
+/* v5.82.290 (his call, 2026-12-17): furigana script rule — a
+   non-kanji name's reading is katakana, a kanji name's reading
+   is hiragana, a katakana+kanji mixed name keeps its stored
+   mixed form. Applied at display time too, so a device still
+   holding pre-unification data shows the unified script. The
+   canonical data was unified the same day (artists 15 to
+   katakana / 76 back to hiragana, makers 114 to katakana). */
+function furiScript(name, kana){
+  const nm = String(name || ''), k = String(kana || '');
+  if(!/[㐀-鿿々]/.test(nm)) return k.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  if(/[ァ-ヶ]/.test(nm)) return k;
+  return k.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+}
 function kanaName(a){
   if(!a) return '';
   const pri = dispName(a);
   if(pri === String(a.name || '')) return '';
   const k = String(a.name_kana || '').trim();
-  if(k && k !== pri && isKanaOnly(k)) return k;
+  if(k && k !== pri && isKanaOnly(k)) return furiScript(a.name, k);
   const n = String(a.name || '').trim();
-  if(n && n !== pri && isKanaOnly(n)) return n;
+  if(n && n !== pri && isKanaOnly(n)) return furiScript(a.name, n);
   return '';
 }
 /* v5.63.0: the detail header's name line. In the swap cases
@@ -30865,7 +30879,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.289'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.290'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -32072,8 +32086,11 @@ function xMakerRolesAll(d){
 }
 function xMakerMatch(m, query){
   if(!query) return true;
-  const hay = (m.name + ' ' + (m.name_kana || '') + ' ' + (m.name_latin || '') + ' ' + (m.name_native || '') + ' ' + (m.section || '') + ' ' + (m.field || '') + ' ' + (m.roles || []).join(' ') + ' ' + (m.tags || []).join(' ') + ' ' + (m.key_moves || '') + ' ' + (m.coined_terms || []).map(t => t.term).join(' ')).toLowerCase();
-  return query.split(/\s+/).every(tok => hay.includes(tok));
+  /* v5.82.290: same normSearch folding as the artist search, so
+     a hiragana query still hits the now-katakana readings (and
+     vice versa) instead of the old lowercase-only match. */
+  const hay = normSearch(m.name + ' ' + (m.name_kana || '') + ' ' + (m.name_latin || '') + ' ' + (m.name_native || '') + ' ' + (m.section || '') + ' ' + (m.field || '') + ' ' + (m.roles || []).join(' ') + ' ' + (m.tags || []).join(' ') + ' ' + (m.key_moves || '') + ' ' + (m.coined_terms || []).map(t => t.term).join(' '));
+  return query.split(/\s+/).map(normSearch).filter(Boolean).every(tok => hay.includes(tok));
 }
 function xMakerPass(m){
   if(xMakerSel.bunrui.size && !xMakerSel.bunrui.has(m.section)) return false;
