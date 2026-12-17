@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.294">
+<meta name="app-version" content="5.82.295">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -2615,6 +2615,18 @@ body.friendmode #pillnav #pnTimeline, body.friendmode #pillnav #pnSize{display:f
 #fmstart .fmsub{font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.3em; color:var(--accent); margin-bottom:34px;}
 #fmstart button{width:min(320px,86vw); min-height:58px; border-radius:999px; border:1px solid var(--lineStrong); background:var(--bg2); color:var(--text); font-family:var(--sans); font-size:17px; letter-spacing:.12em; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
 #fmstart button.fmown{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700;}
+#fmstart button .fmlock{font-size:12px; letter-spacing:.2em; margin-left:10px; opacity:.75;}
+/* v5.82.295: owner-mode key pad */
+#fmkey{position:fixed; inset:0; z-index:210; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; box-sizing:border-box; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
+#fmkey .fmkttl{font-family:var(--sans); font-size:17px; font-weight:700; letter-spacing:.14em; color:var(--text);}
+#fmkey .fmksub{font-family:var(--sans); font-size:12px; letter-spacing:.08em; color:var(--muted, #9a8f7d); min-height:16px;}
+#fmkey .fmkdots{font-size:22px; letter-spacing:.5em; color:var(--accent); min-height:30px; padding-left:.5em;}
+#fmkey .fmkpad{display:grid; grid-template-columns:repeat(3,72px); gap:12px;}
+#fmkey .fmkpad button{height:60px; border-radius:999px; border:1px solid var(--lineStrong); background:var(--bg2); color:var(--text); font-family:var(--sans); font-size:20px; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
+#fmkey .fmkrow{display:flex; gap:12px;}
+#fmkey .fmkrow button{min-width:132px; min-height:50px; border-radius:999px; border:1px solid var(--lineStrong); background:var(--bg2); color:var(--text); font-family:var(--sans); font-size:15px; letter-spacing:.1em; cursor:pointer; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;}
+#fmkey .fmkrow button.fmok{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:700;}
+#fmkey .fmkrow button:disabled{opacity:.35;}
 /* bottom pill navigation (ported from diary #pillnav: fixed height, glass, sliding indicator) */
 #pillnav{position:fixed; pointer-events:auto; left:0; right:0; margin-left:auto; margin-right:auto; z-index:40; bottom:calc(env(safe-area-inset-bottom, 0px) + 10px); width:calc(100vw - 92px); max-width:430px; height:56px; display:flex; gap:0; padding:3px; box-sizing:border-box; font-family:var(--sans); background:var(--nav); border:1px solid var(--line); border:1px solid color-mix(in srgb, var(--text) 13%, transparent); border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.10), inset 0 -8px 16px rgba(255,255,255,.03);}
 /* v2.28: the pill is centred WITHOUT a transform (left/right 0 + auto
@@ -3730,42 +3742,148 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 'use strict';
 
 /* v5.82.291: start screen + friend mode (his order 2026-12-17).
-   First launch asks 自分モード / 友人モード. Only 自分モード is
-   stored on the device (v5.82.294, his device report: reopening
-   the app started in friend mode) — 友人モード lasts for that
-   launch only, so a reopen lands on stored 自分モード or the
-   start screen. ?mode=friend (the link handed to a friend) is
-   likewise never stored; ?mode=owner stores 自分モード. A stored
-   'friend' left by .291-.293 is discarded at boot.
+   The chosen mode is stored on the device and a reopen starts in
+   the same mode (v5.82.295, his order: keep the remembering and
+   lock the 自分モード entrance instead). Entering 自分モード —
+   start-screen button, settings switch, ?mode=owner — asks for
+   the owner key (4-8 digit PIN, set in settings, stored hashed)
+   when one is set; with no key set it opens freely so the first
+   setup cannot lock him out. 友人モード entry needs no key.
    Friend mode is display-only stripping for now — data delivery
    (snapshot vs read-only key) is undecided; every write path is
    blocked in friend mode regardless. */
 const FM_LS = 'zukan.appMode.v1';
+const FM_KEY_LS = 'zukan.ownerKey.v1';
 let FM_MODE = null;
+let FM_PENDING_OWNER = false;
+function fmKeyHashStored(){ try{ return localStorage.getItem(FM_KEY_LS) || ''; }catch(e){ return ''; } }
+function fmKeySet(){ return !!fmKeyHashStored(); }
 try{
   const fmQ = new URLSearchParams(location.search).get('mode');
-  if(fmQ === 'friend'){ FM_MODE = 'friend'; }
-  else if(fmQ === 'owner'){ FM_MODE = 'owner'; localStorage.setItem(FM_LS, 'owner'); }
+  if(fmQ === 'friend'){ FM_MODE = 'friend'; localStorage.setItem(FM_LS, 'friend'); }
+  else if(fmQ === 'owner'){
+    if(fmKeySet()){ FM_PENDING_OWNER = true; }
+    else{ FM_MODE = 'owner'; localStorage.setItem(FM_LS, 'owner'); }
+  }
   else{
     const fmSaved = localStorage.getItem(FM_LS);
-    if(fmSaved === 'owner') FM_MODE = 'owner';
+    if(fmSaved === 'owner' || fmSaved === 'friend') FM_MODE = fmSaved;
     else if(fmSaved) localStorage.removeItem(FM_LS);
   }
 }catch(e){}
 function isFriendMode(){ return FM_MODE === 'friend'; }
+async function fmHashKey(pin){
+  const txt = 'arcanum-owner-key:' + pin;
+  try{
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for(let i = 0; i < txt.length; i++){ h1 = Math.imul(h1 ^ txt.charCodeAt(i), 0x01000193) >>> 0; h2 = Math.imul(h2 + txt.charCodeAt(i), 31) >>> 0; }
+    return 'fnv' + h1.toString(16) + h2.toString(16);
+  }
+}
+/* Key pad overlay. purpose: 'enter' (unlock 自分モード),
+   'set-current' -> 'set-new' -> 'set-confirm' (settings). */
+let FM_KEY_STATE = null;
+function fmKeyPadHTML(title, sub){
+  let pad = '';
+  ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k => {
+    if(k === '') pad += '<span></span>';
+    else if(k === 'del') pad += '<button onclick="fmKeyTap(\'del\')" aria-label="1文字消す">⌫</button>';
+    else pad += '<button onclick="fmKeyTap(\'' + k + '\')">' + k + '</button>';
+  });
+  return '<div class="fmkttl">' + title + '</div><div class="fmksub" id="fmksub">' + sub + '</div>'
+    + '<div class="fmkdots" id="fmkdots"></div><div class="fmkpad">' + pad + '</div>'
+    + '<div class="fmkrow"><button onclick="fmKeyCancel()">やめる</button>'
+    + '<button class="fmok" id="fmkok" onclick="fmKeyOk()" disabled>' + (FM_KEY_STATE && FM_KEY_STATE.purpose === 'enter'? '開く': '決定') + '</button></div>';
+}
+function fmOpenKeyPad(purpose){
+  fmCloseKeyPad();
+  FM_KEY_STATE = { purpose: purpose, pin: '', firstPin: '' };
+  const el = document.createElement('div');
+  el.id = 'fmkey';
+  el.innerHTML = fmKeyPadHTML(
+    purpose === 'enter'? '自分モードの鍵': '自分モードの鍵の設定',
+    purpose === 'enter'? '暗証番号を入力してください'
+      : purpose === 'set-current'? '今の暗証番号を入力してください'
+      : '新しい暗証番号（数字4〜8桁）を入力してください');
+  document.body.appendChild(el);
+  fmKeyRender();
+}
+function fmCloseKeyPad(){
+  const el = document.getElementById('fmkey'); if(el) el.remove();
+  FM_KEY_STATE = null;
+}
+function fmKeyRender(){
+  if(!FM_KEY_STATE) return;
+  const d = document.getElementById('fmkdots');
+  if(d) d.textContent = '●'.repeat(FM_KEY_STATE.pin.length);
+  const ok = document.getElementById('fmkok');
+  if(ok) ok.disabled = FM_KEY_STATE.pin.length < 4;
+}
+function fmKeyTap(k){
+  if(!FM_KEY_STATE) return;
+  if(k === 'del') FM_KEY_STATE.pin = FM_KEY_STATE.pin.slice(0, -1);
+  else if(FM_KEY_STATE.pin.length < 8) FM_KEY_STATE.pin += k;
+  fmKeyRender();
+}
+function fmKeyCancel(){ fmCloseKeyPad(); }
+function fmKeyMsg(msg){
+  const s = document.getElementById('fmksub'); if(s) s.textContent = msg;
+  if(FM_KEY_STATE) FM_KEY_STATE.pin = '';
+  fmKeyRender();
+}
+async function fmKeyOk(){
+  if(!FM_KEY_STATE || FM_KEY_STATE.pin.length < 4) return;
+  const st = FM_KEY_STATE, pin = st.pin;
+  if(st.purpose === 'enter' || st.purpose === 'set-current'){
+    const h = await fmHashKey(pin);
+    if(h !== fmKeyHashStored()){ fmKeyMsg('鍵が違います'); return; }
+    if(st.purpose === 'enter'){ fmCloseKeyPad(); fmChoose('owner'); return; }
+    st.purpose = 'set-new'; st.pin = '';
+    const t = document.querySelector('#fmkey .fmkttl'); if(t) t.textContent = '自分モードの鍵の設定';
+    fmKeyMsg('新しい暗証番号（数字4〜8桁）を入力してください');
+    return;
+  }
+  if(st.purpose === 'set-new'){
+    st.firstPin = pin; st.purpose = 'set-confirm'; st.pin = '';
+    fmKeyMsg('確認のため、もう一度入力してください');
+    return;
+  }
+  if(st.purpose === 'set-confirm'){
+    if(pin !== st.firstPin){
+      st.purpose = 'set-new'; st.firstPin = ''; st.pin = '';
+      fmKeyMsg('一致しませんでした。新しい暗証番号を入力してください');
+      return;
+    }
+    const h = await fmHashKey(pin);
+    try{ localStorage.setItem(FM_KEY_LS, h); }catch(e){}
+    fmCloseKeyPad();
+    try{ toast('自分モードの鍵を設定しました'); }catch(e){}
+    try{ if(typeof view !== 'undefined' && view === 'settings') renderSettings(); }catch(e){}
+  }
+}
+function fmEnterOwner(){
+  if(fmKeySet()) fmOpenKeyPad('enter');
+  else fmChoose('owner');
+}
+function fmKeySettingsTap(){
+  fmOpenKeyPad(fmKeySet()? 'set-current': 'set-new');
+}
 const FM_HIDDEN_TABS = ['process','relations','prices','evaluation','persona'];
 const FM_HIDDEN_VIEWS = ['makers','makerdetail','materials','biz','bizch','bizp'];
 function fmApplyBody(){ if(document.body) document.body.classList.toggle('friendmode', isFriendMode()); }
 function fmChoose(m){
   FM_MODE = m;
-  /* v5.82.294: only 自分モード is stored; choosing 友人モード
-     leaves any stored 自分モード untouched for the next launch. */
-  try{ if(m === 'owner') localStorage.setItem(FM_LS, 'owner'); }catch(e){}
+  /* v5.82.295: both modes are stored; a reopen starts in the
+     same mode. The owner key guards entering 自分モード. */
+  try{ localStorage.setItem(FM_LS, m); }catch(e){}
   fmApplyBody();
   const st = document.getElementById('fmstart'); if(st) st.remove();
   fmAfterModeChange();
 }
-function fmToggleMode(){ fmChoose(isFriendMode()? 'owner': 'friend'); }
+function fmToggleMode(){ if(isFriendMode()) fmEnterOwner(); else fmChoose('friend'); }
 function fmAfterModeChange(){
   try{ closeHub(); }catch(e){}
   try{ FAVS_MEM = null; FAVS_SRC = undefined; }catch(e){}
@@ -3783,9 +3901,10 @@ if(!FM_MODE && document.body){
   const fmStart = document.createElement('div');
   fmStart.id = 'fmstart';
   fmStart.innerHTML = '<div class="fmlogo">Arcanum</div><div class="fmsub">ART ATLAS</div>'
-    + '<button class="fmown" onclick="fmChoose(\'owner\')">自分モード</button>'
+    + '<button class="fmown" onclick="fmEnterOwner()">自分モード' + (fmKeySet()? '<span class="fmlock">鍵</span>': '') + '</button>'
     + '<button onclick="fmChoose(\'friend\')">友人モード</button>';
   document.body.appendChild(fmStart);
+  if(FM_PENDING_OWNER) fmOpenKeyPad('enter');
 }
 const CFG_ARTISTS = {"appName": "作家図鑑", "kind": "artists", "dataFile": "artists.json", "prefix": "zukanArtists.", "facets": true, "exsort": true, "seedUrl": null};
 const CFG_DESIGNERS = {"appName": "デザイナー図鑑", "kind": "designers", "dataFile": "designers.json", "prefix": "zukanDesigners.", "facets": true, "exsort": false, "seedUrl": "../designers/seed.json"};
@@ -31000,7 +31119,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.294'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.295'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -31379,6 +31498,13 @@ function renderSettingsMain(){
   fmRow.innerHTML = '<span class="ic"></span><span class="lb">表示モード</span><span>' + (isFriendMode()? '友人モード': '自分モード') + '</span><span class="chev">›</span>';
   fmRow.onclick = () => fmToggleMode();
   m.insertBefore(fmRow, m.children[1] || null);
+  if(!isFriendMode()){
+    const fmKeyRow = document.createElement('button');
+    fmKeyRow.className = 'pillrow'; fmKeyRow.id = 'fmKeyRow';
+    fmKeyRow.innerHTML = '<span class="ic"></span><span class="lb">自分モードの鍵</span><span>' + (fmKeySet()? '設定済み': '未設定') + '</span><span class="chev">›</span>';
+    fmKeyRow.onclick = () => fmKeySettingsTap();
+    m.insertBefore(fmKeyRow, fmRow.nextSibling || null);
+  }
   if(isFriendMode()){
     m.querySelectorAll('button').forEach(b => {
       const oc = b.getAttribute('onclick') || '';
