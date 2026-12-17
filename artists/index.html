@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.293">
+<meta name="app-version" content="5.82.294">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3730,9 +3730,13 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
 'use strict';
 
 /* v5.82.291: start screen + friend mode (his order 2026-12-17).
-   First launch asks 自分モード / 友人モード; the choice is stored
-   on the device and the start screen never returns. ?mode=friend
-   (the link handed to a friend) and ?mode=owner set it directly.
+   First launch asks 自分モード / 友人モード. Only 自分モード is
+   stored on the device (v5.82.294, his device report: reopening
+   the app started in friend mode) — 友人モード lasts for that
+   launch only, so a reopen lands on stored 自分モード or the
+   start screen. ?mode=friend (the link handed to a friend) is
+   likewise never stored; ?mode=owner stores 自分モード. A stored
+   'friend' left by .291-.293 is discarded at boot.
    Friend mode is display-only stripping for now — data delivery
    (snapshot vs read-only key) is undecided; every write path is
    blocked in friend mode regardless. */
@@ -3740,8 +3744,13 @@ const FM_LS = 'zukan.appMode.v1';
 let FM_MODE = null;
 try{
   const fmQ = new URLSearchParams(location.search).get('mode');
-  if(fmQ === 'friend' || fmQ === 'owner'){ FM_MODE = fmQ; localStorage.setItem(FM_LS, fmQ); }
-  else FM_MODE = localStorage.getItem(FM_LS);
+  if(fmQ === 'friend'){ FM_MODE = 'friend'; }
+  else if(fmQ === 'owner'){ FM_MODE = 'owner'; localStorage.setItem(FM_LS, 'owner'); }
+  else{
+    const fmSaved = localStorage.getItem(FM_LS);
+    if(fmSaved === 'owner') FM_MODE = 'owner';
+    else if(fmSaved) localStorage.removeItem(FM_LS);
+  }
 }catch(e){}
 function isFriendMode(){ return FM_MODE === 'friend'; }
 const FM_HIDDEN_TABS = ['process','relations','prices','evaluation','persona'];
@@ -3749,7 +3758,9 @@ const FM_HIDDEN_VIEWS = ['makers','makerdetail','materials','biz','bizch','bizp'
 function fmApplyBody(){ if(document.body) document.body.classList.toggle('friendmode', isFriendMode()); }
 function fmChoose(m){
   FM_MODE = m;
-  try{ localStorage.setItem(FM_LS, m); }catch(e){}
+  /* v5.82.294: only 自分モード is stored; choosing 友人モード
+     leaves any stored 自分モード untouched for the next launch. */
+  try{ if(m === 'owner') localStorage.setItem(FM_LS, 'owner'); }catch(e){}
   fmApplyBody();
   const st = document.getElementById('fmstart'); if(st) st.remove();
   fmAfterModeChange();
@@ -30989,7 +31000,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.293'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.294'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
