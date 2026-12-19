@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.308">
+<meta name="app-version" content="5.82.309">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3826,7 +3826,6 @@ const FM_KEY_LS = 'zukan.ownerKey.v1';
 let FM_MODE = null;
 let FM_PENDING_OWNER = false;
 function fmKeyHashStored(){ try{ return localStorage.getItem(FM_KEY_LS) || ''; }catch(e){ return ''; } }
-function fmKeySet(){ return !!fmKeyHashStored(); }
 /* v5.82.297: a default owner password (his order 2026-12-17) is
    baked in as a SHA-256 hash, so entering 開発者モード always
    asks for the password from the start — the old "no key set,
@@ -3856,8 +3855,8 @@ async function fmHashKey(pin){
     return 'fnv' + h1.toString(16) + h2.toString(16);
   }
 }
-/* Key pad overlay. purpose: 'enter' (unlock 自分モード),
-   'set-current' -> 'set-new' -> 'set-confirm' (settings). */
+/* Key pad overlay. purpose: 'enter' only (unlock developer mode);
+   the key-change flow was removed in v5.82.309 (his order). */
 let FM_KEY_STATE = null;
 
 /* v5.82.298 (his order 2026-12-17 23:10 「damplowの電卓と音を
@@ -4060,14 +4059,10 @@ function fmKeyPadHTML(title, sub){
 }
 function fmOpenKeyPad(purpose){
   fmCloseKeyPad();
-  FM_KEY_STATE = { purpose: purpose, pin: '', firstPin: '' };
+  FM_KEY_STATE = { purpose: purpose, pin: '' };
   const el = document.createElement('div');
   el.id = 'fmkey';
-  el.innerHTML = fmKeyPadHTML(
-    purpose === 'enter'? '開発者モードの鍵': '開発者モードの鍵の設定',
-    purpose === 'enter'? '暗証番号を入力してください'
-      : purpose === 'set-current'? '今の暗証番号を入力してください'
-      : '新しい暗証番号（数字4〜8桁）を入力してください');
+  el.innerHTML = fmKeyPadHTML('開発者モードの鍵', '暗証番号を入力してください');
   document.body.appendChild(el);
   try{ if(sndEnabled()){ sndCtx(); fmLoadRegister(); fmLoadShotgun(); fmLoadCat(); } }catch(e){}
   fmKeyRender();
@@ -4100,36 +4095,11 @@ function fmKeyMsg(msg){
 }
 async function fmKeyOk(){
   if(!FM_KEY_STATE || FM_KEY_STATE.pin.length < 4) return;
-  const st = FM_KEY_STATE, pin = st.pin;
-  if(st.purpose === 'enter' || st.purpose === 'set-current'){
-    const h = await fmHashKey(pin);
-    if(h !== fmKeyHashEffective()){ fmShowCat(); fmKeyMsg('鍵が違います'); return; }
-    if(st.purpose === 'enter'){ fmPlayShotgun(); fmCloseKeyPad(); fmChoose('owner'); return; }
-    st.purpose = 'set-new'; st.pin = '';
-    const t = document.querySelector('#fmkey .fmkttl'); if(t) t.textContent = '開発者モードの鍵の設定';
-    fmKeyMsg('新しい暗証番号（数字4〜8桁）を入力してください');
-    return;
-  }
-  if(st.purpose === 'set-new'){
-    st.firstPin = pin; st.purpose = 'set-confirm'; st.pin = '';
-    fmKeyMsg('確認のため、もう一度入力してください');
-    return;
-  }
-  if(st.purpose === 'set-confirm'){
-    if(pin !== st.firstPin){
-      fmShowCat(); st.purpose = 'set-new'; st.firstPin = ''; st.pin = '';
-      fmKeyMsg('一致しませんでした。新しい暗証番号を入力してください');
-      return;
-    }
-    const h = await fmHashKey(pin);
-    try{ localStorage.setItem(FM_KEY_LS, h); }catch(e){}
-    fmPlayShotgun(); fmCloseKeyPad();
-    try{ toast('開発者モードの鍵を設定しました'); }catch(e){}
-    try{ if(typeof view !== 'undefined' && view === 'settings') renderSettings(); }catch(e){}
-  }
+  const h = await fmHashKey(FM_KEY_STATE.pin);
+  if(h !== fmKeyHashEffective()){ fmShowCat(); fmKeyMsg('鍵が違います'); return; }
+  fmPlayShotgun(); fmCloseKeyPad(); fmChoose('owner');
 }
 function fmEnterOwner(){ fmOpenKeyPad('enter'); }
-function fmKeySettingsTap(){ fmOpenKeyPad('set-current'); }
 const FM_HIDDEN_TABS = ['process','relations','prices','evaluation','persona'];
 const FM_HIDDEN_VIEWS = ['makers','makerdetail','materials','biz','bizch','bizp'];
 function fmApplyBody(){ if(document.body) document.body.classList.toggle('friendmode', isFriendMode()); }
@@ -31551,7 +31521,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.308'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.309'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -31927,18 +31897,11 @@ function renderSettingsMain(){
   /* v5.82.291: mode switch + friend-mode settings strip */
   const fmRow = document.createElement('button');
   fmRow.className = 'pillrow'; fmRow.id = 'fmModeRow';
-  fmRow.innerHTML = '<span class="ic"></span><span class="lb">開発者モード</span><span>' + (isFriendMode()? '通常表示': '開発者モード') + '</span><span class="chev">›</span>';
+  /* v5.82.309 (his order 2026-12-20): Damplow form - label names
+     where the tap goes, right side names the current state; the
+     key row above it is gone. */
+  fmRow.innerHTML = '<span class="ic">'+SICON.db+'</span><span class="lb">' + (isFriendMode()? '開発者モード': '公開モード') + '</span><span style="color:var(--muted)">' + (isFriendMode()? '通常表示': '開発者モード中') + '</span><span class="chev">›</span>';
   fmRow.onclick = () => fmToggleMode();
-  /* v5.82.297: the 開発者モード row sits at the very bottom of
-     settings (his order 2026-12-17); the key row, owner-only,
-     goes just above it. */
-  if(!isFriendMode()){
-    const fmKeyRow = document.createElement('button');
-    fmKeyRow.className = 'pillrow'; fmKeyRow.id = 'fmKeyRow';
-    fmKeyRow.innerHTML = '<span class="ic"></span><span class="lb">開発者モードの鍵</span><span>' + (fmKeySet()? '変更済み': '既定') + '</span><span class="chev">›</span>';
-    fmKeyRow.onclick = () => fmKeySettingsTap();
-    m.appendChild(fmKeyRow);
-  }
   m.appendChild(fmRow);
   if(isFriendMode()){
     m.querySelectorAll('button').forEach(b => {
