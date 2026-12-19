@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.303">
+<meta name="app-version" content="5.82.304">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1604,7 +1604,14 @@ h3.subhead:first-child{margin-top:8px;}
 .tagline{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;}
 .tagline span{border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 11px; font-size:12.5px;}
 /* viewer */
-#viewer{position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; justify-content:center;}
+/* v5.82.304 (his device note 2026-12-19 18:34: ピルタブって移動したっけ？
+   下に固定だった気がする。以前から変えないで欲しいこの辺のフォーマット):
+   the bottom bar is FIXED at the screen bottom, as it always was — .303
+   centred the whole column and floated the bar up. Standing format, do
+   not change: .vbar sits at the bottom (margin-top:auto below), and the
+   photo/caption/play group centres in the area above it (the two auto
+   margins share the free space equally). */
+#viewer{position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; justify-content:flex-start;}
 /* v2.52: manual thumbnail button, top-right of the viewer (the
    user's own placement). .on = this work IS the thumbnail. */
 #vthumb{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 10px); right:12px; z-index:6; min-height:40px; padding:8px 16px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--text); font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.04em;}
@@ -1623,7 +1630,7 @@ h3.subhead:first-child{margin-top:8px;}
    caption / play / bar) centres as one group on screen — the photo
    sits in the middle like every other work, with the caption still
    right under it (8px). 68dvh stays as the cap / pre-load height. */
-#viewer .vimg{flex:0 1 auto; height:68dvh; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; perspective:1300px;}
+#viewer .vimg{flex:0 1 auto; height:68dvh; min-height:0; margin-top:auto; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; perspective:1300px;}
 @media (orientation:landscape){ #viewer .vimg{height:54dvh;} }
 /* v27.8: page turn — the current work sits on .vpage (hinged at its
    left edge for 次, right edge for 前); the neighbour's preloaded
@@ -1689,7 +1696,8 @@ h3.subhead:first-child{margin-top:8px;}
 #viewer .vcap.vscrollable{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent);}
 #viewer .vcap.vscrollable.vcapend{-webkit-mask-image:none; mask-image:none;}
 #viewer .vdeep{flex:none; text-align:center; color:var(--muted); font-size:11px; letter-spacing:.05em; padding:0 16px 6px; font-family:var(--sans);}
-#viewer .vbar{flex:none; display:flex; justify-content:space-between; align-items:center; padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
+/* v5.82.304: bottom bar fixed at the screen bottom (standing format) */
+#viewer .vbar{flex:none; margin-top:auto; display:flex; justify-content:space-between; align-items:center; padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
 #viewer .vbar button{background:none; border:1px solid var(--lineStrong); color:var(--text); padding:8px 18px; font-size:15px; border-radius:999px; min-height:48px;}
 #viewer .vcount{color:var(--muted); font-size:13px;}
 /* exhibitions */
@@ -31396,7 +31404,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.303'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.304'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
