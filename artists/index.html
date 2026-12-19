@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.301">
+<meta name="app-version" content="5.82.302">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1604,7 +1604,7 @@ h3.subhead:first-child{margin-top:8px;}
 .tagline{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;}
 .tagline span{border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 11px; font-size:12.5px;}
 /* viewer */
-#viewer{position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column;}
+#viewer{position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; justify-content:center;}
 /* v2.52: manual thumbnail button, top-right of the viewer (the
    user's own placement). .on = this work IS the thumbnail. */
 #vthumb{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 10px); right:12px; z-index:6; min-height:40px; padding:8px 16px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--text); font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.04em;}
@@ -1615,13 +1615,20 @@ h3.subhead:first-child{margin-top:8px;}
    every page that can navigate onward carries a back button. */
 #vback{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 10px); left:12px; z-index:6; min-height:40px; padding:8px 16px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--text); font-family:var(--sans); font-size:13.5px; font-weight:600; letter-spacing:.04em;}
 #viewer.open{display:flex;}
-#viewer .vimg{flex:1 1 auto; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; perspective:1300px;}
+/* v5.82.302 (his device note 2026-12-19): the photo sat too high
+   with a dead gap before the caption. The stage is now a capped
+   band and the whole column (photo / caption / play / bar) is
+   centred as one group; inside the band the plate rests at the
+   BOTTOM, right above the caption. Portrait plates fill the band
+   exactly as before. */
+#viewer .vimg{flex:0 1 auto; height:68dvh; min-height:0; position:relative; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; touch-action:none; perspective:1300px;}
+@media (orientation:landscape){ #viewer .vimg{height:54dvh;} }
 /* v27.8: page turn — the current work sits on .vpage (hinged at its
    left edge for 次, right edge for 前); the neighbour's preloaded
    plate waits on .vunder beneath it. The zoom transform keeps living
    on .vstage inside the page, so the two never fight. */
 #viewer .vpage{position:absolute; inset:0; z-index:2; background:var(--bg); will-change:transform; backface-visibility:hidden;}
-#viewer .vunder{position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center;}
+#viewer .vunder{position:absolute; inset:0; z-index:1; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; box-sizing:border-box;}
 #viewer .vunder img{max-width:100%; max-height:100%; object-fit:contain;}
 #viewer .vshade{position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:linear-gradient(90deg, rgba(10,8,6,0) 30%, rgba(10,8,6,.5));}
 /* v29.0: paper, not a board (his words: 板を剥がしてるみたい).
@@ -1652,20 +1659,33 @@ h3.subhead:first-child{margin-top:8px;}
    form, gold accent, no copy callout. */
 #viewer .vvidplay{display:flex; align-items:center; justify-content:center; gap:8px; margin:10px auto 2px; min-height:48px; padding:10px 26px; border-radius:999px; border:1px solid var(--gold); background:none; color:var(--gold); font-family:var(--sans); font-size:14px; font-weight:700; letter-spacing:.08em; cursor:pointer; -webkit-touch-callout:none; user-select:none;}
 #viewer .vvidplay:active{background:color-mix(in srgb, var(--gold) 16%, transparent);}
-#viewer .vstage video.vvidfile{width:100%; height:100%; object-fit:contain; background:#000;}
+#viewer .vstage video.vvidfile{width:100%; height:100%; object-fit:contain; object-position:bottom; background:#000;}
+/* v5.82.302: minimal video chrome — one thin seek line under the
+   plate, tap the picture to play/pause. No Drive preview UI. */
+#viewer .vvidseek{display:flex; align-items:center; gap:10px; max-width:560px; margin:8px auto 2px;}
+#viewer .vvidseek input[type=range]{flex:1 1 auto; -webkit-appearance:none; appearance:none; height:3px; border-radius:2px; background:var(--lineStrong); outline:none;}
+#viewer .vvidseek input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--gold); border:none;}
+#viewer .vvidseek .vvidtime{color:var(--muted); font-size:11px; font-family:var(--sans); min-width:64px; text-align:right; font-variant-numeric:tabular-nums;}
 /* v32.17.2: the video login helper's styles are retired with
    the helper itself (see renderViewerVideo). */
 /* v2.82: the zoom stage — pinch/pan transforms apply here, inside
    the frame, so the viewer chrome never moves. */
-#viewer .vstage{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; will-change:transform;}
+#viewer .vstage{position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; box-sizing:border-box; will-change:transform;}
 #viewer .vstage.vsnap{transition:transform .25s cubic-bezier(.32,.72,.24,1);}
 #viewer .vimg img{max-width:100%; max-height:100%; object-fit:contain;}
-#viewer .vimg img.vup{position:absolute; inset:0; margin:auto; opacity:0; transition:opacity .18s ease;}
+#viewer .vimg img.vup{position:absolute; left:0; right:0; bottom:8px; top:auto; margin:0 auto; max-height:calc(100% - 8px); opacity:0; transition:opacity .18s ease;}
 #viewer .vimg img.vup.on{opacity:1;}
 #viewer .vimg .noimg{color:var(--muted); font-family:var(--serif); letter-spacing:.2em;}
 /* v2.45: long captions scroll inside their own capped band — they used
    to grow the column until the caption text ran over the button row. */
-#viewer .vcap{flex:none; max-height:24vh; overflow-y:auto; color:var(--text); font-size:14px; padding:10px 16px; line-height:1.6; font-family:var(--serif); white-space:pre-wrap;}
+/* v5.82.302 (his note): the caption band is three lines tall and
+   scrolls inside itself, so a long caption never pushes the play
+   button or the bar away. .vscrollable (set when the text really
+   overflows) fades the bottom edge so the scroll reads at a glance;
+   the fade lifts once scrolled to the end. */
+#viewer .vcap{flex:none; max-height:calc(14px*1.6*3 + 16px); overflow-y:auto; -webkit-overflow-scrolling:touch; color:var(--text); font-size:14px; padding:8px 16px; line-height:1.6; font-family:var(--serif); white-space:pre-wrap; scrollbar-width:thin;}
+#viewer .vcap.vscrollable{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(180deg,#000 calc(100% - 20px),transparent);}
+#viewer .vcap.vscrollable.vcapend{-webkit-mask-image:none; mask-image:none;}
 #viewer .vdeep{flex:none; text-align:center; color:var(--muted); font-size:11px; letter-spacing:.05em; padding:0 16px 6px; font-family:var(--sans);}
 #viewer .vbar{flex:none; display:flex; justify-content:space-between; align-items:center; padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
 #viewer .vbar button{background:none; border:1px solid var(--lineStrong); color:var(--text); padding:8px 18px; font-size:15px; border-radius:999px; min-height:48px;}
@@ -11838,12 +11858,20 @@ if(!v || typeof v !== 'object') return null;
    the app builds the playback addresses from the file id.
    The id is shape-checked here so a bad record can never
    inject markup or an arbitrary address. */
-if(v.platform === 'file' || v.fileId){
+if(v.platform === 'file' || v.fileId || v.media){
 const fid = String(v.fileId || '');
-if(!/^[A-Za-z0-9_-]{10,}$/.test(fid)) return null;
+/* v5.82.302: media = the clip's key in the arcanum-media R2
+   bucket (served by its Worker with CORS + Range). Drive's
+   download address refuses browser fetch (403 with Sec-Fetch
+   headers, measured 2026-12-19) and its preview embed covers
+   the picture with player chrome, so playback reads from R2;
+   the Drive file stays as the held original. Shape-checked. */
+const media = String(v.media || '');
+if(!/^[A-Za-z0-9_-]{10,}$/.test(fid) && !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(media)) return null;
 return {
 platform: 'file',
 fileId: fid,
+media: /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(media)? media: '',
 url: String(v.url || ''),
 channel: String(v.channel || ''),
 official_basis: String(v.official_basis || ''),
@@ -21238,13 +21266,26 @@ const cap = $('pbcap'); if(cap) cap.textContent = '';
    against each other. Unregistered titles stay plain text.
    The caption is built through the placeholder convention, so
    no caption text can inject markup. */
+/* v5.82.302: mark the caption band scrollable (bottom fade) only
+   when the text really overflows its three lines; lift the fade
+   at the end of the scroll. */
+function vcapMark(capEl){
+requestAnimationFrame(()=>{
+if(!capEl.isConnected) return;
+const over = capEl.scrollHeight > capEl.clientHeight + 2;
+capEl.classList.toggle('vscrollable', over);
+capEl.classList.remove('vcapend');
+if(over) capEl.onscroll = ()=>{ capEl.classList.toggle('vcapend', capEl.scrollTop + capEl.clientHeight >= capEl.scrollHeight - 4); };
+else capEl.onscroll = null;
+});
+}
 function viewerCaptionHTML(){
 let capEl = $('vcap'); if(!capEl) return;
 /* v5.82.47: swap in a fresh caption node each render — mutating the old node's innerHTML left its text layer alive for the compositor to blend with the new caption during the turn swap on his iPhone (the doubled-caption frames in his 2026-11-27 recording). A fresh node has no old layer. */
 { const fresh = capEl.cloneNode(false); capEl.replaceWith(fresh); capEl = fresh; }
 const w = viewerWorks[viewerIdx]; const cap = (w && w.caption) || '';
 const a = artistById(viewerArtistId);
-if(!a || (cap.indexOf('《') < 0 && cap.indexOf('『') < 0)){ capEl.textContent = cap; return; }
+if(!a || (cap.indexOf('《') < 0 && cap.indexOf('『') < 0)){ capEl.textContent = cap; vcapMark(capEl); return; }
 const map = intvWorkLinkMap(a);
 const dw = displayWorks(a);
 /* the registered titles often carry a trailing （English） gloss
@@ -21277,6 +21318,7 @@ t = t.replace(/『([^』]+)』/g, linkify('『', '』'));
 let h = esc(t);
 if(subs.length) h = h.replace(/\uE000(\d+)\uE001/g, (m, n)=> subs[+n] || m);
 capEl.innerHTML = h;
+vcapMark(capEl);
 }
 function viewerCapWorkTap(idx){
 const a = artistById(viewerArtistId); if(!a) return;
@@ -21526,14 +21568,86 @@ attempt();
    under the block, kept here. Excerpts say so in the line.
    Moving to another work rebuilds the stage, which stops any
    playing video at once. */
+/* v5.82.302 (his device notes 2026-12-19: the Drive preview
+   player's chrome covered the picture, and playback started
+   slowly). A Drive-held clip is now fetched as a blob — that
+   address answers Access-Control-Allow-Origin: * (measured
+   2026-12-19), so fetch works where cross-origin <video> was
+   refused by Cross-Origin-Resource-Policy: same-site. The fetch
+   starts the moment the detail page opens (only for a work that
+   HAS a clip), so by the time the play pill is tapped the blob
+   is normally ready and playback starts at once, in a plain
+   <video> with no controls chrome: tap the picture to
+   play/pause, one thin seek line below. The clip's own sound
+   plays; no relay key is needed, so the normal view plays it
+   too. The Drive preview embed remains only as a last resort
+   if the fetch itself fails. */
+const vVidCache = {}; /* clip key -> {url, pct, promise} */
+const VVID_MEDIA_BASE = 'https://arcanum-media.absol-lab.workers.dev/v/';
+function vVidKey(v){ return v.media? 'm:' + v.media: 'd:' + v.fileId; }
+function vVidPreload(v){
+const fid = vVidKey(v);
+let e = vVidCache[fid];
+if(e) return e;
+e = vVidCache[fid] = { url:null, pct:0, promise:null };
+/* keep at most three clips in memory */
+const keys = Object.keys(vVidCache);
+if(keys.length > 3) keys.forEach(k=>{ if(k !== fid && vVidCache[k].url){ URL.revokeObjectURL(vVidCache[k].url); delete vVidCache[k]; } });
+e.promise = (async ()=>{
+const r = await fetch(v.media? VVID_MEDIA_BASE + encodeURIComponent(v.media): 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(v.fileId) + '&export=download&confirm=t');
+if(!r.ok) throw new Error('http ' + r.status);
+const total = +r.headers.get('Content-Length') || 0;
+if(!r.body || !r.body.getReader){ const b = await r.blob(); e.pct = 100; e.url = URL.createObjectURL(b); return e.url; }
+const rd = r.body.getReader(); const chunks = []; let got = 0;
+for(;;){ const {done, value} = await rd.read(); if(done) break; chunks.push(value); got += value.length;
+if(total){ e.pct = Math.min(99, Math.floor(got * 100 / total)); vVidProgress(fid); } }
+e.pct = 100;
+e.url = URL.createObjectURL(new Blob(chunks, {type:'video/mp4'}));
+vVidProgress(fid);
+return e.url;
+})();
+e.promise.catch(()=>{ delete vVidCache[fid]; });
+return e;
+}
+function vVidProgress(fid){
+const w = viewerWorks[viewerIdx];
+if(!w || !w.video || vVidKey(w.video) !== fid) return;
+const e = vVidCache[fid]; if(!e) return;
+const pb = document.querySelector('#vvideo .vvidplay');
+if(pb && !e.url) pb.textContent = '▶ 動画を再生（読み込み中 ' + e.pct + '%）';
+const vl = document.querySelector('#vstage .vload');
+if(vl && !e.url) vl.textContent = '動画を読み込んでいます… ' + e.pct + '%';
+}
+function vVidStart(url){
+const st = viewerStage(); if(!st) return;
+const vid = document.createElement('video');
+vid.className = 'vvidfile'; vid.autoplay = true; vid.playsInline = true; vid.preload = 'auto';
+vid.src = url;
+st.innerHTML = ''; st.appendChild(vid);
+const box = $('vvideo');
+if(box){
+box.innerHTML = '<div class="vvidseek"><input type="range" min="0" max="1000" value="0" aria-label="再生位置"><span class="vvidtime">0:00 / 0:00</span></div>';
+box.hidden = false;
+const seek = box.querySelector('input[type=range]');
+const time = box.querySelector('.vvidtime');
+const fmt = t=>{ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); };
+let seeking = false;
+vid.addEventListener('loadedmetadata', ()=>{ time.textContent = fmt(0) + ' / ' + fmt(vid.duration); });
+vid.addEventListener('timeupdate', ()=>{ if(!seeking && vid.duration) seek.value = Math.floor(vid.currentTime * 1000 / vid.duration); time.textContent = fmt(vid.currentTime) + ' / ' + fmt(vid.duration); });
+seek.addEventListener('input', ()=>{ seeking = true; if(vid.duration) time.textContent = fmt(seek.value * vid.duration / 1000) + ' / ' + fmt(vid.duration); });
+seek.addEventListener('change', ()=>{ if(vid.duration) vid.currentTime = seek.value * vid.duration / 1000; seeking = false; });
+}
+try{ const pr = vid.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
+}
 function renderViewerVideo(w){
 const box = $('vvideo'); if(!box) return;
-const v = (w && w.video && (w.video.embed || w.video.fileId))? w.video: null;
+const v = (w && w.video && (w.video.embed || w.video.fileId || w.video.media))? w.video: null;
 if(!v){ box.hidden = true; box.innerHTML = ''; return; }
 /* v5.82.301 (his ask 2026-12-19): the play button sits below
    the photo on the detail page — a gold pill, the main way
    in. Tapping the photo itself still plays too. */
-box.innerHTML = '<button type="button" class="vvidplay" onclick="playViewerVideo()">▶ 動画を再生' + (v.runtime? '（' + esc(v.runtime) + '）': '') + '</button>'
+const pre = (v.fileId || v.media)? vVidPreload(v): null;
+box.innerHTML = '<button type="button" class="vvidplay" onclick="playViewerVideo()">▶ 動画を再生' + (pre && !pre.url? '（読み込み中 ' + pre.pct + '%）': (v.runtime? '（' + esc(v.runtime) + '）': '')) + '</button>'
 + '<div class="vvidmeta">' + (v.excerpt? '動画（抜粋）': '動画') + (v.channel? '：' + esc(v.channel): '') + (v.fileId? '': '（公式チャンネルの埋め込み）') + '</div>';
 /* v32.17.2 (his 2026-11-17 call): the v32.12.0 login helper is
    removed — the Premium-ads issue is solved on his device by the
@@ -21544,40 +21658,29 @@ box.innerHTML = '<button type="button" class="vvidplay" onclick="playViewerVideo
 box.hidden = false;
 }
 function playViewerVideo(){
-const w = viewerWorks[viewerIdx]; if(!w || !w.video || !(w.video.embed || w.video.fileId)) return;
-const st = viewerStage(); if(!st || st.querySelector('iframe') || st.querySelector('video')) return;
+const w = viewerWorks[viewerIdx]; if(!w || !w.video || !(w.video.embed || w.video.fileId || w.video.media)) return;
+const st = viewerStage(); if(!st || st.querySelector('iframe')) return;
+{ const ex = st.querySelector('video.vvidfile');
+if(ex){ if(ex.ended) ex.currentTime = 0; if(ex.paused){ const pr = ex.play(); if(pr && pr.catch) pr.catch(()=>{}); } else ex.pause(); return; } }
 { const pb = document.querySelector('#vvideo .vvidplay'); if(pb) pb.remove(); }
-/* v5.82.301: a Drive-held clip. First try the native <video>
-   on the usercontent download address (range streaming,
-   native controls, the clip's own sound; no relay key, so
-   the normal view plays it too). That address answers with
-   Cross-Origin-Resource-Policy: same-site, which Chrome
-   enforces against cross-origin <video> (measured
-   2026-12-19: error 4, no metadata) — so on error, or no
-   metadata within 5s, the same block swaps to the Drive
-   preview embed, which loads keyless for a link-shared
-   file (measured the same day). Moving to another work or
-   closing rebuilds the stage / clears the box, which stops
-   playback either way; the seq guard keeps a late fallback
-   from landing on a different work. */
-if(w.video.fileId){
+/* v5.82.302: a Drive-held clip plays from the preloaded blob
+   (see vVidPreload). Moving to another work or closing rebuilds
+   the stage / clears the box, which stops playback either way. */
+if(w.video.fileId || w.video.media){
 const fid = w.video.fileId;
 const seq = viewerSeq;
-const vid = document.createElement('video');
-vid.className = 'vvidfile'; vid.controls = true; vid.autoplay = true;
-vid.playsInline = true; vid.preload = 'auto';
-vid.src = 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(fid) + '&export=download';
-st.innerHTML = ''; st.appendChild(vid);
-let settled = false;
-const fallback = ()=>{
-if(settled || seq !== viewerSeq || !vid.isConnected) return;
-settled = true;
+const e = vVidPreload(w.video);
+if(e.url){ vVidStart(e.url); return; }
+/* not ready yet: say so on the plate, start the instant the
+   blob lands (seq guard: never on a different work) */
+st.innerHTML = '<span class="vload">動画を読み込んでいます… ' + e.pct + '%</span>';
+e.promise.then(url=>{ if(seq === viewerSeq && viewerStage() === st) vVidStart(url); })
+.catch(()=>{
+if(seq !== viewerSeq || viewerStage() !== st) return;
+/* last resort only: the Drive preview embed (heavy chrome,
+   but keyless) when the fetch route itself fails */
 st.innerHTML = '<iframe class="vvidframe" src="https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/preview?autoplay=1" title="作品動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-};
-vid.addEventListener('loadedmetadata', ()=>{ settled = true; });
-vid.addEventListener('error', fallback);
-setTimeout(()=>{ if(vid.readyState < 1) fallback(); }, 5000);
-try{ const pr = vid.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
+});
 return;
 }
 /* v32.12.0: YouTube plays on the STANDARD embed domain, cookies
@@ -22643,7 +22746,7 @@ function vClampPan(){
          the iframe. Only video works give up double-tap zoom;
          pinch is untouched, non-video works are unchanged. */
       const cw = viewerWorks[viewerIdx];
-      if(cw && cw.video && (cw.video.embed || cw.video.fileId) && vZoom.s <= 1){ tap0 = 0; playViewerVideo(); return; }
+      if(cw && cw.video && (cw.video.embed || cw.video.fileId || cw.video.media) && vZoom.s <= 1){ tap0 = 0; playViewerVideo(); return; }
       const now = Date.now();
       if(now - tap0 < 320){
         tap0 = 0;
@@ -24595,7 +24698,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [ {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページの下に再生ボタンが出る。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全946人中563人。残り383人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページの下に再生ボタンが出て、開いた時点で先読みが始まる。再生は動画そのものだけで、画面を押すと再生／一時停止、下に細い再生位置の線が出る。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全946人中563人。残り383人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -31252,7 +31355,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.301'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.302'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
