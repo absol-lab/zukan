@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.309">
+<meta name="app-version" content="5.82.310">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -154,7 +154,7 @@ html,body{margin:0;padding:0; touch-action:manipulation; /* v2.41: no double-tap
 body{background:var(--bg); color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.65;
   padding-top:var(--hdrh, 0px); padding-bottom:108px; -webkit-text-size-adjust:100%;}
 button{font:inherit; color:inherit; background:none; border:none; cursor:pointer; padding:0; -webkit-appearance:none; appearance:none;}
-input,select,textarea{font:inherit; color:inherit;}
+input,select,textarea{font:inherit; font-size:16px; color:inherit;} /* v5.82.310: inputs >=16px so iOS does not auto-zoom on focus */
 a{color:var(--accent);}
 .homelink{font-size:12.5px; color:var(--muted); text-decoration:none; letter-spacing:.08em; white-space:nowrap; padding:6px 0;}
 /* header (diary .topbar) */
@@ -3856,7 +3856,7 @@ async function fmHashKey(pin){
   }
 }
 /* Key pad overlay. purpose: 'enter' only (unlock developer mode);
-   the key-change flow was removed in v5.82.309 (his order). */
+   the key-change flow was removed in v5.82.310 (his order). */
 let FM_KEY_STATE = null;
 
 /* v5.82.298 (his order 2026-12-17 23:10 「damplowの電卓と音を
@@ -32492,7 +32492,7 @@ button.xchip{cursor:pointer;}
 .xtabs button{flex:1; padding:8px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--ink);}
 .xtabs button.on{background:var(--accent); color:var(--fabink); border-color:var(--accent); font-weight:600;}
 .xform label{display:block; font-size:12.5px; color:var(--muted); margin:12px 0 4px;}
-.xform input[type=text], .xform textarea{width:100%; box-sizing:border-box; padding:9px 11px; border-radius:9px; border:1px solid var(--inbd); background:var(--card); color:var(--ink); font-size:15px;}
+.xform input[type=text], .xform textarea{width:100%; box-sizing:border-box; padding:9px 11px; border-radius:9px; border:1px solid var(--inbd); background:var(--card); color:var(--ink); font-size:16px;}
 .xform textarea{min-height:110px; line-height:1.6;}
 .xcritimg{width:100%; border-radius:10px; border:1px solid var(--line); display:block;}
 .xalert{border:1px solid var(--danger); border-radius:12px; padding:8px 9px; margin:0 0 12px; background:var(--card);}
