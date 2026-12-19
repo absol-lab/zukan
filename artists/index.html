@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.304">
+<meta name="app-version" content="5.82.305">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -1421,7 +1421,16 @@ body.vt-run .dpager .dpage.vtcur{visibility:visible;}
    the photo's proportions demand. Landscape and near-square
    portraits render exactly as before (they never reach the
    cap). */
-.pfthumb{flex:0 1 auto; min-width:0; max-width:45%; max-height:160px; aspect-ratio:4/5; min-height:50px; display:flex;}
+/* v5.82.305 (his device screenshot 2026-12-19 18:40, Gsellmann:
+   「なんかとんでもないことになってるよ」): the thumb stretched to
+   the band height (align-items:stretch) and took 45% of the band, so
+   a landscape portrait floated small inside a tall frame while the
+   fact values were squeezed to ~74px and wrapped a few chars per
+   line, stretching the whole band. The thumb now hugs its own
+   ratio (align-self:flex-start, width capped at 104px / 30% — phFit
+   narrows it further for tall portraits) and the fact rows keep a
+   readable value column. */
+.pfthumb{align-self:center; flex:none; width:min(30%,104px); min-width:0; max-width:104px; max-height:160px; aspect-ratio:4/5; min-height:50px; display:flex;}
 .pfthumb .bioportraitbtn{flex:1; height:100%;}
 .pfthumb .ph{display:block; width:100%; height:100%; border-radius:7px; overflow:hidden; background:var(--bg2); border:1px solid var(--line);}
 .pfthumb .imgholder{display:block; width:100%; height:100%;}
@@ -1434,7 +1443,7 @@ body.vt-run .dpager .dpage.vtcur{visibility:visible;}
    with letter-spacing, so labels never wrap) and one value
    column. Every label shares one left edge and every value
    shares one left edge （頭揃え）, on every artist/designer. */
-.pfrows{flex:1; min-width:0; display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:8px; row-gap:1px; align-content:center; font-size:12px; line-height:1.45;}
+.pfrows{flex:1; min-width:0; display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:6px; row-gap:1px; align-content:center; font-size:12px; line-height:1.45;}
 .pfk{color:var(--muted); font-size:11px; letter-spacing:.05em; white-space:nowrap;}
 .pfv{min-width:0; overflow-wrap:anywhere;}
 .procworklink{background:none; border:none; padding:2px 0 0; color:var(--accent); text-decoration:underline; font-size:12.5px; cursor:pointer; text-align:left; font-family:var(--sans);}
@@ -3484,7 +3493,7 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .mtswitch{display:flex; gap:8px; margin-top:12px;}
 .mtswitch .rndhistbtn{margin-top:0;}
 .mtswitch .rndhistbtn.on{background:#e6b93d; color:#191204; border-color:#e6b93d;}
-.mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:170px; align-items:flex-start;}
+.mtgrid{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; --mtH:170px; --mtCols:2; align-items:flex-start;}
 /* v5.82.180: the materials head wrapper is layout-transparent
    in portrait (display:contents — the back button keeps its
    page-long sticky run inside main, exactly as before); the
@@ -3506,11 +3515,21 @@ a.instalink figure.work{height:100%; box-sizing:border-box;}
 .txzmeta{margin-top:3px; color:#b9b09a; font-size:12.5px;}
 .txzrow{margin-top:12px;}
 .txzbtn{display:inline-block; padding:10px 18px; background:#e6b93d; color:#191204; border-radius:999px; font-size:13.5px; font-weight:700; text-decoration:none;}
-.mtgrid.m-wide{--mtH:10000px;}
-.mtgrid.m-compact{--mtH:115px;}
-.mtgrid.m-mini{--mtH:85px;}
-.mtgrid.m-micro{--mtH:62px;}
-.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-sizing:border-box; padding:8px; flex:var(--r,1.5) 1 calc(var(--r,1.5) * var(--mtH)); min-width:0;}
+/* v5.82.305 (his device note 2026-12-19 18:41: 表示サイズ真ん中
+   選んでるのにこれ): the justified basis calc(--r * --mtH) made a
+   landscape work wider than half the row at compact (1.78*115=205px
+   on a 362px row), so every tile took a full row and grew huge —
+   the middle size read as one giant column. Each mode now also
+   caps the basis at its column share (--mtCols), so compact always
+   fits three across whatever the ratio; wide/def finally carry
+   their own classes too (mtGridHTML dropped them, so wide and def
+   were identical). */
+.mtgrid.m-wide{--mtH:10000px; --mtCols:1;}
+.mtgrid.m-def{--mtH:170px; --mtCols:2;}
+.mtgrid.m-compact{--mtH:115px; --mtCols:3;}
+.mtgrid.m-mini{--mtH:85px; --mtCols:4;}
+.mtgrid.m-micro{--mtH:62px; --mtCols:5;}
+.mtcard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-sizing:border-box; padding:8px; flex:var(--r,1.5) 1 min(calc(var(--r,1.5) * var(--mtH)), calc((100% - (var(--mtCols,2) - 1) * 8px) / var(--mtCols,2))); min-width:0;}
 .mtcard img{display:block; width:100%; height:auto; aspect-ratio:var(--r,1.5); object-fit:cover; background:var(--bg2); cursor:pointer; border-radius:8px;}
 /* v5.82.244: works photo-only grid trial (materials mtgrid reused on the works tab) */
 .mtgrid figure.work.mtcard{margin:0;}
@@ -12719,7 +12738,7 @@ function profileBandHTML(a){
   }
   if(!m && !bare){ const yd = yearsDisplay(a); if(yd) rows.push(['生没年', yd]); }
   if(a.birthplace) rows.push(['出生地', a.birthplace]);
-  if(a.base) rows.push(['拠点', a.base]);
+  if(a.base && a.base !== a.birthplace) rows.push(['拠点', a.base]); /* v5.82.305: identical birthplace/base printed twice stretched the band (Gsellmann) */
   const from = (a.field || '').split('、')[0];
   if(from && from !== a.birthplace && !/絵画|彫刻|写真|工芸|デザイン|建築|版画|音楽|文学/.test(from)) rows.push(['出身', from]);
   if(a.field){
@@ -13187,7 +13206,13 @@ ph.classList.add('arnat');
    too, so the band portrait renders at the source image's own
    proportions instead of the old fixed 4:5 cover-crop. */
 const pft = ph.closest('.pfthumb');
-if(pft) pft.style.aspectRatio = clamped.toFixed(3) + ' / 1';
+if(pft){ pft.style.aspectRatio = clamped.toFixed(3) + ' / 1';
+/* v5.82.305: hug the ratio within the caps — width is the smaller
+   of the 104px / 30%-of-band cap and what the 160px height cap
+   allows at this ratio, so a tall portrait stays narrow instead
+   of letterboxing inside a wide frame. */
+const bandW = pft.parentElement? pft.parentElement.clientWidth: 362;
+pft.style.width = Math.max(40, Math.min(104, bandW * 0.30, 160 * clamped)).toFixed(0) + 'px'; }
 }
 function phFitSpan(span){
 if(!span) return;
@@ -19725,7 +19750,7 @@ return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' +
 }
 const MT_FILL = { seq: 0, jobs: {} };
 function mtGridHTML(tiles, mode, wire){
-const wm = (mode === 'compact' || mode === 'mini' || mode === 'micro')? ' m-' + mode: '';
+const wm = ' m-' + (MODES.indexOf(mode) >= 0? mode: 'def'); /* v5.82.305: wide/def carry their class too — dropping them made wide identical to def */
 if(!tiles || tiles.length <= 60) return '<div class="mtgrid' + wm + '">' + (tiles || []).join('') + '<div class="mtgrow"></div></div>';
 /* v5.82.248 (his video, 2026-12-08): an uncapped grid made
    the big pages (Bacon 587 works, Cranston 218) blow up his
@@ -25890,7 +25915,7 @@ function szSetKey(key){
   storeSet('zukan.szsel', JSON.stringify(SZSEL));
   renderSize(); window.scrollTo(0, 0);
 }
-function szModeClass(m){ return (m === 'compact' || m === 'mini' || m === 'micro')? ' m-' + m: ''; }
+function szModeClass(m){ return ' m-' + (MODES.indexOf(m) >= 0? m: 'def'); } /* v5.82.305: same as mtGridHTML */
 function setSzMode(m){ if(MODES.indexOf(m) < 0) return; SURF.sz = m; storeSet('zukan.smode.sz', m);
   document.querySelectorAll('.szgrid').forEach(g=>{ g.className = 'mtgrid' + szModeClass(m) + ' szgrid'; }); syncSurfBar('sz'); }
 /* v5.82.263 (his call, 2026-12-09 — "それぞれの作家カード内でも
@@ -31404,7 +31429,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.304'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.305'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
