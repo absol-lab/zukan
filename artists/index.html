@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.335">
+<meta name="app-version" content="5.82.336">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -23053,6 +23053,49 @@ try{
   }
 }catch(e){}
 }
+/* v5.82.336 (his report, 2026-12-22 00:59 — 「あとクリック音
+   ないね」): Arcanum had NO click sound at all — the only UI
+   sounds were the page turn and the key-pad register, so this
+   was not a regression from the v5.82.335 page-volume change
+   (that only split pageVol out of soundVol). The click is
+   Damplow's tap transplanted as-is (app-diary.js playSound
+   'tap': 800 Hz triangle, 0.03 s, peak 0.05 at full volume,
+   fired on pointerdown over button / a / [onclick]), routed
+   through sndCtx() so the ambient session (other apps' music
+   keeps playing), the silent switch, and the sound on/off
+   setting all keep their standing behaviour. Peak scales
+   with the general soundVol (default 0.6, so 0.08*0.6=0.048,
+   Damplow's level); pageVol is untouched and does not drive
+   the click. Excluded: the key-pad keys (they already press
+   the register sample) and the viewer's prev/next buttons
+   (they already turn the page with its own sound). */
+let sndClickCount = 0;
+function playClick(){
+  if(!sndEnabled()) return;
+  const pos = sndVolume(); if(pos <= 0.01) return;
+  const ac = sndCtx(); if(!ac) return;
+  try{
+    const t = ac.currentTime + 0.005;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(800, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.08 * pos, 0.0001), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + 0.08);
+    sndClickCount++;
+  }catch(e){}
+}
+document.addEventListener('pointerdown', e=>{
+  if(!sndEnabled()) return;
+  const t = e.target;
+  const b = (t && t.closest)? t.closest('button, a, [onclick]'): null;
+  if(!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+  if(b.classList && b.classList.contains('fxkey')) return;
+  const oc = b.getAttribute && b.getAttribute('onclick');
+  if(oc && oc.indexOf('viewerTurn(') >= 0) return;
+  playClick();
+}, true);
 document.addEventListener('pointerdown', ()=>{
 /* v5.82.287: warm up only while the viewer is open — the one
    place a page can turn. Tapping anywhere else in the app
@@ -33013,7 +33056,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.335'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.336'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
