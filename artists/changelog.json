@@ -1,6 +1,13 @@
 {
  "entries": [
   {
+   "v": "5.82.334",
+   "at": "2026-12-22T00:45:55+09:00",
+   "notes": [
+    "メディアタブの情報源にContemporary Art Dailyを追加しました。美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscapeと同じ形で、出典の絞り込みにも出ます。"
+   ]
+  },
+  {
    "v": "5.82.333",
    "at": "2026-12-22T00:39:59+09:00",
    "notes": [
