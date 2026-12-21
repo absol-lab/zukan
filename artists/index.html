@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.336">
+<meta name="app-version" content="5.82.337">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -22958,20 +22958,16 @@ const SND_TURN_B64 =
 let sndAC = null, sndBuf = null, sndBufBusy = false;
 function sndEnabled(){ return ZSET.soundOn !== false; }
 function sndVolume(){ const v = (typeof ZSET.soundVol === 'number' && isFinite(ZSET.soundVol))? ZSET.soundVol: 0.6; return Math.min(1, Math.max(0, v)); }
-/* v5.82.335 (his call, 2026-12-22 — 「ページめくり音ちょっとデカすぎるわ」
-   「サウンドの中にさページめくりの音量調節バー作って」「ページめくる
-   プレビュー付きで」「捲りながら音量変えれる感じで」): the page turn
-   gets its OWN volume (ZSET.pageVol), separate from the general soundVol
-   that still drives the key pad / cat clips. The bar is TEMPORARY — his
-   plan is to find the right level with it, then have the bar removed and
-   that value fixed as the default (「ちょうどいいところでその設定消して
-   もらうわ」). Until then the stored pageVol wins and persists on device.
-   First run (no pageVol stored yet) starts at half the previous gain:
-   gain follows pos^2, so the position scales by sqrt(0.5) — the old
-   default position 60% (gain 0.36) becomes 42% (gain 0.18). Measured:
-   the clip peaks at 0.90 (-0.9 dBFS, mean -21.9 dB), so at the old
-   default the forward flip peaked at 0.32 and now peaks at 0.16. */
-function pageVolume(){ const v = (typeof ZSET.pageVol === 'number' && isFinite(ZSET.pageVol))? ZSET.pageVol: sndVolume() * Math.SQRT1_2; return Math.min(1, Math.max(0, v)); }
+/* v5.82.337 (his call, 2026-12-22 01:00 — 「7%でとめた」):
+   the temporary volume bar from v5.82.335 did its job. He settled
+   on 7%, so the page turn is fixed at that slider position and
+   the bar is removed from settings. Gain follows pos^2 (see
+   playPageTurn), so 7% is gain 0.0049; the clip peaks at 0.90,
+   so a forward flip peaks at about 0.0044 and the snap-back at
+   half that. Any pageVol stored on device by the temporary bar
+   is ignored (and dropped on the next settings save). */
+const PAGE_VOLUME = 0.07;
+function pageVolume(){ return PAGE_VOLUME; }
 function sndAmbient(){
 /* v5.82.287: declare an ambient session BEFORE the context is
    created or resumed (see the note above SND_TURN_B64).
@@ -23065,7 +23061,7 @@ try{
    keeps playing), the silent switch, and the sound on/off
    setting all keep their standing behaviour. Peak scales
    with the general soundVol (default 0.6, so 0.08*0.6=0.048,
-   Damplow's level); pageVol is untouched and does not drive
+   Damplow's level); the fixed page-turn volume does not drive
    the click. Excluded: the key-pad keys (they already press
    the register sample) and the viewer's prev/next buttons
    (they already turn the page with its own sound). */
@@ -33056,7 +33052,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.336'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.337'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -33307,7 +33303,7 @@ function lineHeightById(id){ return LINEHEIGHTS.find(l=>l.id===id) || LINEHEIGHT
 
 const LS_ZSETTINGS = 'zukan.settings';
 let ZSET = (function(){
-  const d = { theme:'wood-wenge', fontSize:'standard', fontFamily:'mincho', lineHeight:'standard', soundOn:true, soundVol:0.6, pageVol:null, v31theme:1, win:false }; /* v5.82.335: pageVol null = not chosen yet, pageVolume() derives the half-gain start */
+  const d = { theme:'wood-wenge', fontSize:'standard', fontFamily:'mincho', lineHeight:'standard', soundOn:true, soundVol:0.6, v31theme:1, win:false };
   try{ const z = JSON.parse(storeGet(LS_ZSETTINGS)||'null');
     if(z && typeof z==='object'){
       if(THEMES.some(t=>t.id===z.theme)) d.theme=z.theme;
@@ -33324,7 +33320,6 @@ let ZSET = (function(){
       if(typeof z.soundOn==='boolean') d.soundOn=z.soundOn;
       if(typeof z.win==='boolean') d.win=z.win;
       if(typeof z.soundVol==='number' && isFinite(z.soundVol)) d.soundVol=Math.min(1, Math.max(0, z.soundVol));
-      if(typeof z.pageVol==='number' && isFinite(z.pageVol)) d.pageVol=Math.min(1, Math.max(0, z.pageVol));
     } }catch(e){}
   return d;
 })();
@@ -33712,46 +33707,16 @@ function renderSettingsPanel(){
     $('lhseg').innerHTML = LINEHEIGHTS.map(l=>'<button class="zseg'+(ZSET.lineHeight===l.id?' on':'')+'" onclick="setLineHeight(\''+l.id+'\')">'+l.name+'</button>').join('');
   }
   else if(settingsPanel==='sound'){
-    /* v5.82.335: dedicated page-turn volume bar (temporary, see
-       pageVolume). While the bar is being moved the flip repeats
-       every 450 ms at the current value — 「捲りながら音量変えれる
-       感じで」 — so the level is heard as it changes, with one last
-       flip at the final value on release if it moved since the
-       last repeat. The loop stops on release/cancel/change, and
-       self-stops if the panel is re-rendered away mid-drag. */
+    /* v5.82.337: the temporary page-turn volume bar is gone —
+       he settled on 7% (「7%でとめた」) and that value is fixed
+       in pageVolume(). Only the on/off switch remains here. */
     p.innerHTML = panelShell('サウンド',
       '<div class="setbox">'+
       '<div class="setlabel">ページを捲る音</div>'+
       '<div class="segrow" id="sndseg"></div>'+
-      '<div class="setlabel" style="margin-top:16px">ページめくりの音量　<span id="pagevolval">'+Math.round(pageVolume()*100)+'%</span></div>'+
-      '<input type="range" class="sndvol" id="pagevol" min="0" max="100" step="1" value="'+Math.round(pageVolume()*100)+'">'+
-      '<div class="note">作品ビューワーでページを捲る時に、薄い紙がめくれる音が鳴ります。バーを動かしている間、めくる音が繰り返し鳴るので、ちょうどいい音量をその場で聞きながら決められます。設定はその場で保存され、次回も残ります。</div>'+
+      '<div class="note">作品ビューワーでページを捲る時に、薄い紙がめくれる音が鳴ります。</div>'+
       '</div>');
     $('sndseg').innerHTML = [['on','オン'],['off','オフ']].map(o=>'<button class="zseg'+((ZSET.soundOn!==false)===(o[0]==='on')?' on':'')+'" onclick="setSoundOn('+(o[0]==='on')+')">'+o[1]+'</button>').join('');
-    const sl = $('pagevol');
-    if(sl){
-      let pvTimer = 0, pvActive = false, pvLastVal = null, pvLastAt = 0;
-      const pvPlay = ()=>{ pvLastVal = pageVolume(); pvLastAt = Date.now(); playPageTurn(false); };
-      const pvStop = finalPlay=>{
-        if(!pvActive) return;
-        pvActive = false; clearInterval(pvTimer); pvTimer = 0;
-        if(finalPlay && pageVolume() !== pvLastVal) pvPlay();
-      };
-      const pvStart = immediate=>{
-        if(pvActive) return;
-        pvActive = true; if(immediate) pvPlay();
-        pvTimer = setInterval(()=>{ if(!document.contains(sl)){ pvStop(false); return; } pvPlay(); }, 450);
-      };
-      /* pointerdown alone does not play: the first flip must already
-         be at the moved-to value, so input plays it (throttled to
-         one per 300 ms while sweeping) and the interval repeats it. */
-      sl.addEventListener('pointerdown', ()=>pvStart(false));
-      sl.addEventListener('input', ()=>{ setPageVol(sl.value/100); if(!pvActive) pvStart(true); else if(Date.now() - pvLastAt >= 300) pvPlay(); });
-      sl.addEventListener('pointerup', ()=>pvStop(true));
-      sl.addEventListener('pointercancel', ()=>pvStop(true));
-      sl.addEventListener('change', ()=>{ setPageVol(sl.value/100); pvStop(true); });
-      sl.addEventListener('blur', ()=>pvStop(false));
-    }
   }
   else if(settingsPanel==='lang'){
     p.innerHTML = panelShell('言語',
@@ -33932,12 +33897,6 @@ function renderSettingsPanel(){
 function setSoundOn(onOff){
   ZSET.soundOn = !!onOff; saveZSettings(); renderSettings();
   if(ZSET.soundOn) playPageTurn(false);
-}
-function setPageVol(v){
-  /* v5.82.335: page-turn volume only; preview is the repeating flip
-     wired in the sound panel, not a single play here. */
-  ZSET.pageVol = Math.min(1, Math.max(0, +v || 0)); saveZSettings();
-  const el = $('pagevolval'); if(el) el.textContent = Math.round(ZSET.pageVol * 100) + '%';
 }
 function setTheme(id){ ZSET.theme = id; saveZSettings(); applyAppearance(); renderSettings(); }
 function toggleWinTheme(){ ZSET.win = !ZSET.win; saveZSettings(); applyAppearance(); renderSettings(); } /* v5.82.322 */
