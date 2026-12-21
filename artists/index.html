@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.319">
+<meta name="app-version" content="5.82.320">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -3613,6 +3613,33 @@ input.cplrange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;backgr
 .cplfavx{position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:rgba(16,13,10,.85);color:var(--muted);font-size:9px;line-height:14px;text-align:center}
 .cplstar{font-size:16px;padding:2px 4px}
 .cplh{font-size:11.5px;font-weight:400;letter-spacing:.24em;color:var(--muted);margin:24px 0 9px}
+/* v5.82.320 分析: 集めた色の図解。円盤・平面・地と差し色 */
+.cplan-note{font-size:12px;color:var(--muted);letter-spacing:.06em;margin:2px 0 0}
+.cplan-sum{font-family:serif;font-size:14.5px;line-height:1.75;letter-spacing:.05em;margin:0 0 14px}
+.cplan-row{display:flex;gap:16px;align-items:flex-start}
+.cplan-disc{position:relative;flex:none;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.4);-webkit-touch-callout:none;user-select:none}
+.cplan-plane{position:relative;flex:1;height:150px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(90deg,rgba(221,181,95,.03),rgba(221,181,95,.10)),linear-gradient(0deg,rgba(0,0,0,.35),rgba(255,255,255,.06));-webkit-touch-callout:none;user-select:none}
+.cplan-plane:before,.cplan-plane:after{content:'';position:absolute;background:rgba(243,238,231,.14)}
+.cplan-plane:before{left:50%;top:0;bottom:0;width:1px}
+.cplan-plane:after{top:50%;left:0;right:0;height:1px}
+.cplan-pt{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid rgba(243,238,231,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
+.cplan-avg{position:absolute;width:17px;height:17px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--fab);box-shadow:0 0 0 1.5px rgba(0,0,0,.6);pointer-events:none}
+.cplan-avg:after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:var(--fab);transform:translate(-50%,-50%)}
+.cplan-lab{font-size:10px;color:var(--muted);letter-spacing:.14em;margin:5px 0 0;text-align:center}
+.cplan-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:.1em;margin:5px 1px 0}
+.cplan-pairs{display:flex;flex-direction:column;gap:7px;margin:0}
+.cplan-pair{display:flex;align-items:stretch;height:34px;border-radius:7px;overflow:hidden}
+.cplan-pair .g{flex:3}
+.cplan-pair .a{flex:1}
+.cplan-pairlab{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);letter-spacing:.08em;margin:0 0 3px}
+.cplchip.owned .cplchipsw{box-shadow:0 0 0 2px var(--fab)}
+.cplchip.owned .cplchipname{color:var(--fab)}
+.cplownhead{display:flex;align-items:baseline;gap:8px}
+.cplownhead .cplh{flex:1}
+.cplan-role{display:flex;flex-direction:column;gap:10px;margin:0}
+.cplan-rolepair{display:flex;height:40px;border-radius:7px;overflow:hidden}
+.cplan-rolepair span{flex:1;position:relative}
+.cplan-rolepair .cplmark{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--fab);box-shadow:0 0 0 1.5px rgba(16,13,10,.7)}
 
 .txcats{margin:0 0 10px;}
 .txgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px; margin-top:4px;}
@@ -25043,7 +25070,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [ {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りも付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、顔料と伝統色48色、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。", "作家の作品から色を拾って配色を作る形へ広げていく。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscapeの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全947人中563人。残り384人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りと、集めた色・配色の分析（色相の集まり、明度と彩度の位置、地と差し色）と、持ってる絵の具のうち使っていない色の出番提案も付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、顔料と伝統色48色、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。", "作家の作品から色を拾って配色を作る形へ広げていく。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscapeの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全947人中563人。残り384人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -26936,10 +26963,11 @@ const CPL_COLORS = [
  ['セピア','#5c4033'],['焦茶','#3b2314'],['利休鼠','#888e7e'],['銀鼠','#a8a39a'],
  ['鉛灰','#7a7a72'],['炭','#333333'],['墨','#1a1a1a'],['白茶','#ddb892']
 ];
-const CPL = { sel:'#6e3b1f', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], mode:'rgb', adjOpen:false, h:20, s:57, l:28 };
+const CPL = { sel:'#6e3b1f', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], owned:[], ownedMode:false, mode:'rgb', adjOpen:false, h:20, s:57, l:28 };
 try{ CPL.preset = JSON.parse(localStorage.getItem('zukan.cpl.preset') || 'null'); }catch(e){}
 try{ CPL.saved = JSON.parse(localStorage.getItem('zukan.cpl.saved') || '[]'); if(!Array.isArray(CPL.saved)) CPL.saved = []; }catch(e){}
 try{ CPL.favs = JSON.parse(localStorage.getItem('zukan.cpl.favcolors') || '[]'); if(!Array.isArray(CPL.favs)) CPL.favs = []; }catch(e){}
+try{ CPL.owned = JSON.parse(localStorage.getItem('zukan.cpl.owned') || '[]'); if(!Array.isArray(CPL.owned)) CPL.owned = []; }catch(e){}
 function cplHex2hsl(hex){
   const [r,g,b] = hdHex2rgb(hex).map(v => v/255);
   const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0; const d = mx - mn;
@@ -27155,6 +27183,166 @@ function cplPalettesHTML(){
     + '<button class="cplmini" onclick="cplSavePalette(' + i + ')" aria-label="保存">☆ 保存</button></div>'
     + cplStripHTML(cols, mark) + '</div>').join('');
 }
+/* v5.82.320 (his ask 2026-12-21 16:20): お気に入り色と保存配色
+   から、自分の世界の色の傾向を図で出す。色相の集まり、
+   明度と彩度の位置、地と差し色。 */
+function cplFamily(hex){
+  const [h,s,l] = cplHex2hsl(hex);
+  if(s < 12) return l > 82 ? '生成り' : (l < 14 ? '墨' : '灰');
+  if(h >= 10 && h < 45 && l < 48) return '茶';
+  if(l < 9) return '墨';
+  if(h >= 35 && h < 55 && l >= 78 && s < 55) return '生成り';
+  if(h < 14 || h >= 345) return '赤';
+  if(h < 42) return '橙';
+  if(h < 68) return '黄';
+  if(h < 155) return '緑';
+  if(h < 195) return '青緑';
+  if(h < 258) return '青';
+  if(h < 320) return '紫';
+  return '桃';
+}
+function cplTopFam(cols){
+  const m = {};
+  cols.forEach(c => { const f = cplFamily(c); m[f] = (m[f] || 0) + 1; });
+  return Object.keys(m).sort((a,b) => m[b] - m[a]).map(f => [f, m[f]]);
+}
+/* v5.82.320: 持ってる絵の具。使っていない色の出番を提案する
+   (his thought 2026-12-21 16:21)。 */
+function cplSaveOwned(){ try{ localStorage.setItem('zukan.cpl.owned', JSON.stringify(CPL.owned)); }catch(e){} }
+function cplToggleOwnedMode(){ CPL.ownedMode = !CPL.ownedMode; renderColors(); }
+function cplChipTap(hex, name){
+  if(!CPL.ownedMode){ cplPick(hex, name); return; }
+  const hx = hex.toLowerCase();
+  if(CPL.owned.indexOf(hx) >= 0) CPL.owned = CPL.owned.filter(x => x !== hx);
+  else CPL.owned.push(hx);
+  cplSaveOwned(); renderColors();
+}
+function cplFavCenter(){
+  const cols = CPL.favs.map(f => f.hex);
+  if(!cols.length) return CPL.sel;
+  /* 補色同士の平均は存在しない色になるので、集まりの中心に
+     最も近い実際のお気に入り色を代表にする */
+  let best = cols[0], bd = 1e18;
+  cols.forEach(c => {
+    const [h,s,l] = cplHex2hsl(c); let d = 0;
+    cols.forEach(o => { const [oh,os,ol] = cplHex2hsl(o);
+      let dh = Math.abs(h - oh); if(dh > 180) dh = 360 - dh;
+      d += dh * dh / 10 + (s - os) * (s - os) / 4 + (l - ol) * (l - ol) / 4; });
+    if(d < bd){ bd = d; best = c; }
+  });
+  return best;
+}
+function cplRoleOf(hex, center){
+  const [h,s,l] = cplHex2hsl(hex), [ch,cs,cl] = cplHex2hsl(center);
+  let dh = Math.abs(h - ch); if(dh > 180) dh = 360 - dh;
+  const warm = hh => hh < 70 || hh > 320, cool = hh => hh >= 90 && hh <= 290;
+  let role, score;
+  if(s >= 50 && dh >= 120){ role = '補色で引き締める差し色'; score = 90 + s / 5; }
+  else if(s >= 55 && dh <= 60){ role = '主役を強める差し色'; score = 78 + s / 6; }
+  else if(l >= 76){ role = '明度を上げる役'; score = 72 + l / 8; }
+  else if(l <= 20){ role = '暗部で締める役'; score = 70 + (20 - l); }
+  else if(cool(h) && warm(ch)){ role = '地を冷やす役'; score = 76 + dh / 6; }
+  else if(warm(h) && cool(ch)){ role = '地を温める役'; score = 76 + dh / 6; }
+  else if(s <= 26){ role = 'くすませ役・地になる'; score = 68 + (26 - s) / 2; }
+  else if(dh >= 90){ role = '差し色になる'; score = 66 + dh / 8; }
+  else { role = '地の幅を広げる役'; score = 55 + s / 8; }
+  return [role, score];
+}
+function cplOwnedHTML(){
+  let h = '<p class="cplan-lab" style="text-align:left;margin:18px 0 7px">使っていない絵の具の出番</p>';
+  if(!CPL.owned.length){
+    return h + '<p class="cplan-note" id="cplOwnNote">下の顔料と伝統色で「持ってる絵の具」を選ぶと、出番の提案が出る</p>';
+  }
+  const used = {};
+  CPL.favs.forEach(f => { used[f.hex.toLowerCase()] = 1; });
+  CPL.saved.forEach(p => (p.cols || []).forEach(c => { used[String(c).toLowerCase()] = 1; }));
+  const unused = CPL.owned.filter(x => !used[x.toLowerCase()]);
+  if(!unused.length){
+    return h + '<p class="cplan-note" id="cplOwnNote">持ってる絵の具は、全部出番がある</p>';
+  }
+  const center = cplFavCenter();
+  const nameOf = {};
+  CPL_COLORS.forEach(([n,c]) => { nameOf[c.toLowerCase()] = n; });
+  const ranked = unused.map(hex => {
+    const [role, score] = cplRoleOf(hex, center);
+    return { hex: hex, name: nameOf[hex.toLowerCase()] || cplNameOf(hex) || hex.toUpperCase(), role: role, score: score };
+  }).sort((a,b) => b.score - a.score).slice(0, 6);
+  const [ch,cs,cl] = cplHex2hsl(center);
+  const ground = hdHsl2hex(ch, Math.min(cs * 0.4, 26), Math.max(10, cl - 14));
+  h += '<div class="cplan-role" id="cplOwnRoles">' + ranked.map(r =>
+    '<div><p class="cplan-pairlab">' + esc(r.name) + '：' + esc(r.role) + '</p>'
+    + '<div class="cplan-rolepair"><span style="background:' + ground + '"></span>'
+    + '<span style="background:' + center + '"></span>'
+    + '<span style="background:' + r.hex + '"><span class="cplmark"></span></span></div></div>').join('')
+    + '</div>';
+  if(unused.length > ranked.length)
+    h += '<p class="cplan-note" style="margin-top:8px">ほか' + (unused.length - ranked.length) + '色は出番を作りにくい側</p>';
+  return h;
+}
+function cplAnalysisHTML(){
+  const favCols = CPL.favs.map(f => f.hex);
+  const palCols = [];
+  CPL.saved.forEach(p => (p.cols || []).forEach(c => palCols.push(c)));
+  const all = favCols.concat(palCols);
+  let h = '<h3 class="cplh">分析</h3>';
+  if(all.length < 3){
+    return h + '<p class="cplan-note" id="cplAnNote">☆で色を集めると、ここに分析が出る</p>' + cplOwnedHTML();
+  }
+  const hsl = all.map(c => cplHex2hsl(c));
+  const avgS = hsl.reduce((a,v) => a + v[1], 0) / hsl.length;
+  const avgL = hsl.reduce((a,v) => a + v[2], 0) / hsl.length;
+  const fams = cplTopFam(all);
+  const pairs = [];
+  CPL.saved.forEach(p => {
+    const cols = (p.cols || []).filter(Boolean);
+    if(cols.length < 2) return;
+    const byS = cols.slice().sort((a,b) => cplHex2hsl(a)[1] - cplHex2hsl(b)[1]);
+    pairs.push([byS[0], byS[byS.length - 1]]);
+  });
+  if(!pairs.length && favCols.length >= 2){
+    const byS = favCols.slice().sort((a,b) => cplHex2hsl(a)[1] - cplHex2hsl(b)[1]);
+    pairs.push([byS[0], byS[byS.length - 1]]);
+  }
+  const gTop = pairs.length ? cplTopFam(pairs.map(p => p[0])) : [];
+  const aTop = pairs.length ? cplTopFam(pairs.map(p => p[1])) : [];
+  const clear = t => t.length && (t.length === 1 || t[0][1] > t[1][1]);
+  const gFam = clear(gTop) ? gTop[0][0] : '';
+  const aFam = clear(aTop) ? aTop[0][0] : '';
+  const lWord = avgL < 34 ? '明度は低め' : avgL < 55 ? '明度は中くらい' : '明度は高め';
+  const sWord = avgS < 30 ? '彩度は低く、くすんだ側' : avgS < 58 ? '彩度は中くらい' : '彩度は高く、鮮やかな側';
+  const famTxt = fams.slice(0, 2).map(f => f[0]).join('と');
+  let sum = famTxt + 'に集まっている。' + lWord + '、' + sWord + '。';
+  if(gFam && aFam && gFam !== aFam) sum += '地は' + gFam + '、差し色は' + aFam + '。';
+  h += '<p class="cplan-sum" id="cplAnSum">' + esc(sum) + '</p>';
+  const discBg = 'background:radial-gradient(circle,rgba(247,243,232,.92) 0%,rgba(247,243,232,0) 62%),'
+    + 'conic-gradient(from 0deg,#e33,#e80,#ee0,#3d3,#0cc,#24c,#73c,#c3c,#e33)';
+  const dots = all.map((c,i) => {
+    const [hh,ss] = hsl[i]; if(ss < 5) return '';
+    const a = (cplAngleOf(hh) - 90) * Math.PI / 180, r = ss / 100 * 46;
+    return '<span class="cplan-pt" style="left:' + (50 + Math.cos(a)*r) + '%;top:' + (50 + Math.sin(a)*r) + '%;background:' + c + '"></span>';
+  }).join('');
+  const planePts = all.map((c,i) => {
+    const [,ss,ll] = hsl[i];
+    return '<span class="cplan-pt" style="left:' + (4 + ss * 0.92) + '%;top:' + (96 - ll * 0.92) + '%;background:' + c + '"></span>';
+  }).join('');
+  h += '<div class="cplan-row" id="cplAnFigs">'
+    + '<div><div class="cplan-disc" id="cplAnDisc" style="' + discBg + '">' + dots + '</div>'
+    + '<p class="cplan-lab">色相の集まり</p></div>'
+    + '<div style="flex:1"><div class="cplan-plane" id="cplAnPlane">' + planePts
+    + '<span class="cplan-avg" style="left:' + (4 + avgS * 0.92) + '%;top:' + (96 - avgL * 0.92) + '%"></span></div>'
+    + '<div class="cplan-axis"><span>くすんだ</span><span>明度と彩度</span><span>鮮やか</span></div></div>'
+    + '</div>';
+  if(pairs.length){
+    h += '<p class="cplan-lab" style="text-align:left;margin:16px 0 7px">地と差し色</p>'
+      + '<div class="cplan-pairs" id="cplAnPairs">'
+      + pairs.slice(0, 6).map(([g,a]) =>
+          '<div><p class="cplan-pairlab">' + esc(cplFamily(g)) + 'の地に' + esc(cplFamily(a)) + 'の差し色</p>'
+          + '<div class="cplan-pair"><span class="g" style="background:' + g + '"></span>'
+          + '<span class="a" style="background:' + a + '"></span></div></div>').join('')
+      + '</div>';
+  }
+  return h + cplOwnedHTML();
+}
 function cplSavedHTML(){
   if(!CPL.saved.length) return '';
   return '<h3 class="cplh">保存した配色</h3>' + CPL.saved.map((p, i) =>
@@ -27196,9 +27384,13 @@ function renderColors(){
         + '</div></div>'
       : '')
     + '<div id="cplPals">' + cplPalettesHTML() + '</div>'
+    + cplAnalysisHTML()
     + cplSavedHTML()
-    + '<h3 class="cplh">顔料と伝統色</h3><div class="cplgrid">'
-    + CPL_COLORS.map(([n, c]) => '<button class="cplchip' + (CPL.sel === c ? ' on' : '') + '" onclick="cplPick(\'' + c + '\',\'' + escA(n) + '\')">'
+    + '<div class="cplownhead"><h3 class="cplh">顔料と伝統色</h3>'
+    + '<button class="cplmini' + (CPL.ownedMode ? ' on' : '') + '" id="cplOwnedModeBtn" onclick="cplToggleOwnedMode()">' + (CPL.ownedMode ? '選び終わる' : '持ってる絵の具を選ぶ') + '</button></div>'
+    + (CPL.ownedMode ? '<p class="cplan-note" style="margin:0 0 9px">持ってる絵の具を押して選ぶ</p>' : '')
+    + '<div class="cplgrid">'
+    + CPL_COLORS.map(([n, c]) => '<button class="cplchip' + (CPL.sel === c ? ' on' : '') + (CPL.owned.indexOf(c.toLowerCase()) >= 0 ? ' owned' : '') + '" onclick="cplChipTap(\'' + c + '\',\'' + escA(n) + '\')">'
       + '<span class="cplchipsw" style="background:' + c + '"></span><span class="cplchipname">' + esc(n) + '</span></button>').join('')
     + '</div>'
     + '<h3 class="cplh">色の写真</h3>'
@@ -32160,7 +32352,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.319'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.320'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
