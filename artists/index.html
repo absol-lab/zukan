@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.337">
+<meta name="app-version" content="5.82.338">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
@@ -23049,48 +23049,252 @@ try{
   }
 }catch(e){}
 }
-/* v5.82.336 (his report, 2026-12-22 00:59 — 「あとクリック音
-   ないね」): Arcanum had NO click sound at all — the only UI
-   sounds were the page turn and the key-pad register, so this
-   was not a regression from the v5.82.335 page-volume change
-   (that only split pageVol out of soundVol). The click is
-   Damplow's tap transplanted as-is (app-diary.js playSound
-   'tap': 800 Hz triangle, 0.03 s, peak 0.05 at full volume,
-   fired on pointerdown over button / a / [onclick]), routed
-   through sndCtx() so the ambient session (other apps' music
-   keeps playing), the silent switch, and the sound on/off
-   setting all keep their standing behaviour. Peak scales
-   with the general soundVol (default 0.6, so 0.08*0.6=0.048,
-   Damplow's level); the fixed page-turn volume does not drive
-   the click. Excluded: the key-pad keys (they already press
-   the register sample) and the viewer's prev/next buttons
-   (they already turn the page with its own sound). */
-let sndClickCount = 0;
-function playClick(){
-  if(!sndEnabled()) return;
-  const pos = sndVolume(); if(pos <= 0.01) return;
-  const ac = sndCtx(); if(!ac) return;
-  try{
-    const t = ac.currentTime + 0.005;
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(800, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.08 * pos, 0.0001), t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-    o.connect(g); g.connect(ac.destination);
-    o.start(t); o.stop(t + 0.08);
-    sndClickCount++;
-  }catch(e){}
+/* v5.82.338 (his call via Damplow, 2026-12-22 01:05 — 「で、
+   他のアプリもdamplowのクリック音と全く同じにして」): the
+   v5.82.336 synthesized tap (800 Hz triangle) is replaced by
+   Damplow's actual press sound, byte for byte: the clip he
+   sent, trimmed 1.022-1.222 s with the tail faded, WAV PCM
+   s16le 22050 Hz mono 0.20 s (SHA-256 bb5724b7...1230,
+   shared pack ~/workspace/shared-click-sound/). Playback
+   follows the Damplow reference exactly: gain 0.2 fixed
+   (Damplow fixed its click volume and removed the setting
+   on 2026-12-22 01:04, so no soundVol scaling here either),
+   60 ms retrigger limit, decode once on first press, resume
+   before playing with at most one pending click, and the
+   v7.495 timing — nothing on pointerdown; the click sounds
+   only when the finger comes back up within 12 px on the
+   same control. Moving away (even returning), a second
+   finger, pointercancel, or releasing outside cancels it.
+   Enter/Space on a button-like control sounds too (repeats
+   ignored). Targets: button / button-like input / select /
+   a[href] / [role="button"] / [onclick], never disabled.
+   Never: sliders, .zoomable surfaces, canvas camera work,
+   the key-pad keys (.fxkey, own register sound) and the
+   viewer's prev/next (own page-turn sound). Arcanum's
+   standing audio rules stay: the ambient session (other
+   apps' music keeps playing, silent switch respected) and
+   the sound on/off setting; opening the app creates no
+   AudioContext — the first real press does. */
+const SND_CLICK_B64 =
+'UklGRroiAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNjIuMTIuMTAyAGRhdGF0' +
+'IgAA7v/6/y8AOADY//v/3v8DACUA4/8bALr/HgBFAAcA7P+y/7L/QwBIAM7/CQDw/y8ABQDw/8P/pv8VADMAXwDg/9X/GAAcAMj/' +
+'sP/2/8f/JABzANz/UQDo//7/oQAJAFMA0/+6//z/lP9DABMAjP8GAHQAwv/a/7//UQDJ/xwASwCA/5MACQDe/7T/p/8AAOf/9P+m' +
+'ANj/Xv8nAKH/mP8dADf/3P+DAMX/pf8fAPb/LwDy/7L/CgBx/mYAP/+V/jgBxf7e/ygA/f5gADUBoP/s/5oACP/XACEBMP5JAGP/' +
+'VP9qAI3/OACg/wQAYwCLAG7/rf93/1QBzf/r/5sApwEtAOn/kAAwAHIAiAIR/eH8WQA1/5j/WQEU/5H7NgIQAgMBwf655yH52Ahv' +
+'/SD6w/Kw+4oK/Abm+uX3wgByD/YQogIS/iX/VQecBiP/ofpc+uH8xv7N9DT06PZZ/HAELP+m/AwDqAKGB58EawN4AxEGLwZ0Acn/' +
+'YAMQBacAuQL5+o3+VAF9AfgCP/8L/j0EkQFeAmkDYgdt/hsAMwRqDeVC8M+b9pMcK/3lCggL99MDC20fwepGBbrl8Oh5EX75iAGb' +
+'9tAMPvo4BpfoJgbkBZsGRhVY86MRQv3C+tz5fgyHBAQEEwiR6g8Epu4W+PX+rwNB/jz6h/27/MoFYgOaAb3uZ/7h/5fzxgrBB5ID' +
+'qgN+/4TtcQQr/00AIACp+lX7BvNA+QrxNgi6/ncJPQZ6AZ7/m/nP88/zmCIz/fP5l+XqAbgMN/syB5oHdvvwCBrxpOyFCRIG8yIq' +
+'+Yvhqu1e/J8TfgMPDTn2oQJS78XgfgKpDU4TE/vQ/pX92vWk8E/0TQ3dFbcElPzV/sv+yPrV83IFExK2Dk3/zfNN6tz5oPvF/qoL' +
+'cgObAOHuEfF2A+4I/QqEAQcBlgPa+5P55P2WBNAJNgIdAV3+e/uZ8+T2gwbsDxEEkPUR+X78ygM6+j0B/ARLBZz9k/dT/S4EJAt8' +
+'AccDSAQjAGH90Pns/+UDRP52ADsADQKjATr8Iv6y/xsE7wMlAhT8K/6F/5P+9wPI//8Brf6BACwErAGHAgcBNgE7AZQAr/9YAJAA' +
+'vAC2AEYBDgGDAe0Cqv9jATj97gBwA88D/wP+AOgDtAIIARoBNwNuA8gAAADu/gEBvv94/gz/zP/2ABsBqABEAu4CCAPFAogClwON' +
+'A9oC/wFYAboARgA6ALn/RAAE/xT+jf35/kkAKQHJAYQCNQMVAxoDPALDAaIBiQAOAXkBggAWAAn/Qv8rAHgA4/+e/8z/kP+c/zMA' +
+'/gDnAeMBIQFBAUoB3wHpAQoC2wE8AK3+DP4T/n/+rP7f/Qf+8/4S/xkAbAA/AZ8BYAHPAGYA9f62/nv/UABNAVkB6ABkALX/wv86' +
+'/0P/f/8l/4z+nf/b/7j/cf+I/lj//QBzADoA3gFL/6H/1AAQ/1cBKACI/iT95vzK/if9/fwu/u/9ff5G/mH+1P1M/E/9Y/8V/0n/' +
+'vf4Q/nP+7P92Ai4BwgCo/n79u/0t/7EAnP8W//f+Vf4b/2P9Qv5A/Jz9Qv6S/Oj/cgAB/wz/0v3n/Lv+t/7C/s//0/1Q/g7/awDw' +
+'AS0CS/+d+3b9Lf9T/Lz86P5B/sn7g/wT/nD/kADGA+v+Q/yj/3r9g/6L/tsA8v1r/0IBfv1Z/DP81fxc+lX+IgQBBWkBy/2Z+Fv8' +
+'PgQYB28EFfvHC+ccMQPnEuj8iN7j83TwcfNj/CsOKRTxCKnwjuTC5Znk+PEz+VXQ3Nht6eEBMiVUOvg5+Tx+GrL+Zv76BSoKyAfb' +
+'/JjsBv2a/SH40/d36rrmkOhM7O3t6OjH5rX6Zg/6DyINRAPWCogDowhTERscfx6DESIJdwvOAgT2/fGc9Cf6P/N77CjrJO/y8b3v' +
+'Ke1g84n9IP6GBqYJ7w2gG9IgLB4ZDWIBBAAgAsL/8fUq7iH2T/pl+0j9WAL8B/T+XfaA9br5gPyj9tX0Cf0pBW8N/QprBkcAZPyd' +
+'/jcCngLfABoEYwaMAwMGUguECa0AHPmL9Fv4y/wm/Az5sfYw+VT8dAErB+QKqAo/CDADTwT6/Y/6Sfv1+IP6wf2BA2cHYQkoA2oB' +
+'/wTqAm0BXfvA+xT9I/8ZAkUEHv/p/rb+XgG1BQEGpwUwAa3/Q/5I/l3+ff78/Gn76v+aADoESgUVBaEFGQQLAVMAB//a/v//a/62' +
+'ABwDuAJoAZ4A2/3a+wz9tv2z/+X/1QHhA9oEMAUoBOICBgL1AD8A2/7m/dz9YP2//hwBDgG6ADIAwQAdAZgA0ABiAQsByQG5AWMA' +
+'DwFeASIAjv/b/uf+Qf/CALgBrgCy/+T+N//i/wUBnACA/0sA1gDSARACJwIjAVoALQH7AC8A1f4x/qf90f3d/Uj/ygDsACwCuQJX' +
+'Ai4Bi/9A/sv+GQBFAOwApwHGAWMBZwEvALf+DP2y+2D8Dv7Y/2AArgAqAsYCUAISArcAoP5s/bD9Dv8RAHAAOP9V/ywAp/9I/3L/' +
+'Jv8L/x8AWwGPAqMCugFbAFv/Lf90/vf9Xv6O/t7+vv/tALQC4AJOAa//E/7Y/CD9+/3F/Yr//gCGAX4CZgEnADP/LP55/QL+rv9y' +
+'AA4BNQG9AIgAcgDv/33/mv/M/0oAOwDW/9X/Lf8a/2P/HADVAL7/sP7w/a39Z/4f/ykAwgC9AP8AgwEGAXn/cv4e/nP+qf/KABMB' +
+'3gCMACQAl/8f/zn/g/6O/s3/UQDaAGsBnABu/5f/Zf/d/oj+6P1P/q7/KQGlAb0B5AAHAIb/Ev98/2n/0f8HAVABHAEnASwBIACi' +
+'/h7+Bf4+/sb+x/6u/5EA2QCfATcBhAC+/37/i/81/7T+l/4h/6P/XgDPAAYByQCx//P+cf68/rH/ZQDUANcAxgChAOwAIgEdAID/' +
+'Nf+1/87/8P8hAEz/0v/q/7T/0v+e/7X/6P8eABQAlADUAO4AlwB9AL8AaAAKAEz/7f6x/nz/qQAsAQMBRgDi/2//hf+K/+H/j/+a' +
+'/wkAEgCHACkAzv/R/zkAQgFIAhMCYgGpAPv/8v+6/1b/Yv/Z/+3///9lANv/jP9p/2r/yP8HAM7/u/+u/5v/OQDIAPYAHAGNAAgB' +
+'eQF/AR8BkgBAAD4A9f88/3v/sf+E/6j/l//+/3IAKAAyAHAAtwDwALMAWwDl/37/Gf9U/7P/xP89AH8ABgFEARcBxgBlAP//o/9+' +
+'/1v/qv/d/wYA4P9MAHkArQBmALT/1P/z/1oAdgBhAFkAZwAsAPr/KQAvADEALQD8/+H/wv+W//X/FQAcACoABgD2/xcAKwBvAAwB' +
+'4ABGAAIAAACv/yz/C/9v/97/0f8fAFsAagDEALQAigCLABoA9v/U/5v/T/9l/+j/WgBlAPT/nP/P/+v//v/2/7v/IADu/9j/EwB7' +
+'AJQAugAQAeMAmgBMABMA9v/x/7T/c/9O/0//jP/j/xYAAQD+/+3/MgBiAFMASQAJABMA2v/P/6H/qP+H/4j/FwB0AGEAJAAQADgA' +
+'BAD4/wsA6f/c/7z/0//C/yYATwANAP7/uf+f/5//m/+N/27/W/9J/yf/I/99/8P///8AAOj/0P8eAE4A+//c/+r/JQA2ADkA/f/D' +
+'/7f/y/+c/2D/gf96/1D/Pv8I/yD/Qf9m/4D/oP+7/wEAVQCFAKsAmwCQAHgAKgD8/+//yP+2/8b/tP+Q/zz/VP9q/4L/cf+J/5T/' +
+'g/95/1//zv/k/+T/HwBxALMAugCxAIYASwAzAOX/vv+e/5f/tv+1/9j/4P/Y/9P/3/+m/zr/I/91/77/6f+s/8v/EABYAK0A0ADv' +
+'AJkATQArACoAEAANABYA+f/e//v//v/u//r/qf+L/6n/6v/x/9b//P/Y/+P/JQBhAIEAdAB5AHwAkwDQALAAoQB5ACcA6v/z/9v/' +
+'9//g/9T/zf/y/x8ADwATAFgAbQBXAF0AigCkAJ0AggBKACwALABAAC0AIwA4APv/6//n/9j/xf+u/7T/s/+k/43/1P/7//L/GQBF' +
+'AJkAlAB7AJAAfgBYAC8AQwBPAFMAWQBRAGkAKgD+/8T/w//z/8X/vf/N/+v/zv///0sAUgBRADcAOABJADsAIgAhABMACQDi/9f/' +
+'BAARAC8ASQBCAE8ARgBEAEQAOwArAAoA9f8OACsACAAEACYAKAA1ADMABgAIAM//v//U/+v/CwBMAGEAigClALAAtgB5AEIARgBA' +
+'AEMASwAxADoAMQD0/7n/fP9N/wv/9v7//j3/tf8pAGoAjAB6AIIAYwCKAKoA0ADnAKMAfQB5AF4AVQBEALr/IP/h/vH+/P4r/zr/' +
+'ZP/E/wkALQAsAHAAoACSAGYAhwBiAFEAeQBiAFoAUQBDACIAuv90/0L/Kv8//xr/Hv8u/0v/df+R/87//P9JAHoAeAB7AIIAiACm' +
+'ALgAngBxAFQA+P+V/0T/8P4D/z//RP9Y/3//hv/Z//n/FABJAH4AgwBlAHkASgBeAG0AZwBbADIAZwB/AIMAXwAmALf/fP8Q//3+' +
+'7v4+/6X/3v8SAGEAjgCqANgAqACHAHcATwAhABQACAD7/zcAPgA5ACcA4/+y/67/sv/J/9b/5f8OANr/NwA3AEIANQA3ABwAFAA+' +
+'AF8AAwDv/xcABwAdABcA2/8iAH0AWwBNAEoADgBCADwAKwAaANT/AQC5/9f/0f/r//b/4P+m/+3/sv+S/4X/z/9NAFkAegBAADMA' +
+'PQB6ALgAkAA9APj/4f+s/6v/v/+I/4X/vP/m/yEAWAA5ACIANQCKAIYAeQBRAPn/wf+J/4z/vP/I/1MAxgDPAMUAkQAVAGb/uf5S' +
+'/qL+x/4V/4z/LADhAEUBewFVAQYBhwAoAKf/jP/I/wwA7//A/9P/+/+XALkA5QDKAIcAMQDF/7P/wP/M/7X/pP9a/4r/ov/O//P/' +
+'GQBsAJIArQCfAKoAkQCZAG0AIQDG/4//g/+I/8T/1P/J/9v/LgAqAAwAGQAGAAAA+P/Q/9X/1P/k/xIAGQAUACMAJwCz/5P/u//3' +
+'/y4AOgBEAHsAiQCDAIkAZgAdAL//Wf8H//z+9P42/8v/KwCfAPoAAQHBAHUA9/+6/1//K/88/5H/f/8dAHoAwQB6AFkAAwDt/7f/' +
+'xf+h/43/xP+8/9b/5P8YAF0ANQDL//n/2v/N/zkACQCR/wMA1f9f//v/iv9Y/4j/BgCnADgAgQAfADb/Xf+H/2X/NgCJAJUA2P/h' +
+'/1r/I/83AOb/FwAeANn/zP9s/+P/kgC//3gAvP8p/yEAmP/q/20AWgBh/zAAIwBPAEUA2f/V/9//Wf+g/4L/FQAlAFIA9QBo/wUA' +
+'TgCy/7L/dwCr/qYAzABBAFgAvf8KAGYAPgAuAaAAKv9Q/zT/ZP/s/0oAOQDGAAEBYQA7AWgBnP/AAKQAff+jAOD/bgAeAf8AbAC1' +
+'AfUA/QB1AZcEC/yn9c740QRJCg75O+7K/pn8S/ILCCQCFvwdEXYBH/er7hgFEgjiIdT2B+nOBfUGzwGMBv0E1wvRDqvnZeod+1j6' +
+'Vgf5DX3+CAUjC/P/tP189V30IATfCvX3IfY/9rcB2//4AO4C/xNTCTP5ZfSO+s4DrQNKATAEsQFR+ab6ufa8+5MFhAZ9Awb//v5k' +
+'+Z/9Ovd5AjIKkQqp+U73FP5CBLABBwCDBfYDbwU1/FL3ivqSAiEElv9p/Y//aP8EAKj86vuvAj8F8v4+/8kBAALiAb8BxQM3BBIB' +
+'vPzK81X+cAFd/A//OwFt/XQBjf3l+AL/jQNlBz0FH/8bBHQFTAFO+zYB0AVzBgQFYv5wAUYCPQOr/nz6j/62/Kr43fb09KX7jQPl' +
+'BqkE2QMSBLIBlP7B/HP+GAHpBOwFgAa7Cb0IBwVTApIC+P2M+lf42/mG+ZP6y/sjAJMDGQLKA/wDSQFx/0X+fv9w/i7+Qf+4AFMB' +
+'nQKzA4gDOAJyAB39If1n/i38Pv1x/nr/9QFVAnYE6QK7AjgEBgEyAVz/3P9H/1H+iv5k/hT/l/1n/Gj9bACeANP/1/84/2oC5wOK' +
+'AuABFwO7AjUAIP+y/2j/nP9G/fj76f4T/gL+CP8V/zcCKwItAvwAewFyASz/Qf/2ALABxAAWAXH/0gDnAX7/UP8c/jr/O/6d+1b7' +
+'PftQ/nsAcQEvAvEAlgBeAQ8AVwA0AXoBcgBwAXH/qf6M/0/9XPqM/Nv+Nv/pALcBDAEBAIv+Sv8WAWwCR/8P//T/hwEMAWT8qvlT' +
+'+1z7Wvpa53bcUPBYARcJDQzn+HnuOPPr/JD7dv8EEFUStSGrKGsizy1PGFr4MOuz9kcALwUiCz4G+fnA347OC9Ob6Zz7C/zd9Gjv' +
+'EPMg6vHixvBYDbIifiQxHBEYSBluF14RpQrpEB4ZHxXiACj1b/el+9j71vAJ6yPtGfCQ9Av2f/NT76ryX/kN/KL8BAM3CRcKuwml' +
+'BxsJCw7uDqUK+wWTACT9XP6R/uj/WgN/Ao/9yPt+/dP85/8lAugB0P7s/KX7ev1l/+H+HAFF/2AAVQHs/Wz7EPjy9+74q/vo/xME' +
+'dAKE/3IANQFLAswDTQX0BIoGVQfJBigH8ASHANf8vfun/GoAPQNYAif/TPpp9mn13vdt+X34EPhS+Qr8iP4mAcoCVQV2BxcH8gVP' +
+'BXIFuARkA9gClwRoBh8EDv/3+jj6YPvD/HT90f2L/pn/jgDKAK8AdwBLAOj/Uv+r/j3+wP5u/xUArwBHAesBcwLhAtMCnwFh/5P9' +
+'6P0gAJEB5gD5/tn9Zf6U/08AngCHADb/Bf1z+wz8Cf76/08BBgPeBLAFxQR4An0AXv8Z/1T/fv8g/57+yf71/yoBpAFiAZQADACu' +
+'/rn8BPzB/K39dv62/wkBFAJ+AqECmwJ4AjACVwE0APP+0f07/eL8Zf1k/kQAAQJ6AloCwwEeAVkAYgDNABIBagFWAbgAUP9w/jr+' +
+'nf6p/sv+qf7R/nL/jP+G/4b/UwAyAYgBjwG/AdUBFwLrAe4AhAAeAKD/vf4r/hD+df7y/gf/Qf92/9j/p/+2/ysAqADeALIApgCC' +
+'AKIAjgASACoAVQB4AF0AEQC7/4L/mP+X/3z/Xv9o/4z/Mf/j/mv+3/3l/X/+Mv/o/5kAIwGfAa0BzwEXAtUBigG0AdgBwgE9AcoA' +
+'bgAJAHT/w/7x/Uz9+vzk/Ov8Bv2q/XP+//7v/+YA7AE7AhoCFwL/AeABfQENAZsAJQAhACEAFwAeAFEALADY/5T/Rv8Q/7/+6f5+' +
+'//f/EQApAGEASwBYAGgANQAeAN7/fP9Z/6n/CwAtAAgAQAApADMAwwBcARYBUgA5AB4AuP/I/6f/b/+G/37/Yf9N/zn/hv+5/93/' +
+'vP+B/3v/Wf9L/7j/UwCXAFYAdgC0AMIAsACzAI0AXgAwAN3/wf/5/2AATQAuABgAqv9e/0r/d/9c/1n/lv+s/5v/lP/o/+r/0v/t' +
+'/zIAggCeAMwAOQGJARcB2wDhAMMAeQAPAO7/rv+i/2v/Pv9+/wQAZgAHAO//EwAqAOb/SP8Q/zX/RP8B/yL/qv9wAAUBHQHwAN8A' +
+'8QDbAK0AXwAcAO//oP9Z/5f/8P/6/+L/uf+P/3b/i/+U/4b/sP8eAFQAfgCeAN4AsQCFAJUASwBtAFwA4/+o/67/mP94/0z/cf+U' +
+'/9D/FAD7/y8ANgBZAHwAMAAKAKr/j/9R/zr/wP95AMoAygDIAKEAlgBjADAACgAAACUAHQDS/2r/Yf9T/27/kP/L/y4AGgDY/+z/' +
+'2f+n/3L/bf9d/4j/kP+z//z/DAAPAB4AUgBUAFUACQDV/5D/Mf85/43/qv/V/yEAQQBbAHgAdwA0ACMAEQC+/1H/S/+M/7X/z/8o' +
+'AH0AgwBZABIADAAgADYAEQDi/7P/nv96/4v/fP+u/xIASAA4ABMALwACAL7/qf+w/9r/2/+4/7b//v84ADcA9f8MADUA8f/v/+//' +
+'HwAfAPX/0v/O/xkAMwAxAAgABAAhAOz/qf+7/+P/5P/Y/7P/sv+t/6z/1f8dAFoATQBCADcAFQANAOn/wf+p/5L/g/+U/6L/2P8d' +
+'AAAAz/+h/5X/pv94/1b/a/+Z/9v/3//J/9L/9P8tAEQAEAD2/9//uP+9//f/HwAwAC4ARQAxACAAMABAADsAEADE/6z/fv9O/1n/' +
+'Sv90/4z/xP/c/xcAaQChALkAtgC2ALAAlQBAABcA8v/Z/6//hf+B/3f/df91/2v/ef+H/5v/q//I//D/FQAgACsANwAYAD4APgBL' +
+'AFwAXQBuAGAATwBEAE8ASQAaABAAHQASAAsALgAZAAIA5/+0/6L/mP+K/8H/6v/k/xIAJQAzAEgAMwBRAGwASgArAA0A9f/g/8n/' +
+'sv+u/97/8v8BABkAOQBVAFcAXgBQAGQAewBSACEAMwA3ADwALAAaAA8A+P/E/67/p/+V/5X/o/+l/7P/+v8pAEwAlACyAMAAygDF' +
+'ALwArgCNAIcAYwBQAFAAGQD3/9r/w/+Z/47/g/+J/6j/of+b/6r/qf+7/9//+/8IACoASABwAKEAvgDTAM4AqQCgAHkAPAArAAYA' +
+'6f/m/+L/zf/h/9T/sv/I/8//zP+8/73/yf/E/9X/+/84AFQAWwBqAHAAcABkAFMAVQAtABYA+//p/x8APAAtAEEALwAeAAIA2f/U' +
+'/7//y//d/+D/3v/Y//7/DgAtAC8APwBBADMAFwD6//H/6/8dABgAHgAlAC8ARQBGAFEAVABTAE0AIQAVAAcA9f/i/9f/3//g/97/' +
+'3v/x/+f/CQACAPr/CwD2/+j/5v////n/DQAaAB8APgA/ADoAIAAYABgABQAIAA0A8v/Z/9X/y//Y//H/+v8gAB0AGAAUABEAEwAO' +
+'AAcA9v8JAAcADgAIAAwAKAAnABQAKwArABEAIQAPABMAFgAcACoAIAAjABoADwAiAP7/3f/V/8b/2v/Y/9L/z//K/+T/8v8EABAA' +
+'JQAiAB8AEAD5//L/8//y/wgA//8JAAkAEQAbABcAHgAQAAMAAADq/9P/zv+//6r/v//Z/9T/1//m//T/8P/1/wYAHAANAAEA8//u' +
+'//H/7f/p//f/8f/c/9T/yv/D/9//8//x/+f/5P+//9H/2//O/+H/+P/1//H/9v/k/97/7P/p/9//4f/j/9n/3//u//X//f8FAAYA' +
+'/v/4//T/9f/z/+7/6//e/8v/6P/p/9P/0//P/+v/+f/s//L/+/8HABAA/f/0//L/+P8EAP//DQAPAA8ABAD4/+L/8/////7/AAAK' +
+'ABQAAgD5//b/7v/7//z/FAAbAC4AHgAVABcABQAaABkAEQAGAAkAFwADABIAEADz/+v/2//Q/+P/5//w//3/AwAEAAkAEQAWABgA' +
+'HAAWACIAKwAhABkAFQARAAEABgAJABUABQADAP//7//Y/9P/4v/u/+r/7v8BAAAACgAiACEALwAnACsANQAVABoAHAALAP3/4v/s' +
+'//P/+P8PAAkACwAHAP7/9P/0//T/+v8JAB4AFAAZACsAHgAVABUAFAAfABEADQAUAA0ABgAAAAoAFQAIAAoABwAGAAgADQAUABEA' +
+'FQATAAYA/f8CABIAEQAbAAQABAAOABAAEAANABMAEwASAA8ACgD+/wIAAwAMAA4A/f/1//n/+f/5/wMACQADAPn/6f/1//j/////' +
+'/wUADwALAAYA9v/v/+L/4f/o/+f/5v/j/9v/5//l/+X/6v/s/+j/5//1//b/7//3//X/AQD2//X//v/5//D/7//r/+b/8f/2//v/' +
+'8//t//z//P/3//j/AAD5//r/9v/0//T/+v/5//f/9P/o//L/9P8AAP7/+v8DAPv/8//2//D/9f8DAPr/+f/5//z//////wUAEQAa' +
+'AA8ACwAIAAUACAAFAAsABQD7/wIAAAD9//v////5//j/9f/3/+7/8P/v//L//v/6////AwD+//f/+/8AAPz/CgAMAAUABAAGAAgA' +
+'CwD+/wAAAAD5////+P/+/wAA/f/9//j/+//7//j//P/3//j/+P/4//v///8AAPj//f/7//j/AQAEAP//BQAKAA0AFAAJAAQAAAAH' +
+'AAsACQAIAPz/+//3//7//f8BAP7/BAAAAAIAAAD9/wIABAACAAgACQAJAAYACgASABMADQAJAAcABgAIAA4AEAACAAIABwACAAEA' +
+'BAAFAAUACAAGAAQACQAJAAsACwANAAwACwAIAAUABgAGAAgABwAFAAIA///7/wAA///8//r//f8AAP3/BAAGAAUABAADAP//BgAD' +
+'AAoACAAIAAYAAAAAAAEAAAAHAAcABwAMAAYACQAMAAMAAQD//wIAAgADAAUAAQAEAAcAAwAAAAEABQAKAAkACQAJAAUABwAEAAEA' +
+'BAAFAAYABAAAAAcACAABAAUABQACAAUAAgACAP3//v8CAAIA/////wIAAgABAAUAAgAFAAMAAwAAAAAABwAKAAQAAAADAAAAAwAC' +
+'AAEAAQADAAAAAQD9//r//v/9//3/AAAFAAMAAAAFAAQAAwAFAAQAAwABAAUACAAIAAEAAAACAAEAAgACAAIAAAD//wAAAgACAAIA' +
+'AgADAAUAAQD//wAAAwABAP3/BQACAAMAAAAAAAIABAAEAAIABAAFAAYAAwAEAAIAAQABAAEA/v/+/wAA//8CAAAAAgACAAEA//8A' +
+'AAAAAQACAAEAAQD/////AAAAAAAAAQABAAEA//8AAAAAAQACAP7//f///////f////7/AAAAAPz//P/6//n//f/9//7//v/+//3/' +
+'/P/8//v//f/+/wAA/v/+//z//P/7//v//P/8/////v/9//7///8AAAAAAQABAAIA/f/+//3//v////7//v/8//3//v/+/////v/9' +
+'//3//f/+//3//f/+//////////7//v/9////AQAAAAAAAAD//wAAAQD///7//v////////////7//v8AAP//AAD///7//v/+/wAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////AAAAAAAAAAD/////AAD/////AAABAAEAAAAAAAAAAAAAAAAAAAAAAAAA////' +
+'////////////AAAAAAAAAAD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAD/////////////AAD//wAA' +
+'AAAAAAAA//8AAAAAAAAAAAAAAAAAAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+let sndClickCount = 0, sndClickLastGain = 0;
+let sndClickCtx = null, sndClickBuf = null, sndClickDecoding = false, sndClickLastAt = 0;
+function sndClickEnabled(){
+  try{ return ZSET.soundOn !== false; }catch(e){}
+  try{ const z = JSON.parse(localStorage.getItem('zukan.settings') || 'null'); return !z || z.soundOn !== false; }catch(e){ return true; }
 }
+function sndClickEnsureCtx(){
+  if(sndClickCtx) return sndClickCtx;
+  try{
+    sndAmbient();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    try{ sndClickCtx = new AC({sampleRate: 22050}); }catch(e){ sndClickCtx = new AC(); }
+  }catch(e){ sndClickCtx = null; }
+  return sndClickCtx;
+}
+function playClick(){
+  if(!sndClickEnabled()) return;
+  const now = Date.now();
+  if(now - sndClickLastAt < 60) return;
+  sndClickLastAt = now;
+  const c = sndClickEnsureCtx(); if(!c) return;
+  sndAmbient();
+  function go(){
+    if(!sndClickBuf) return;
+    try{
+      const src = c.createBufferSource(); src.buffer = sndClickBuf;
+      const g = c.createGain(); g.gain.value = 0.2;
+      src.connect(g); g.connect(c.destination);
+      src.start(0);
+      sndClickCount++; sndClickLastGain = 0.2;
+    }catch(e){}
+  }
+  if(sndClickBuf){
+    if(c.state === 'running'){ go(); return; }
+    if(playClick._pending) return;
+    playClick._pending = true;
+    let rp = null;
+    try{ rp = c.resume(); }catch(e){}
+    const done = ()=>{ playClick._pending = false; if(c.state === 'running') go(); };
+    if(rp && rp.then) rp.then(done).catch(()=>{ playClick._pending = false; });
+    else setTimeout(done, 120);
+    return;
+  }
+  if(sndClickDecoding) return;
+  sndClickDecoding = true;
+  try{
+    const bin = atob(SND_CLICK_B64), arr = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const pr = c.decodeAudioData(arr.buffer,
+      b=>{ sndClickBuf = b; sndClickDecoding = false; go(); },
+      ()=>{ sndClickDecoding = false; });
+    if(pr && pr.catch) pr.catch(()=>{ sndClickDecoding = false; });
+  }catch(e){ sndClickDecoding = false; }
+}
+function sndClickKind(t){
+  if(!t || !t.closest) return null;
+  if(t.closest('.fxkey')) return null;
+  if(t.closest('input[type="range"],.zoomable')) return null;
+  if(t.closest('canvas')) return null;
+  const b = t.closest('button,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],select,a[href]');
+  if(b){
+    const oc = b.getAttribute && b.getAttribute('onclick');
+    if(oc && oc.indexOf('viewerTurn(') >= 0) return null;
+    return (!b.disabled && b.getAttribute('aria-disabled') !== 'true') ? b : null;
+  }
+  const a = t.closest('[role="button"],[onclick]');
+  if(a){
+    const oc = a.getAttribute && a.getAttribute('onclick');
+    if(oc && oc.indexOf('viewerTurn(') >= 0) return null;
+    return (!a.disabled && a.getAttribute('aria-disabled') !== 'true') ? a : null;
+  }
+  return null;
+}
+let sndClickPending = null;
 document.addEventListener('pointerdown', e=>{
-  if(!sndEnabled()) return;
-  const t = e.target;
-  const b = (t && t.closest)? t.closest('button, a, [onclick]'): null;
-  if(!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
-  if(b.classList && b.classList.contains('fxkey')) return;
-  const oc = b.getAttribute && b.getAttribute('onclick');
-  if(oc && oc.indexOf('viewerTurn(') >= 0) return;
+  if(e.button !== undefined && e.button !== 0) return;
+  if(sndClickPending){ sndClickPending = null; return; }
+  const el = sndClickKind(e.target);
+  if(!el) return;
+  sndClickPending = {id: e.pointerId, x: e.clientX, y: e.clientY, el};
+}, true);
+document.addEventListener('pointermove', e=>{
+  const p = sndClickPending;
+  if(!p || e.pointerId !== p.id) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if(dx * dx + dy * dy > 144) sndClickPending = null;
+}, true);
+document.addEventListener('pointerup', e=>{
+  const p = sndClickPending; sndClickPending = null;
+  if(!p || e.pointerId !== p.id) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if(dx * dx + dy * dy > 144) return;
+  if(p.el.contains && !p.el.contains(e.target)) return;
   playClick();
+}, true);
+document.addEventListener('pointercancel', ()=>{ sndClickPending = null; }, true);
+document.addEventListener('keydown', e=>{
+  if(e.repeat) return;
+  if((e.key === 'Enter' || e.key === ' ') && sndClickKind(e.target)) playClick();
 }, true);
 document.addEventListener('pointerdown', ()=>{
 /* v5.82.287: warm up only while the viewer is open — the one
@@ -33052,7 +33256,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.337'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.338'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
