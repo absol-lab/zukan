@@ -8,11 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.327">
+<meta name="app-version" content="5.82.328">
 <link rel="apple-touch-icon" href="icon-encyclopedie.png">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="icon.png">
 <title>Arcanum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" async defer></script>
 <style>
@@ -3079,6 +3081,98 @@ h2.sechead{font-family:var(--headfont); letter-spacing:.07em;}
 :root[data-win="1"] input[type="text"], :root[data-win="1"] input[type="search"], :root[data-win="1"] textarea, :root[data-win="1"] select{
   background:#e9dfcd; color:#2a1b10;}
 :root[data-win="1"] input[type="search"]{background:#2e1d12; color:var(--text);}
+
+/* v5.82.328: Windows風テーマ作り直し（GPT協議 2026-12-21、
+   本人判定「全然uiきもい」）。文法の再現が目的：
+   押せるもの=凸、入力欄=凹、選択中=凹、情報=平面、
+   作品画像=装飾なし。部品は小さく密に、茶ベタ面を減らして
+   明度階層を付け、字はDamplowと同じドットゴシックへ統一。
+   目指す感覚は「1998年頃の異常に充実した美術資料CD-ROM」。 */
+:root[data-win="1"]{
+  --winfont:"DotGothic16","MS PGothic","Hiragino Kaku Gothic ProN",sans-serif;
+  --sans:var(--winfont);
+  --bodyfont:var(--winfont); --serif:var(--winfont); --headfont:var(--winfont);
+  --bg:#201812; --bg2:#292219; --card:#35291d; --card2:#3d2f20;
+  --text:#f6ead2; --muted:#c3ab87; --accent:#ba9658;
+  --line:#4a3826; --lineStrong:#806345;
+  --winface:#493622; --winhi:#806345; --winmid:#5f452c;
+  --winlo:#19130e; --winlo2:#2a1e13;
+  --winraise:inset -1px -1px 0 var(--winlo), inset 1px 1px 0 var(--winhi);
+  --winsink:inset -1px -1px 0 var(--winhi), inset 1px 1px 0 var(--winlo);
+  --winflat:inset 0 0 0 1px var(--winlo2);
+}
+:root[data-win="1"] body{background:#201812; font-family:var(--winfont);}
+:root[data-win="1"] main{padding:0 7px;}
+/* ヘッダー30-34px */
+:root[data-win="1"] .toprow{padding-top:calc(env(safe-area-inset-top, 0px) + 2px); padding-bottom:2px; padding-left:7px; padding-right:7px; gap:4px;}
+:root[data-win="1"] h1.appname{font-size:16px; letter-spacing:.04em;}
+:root[data-win="1"] .appsub{font-size:11px; letter-spacing:.1em;}
+:root[data-win="1"] .topcount{font-size:11px;}
+:root[data-win="1"] header.top button, :root[data-win="1"] #navBell, :root[data-win="1"] #navGear{height:28px; width:32px; min-height:28px;}
+:root[data-win="1"] header.top{background:#35291d; box-shadow:inset 0 1px 0 var(--winhi), inset 0 -1px 0 var(--winlo);}
+/* 上部操作領域の圧縮 */
+:root[data-win="1"] .toolbar{padding:3px 0 3px; background:#201812;}
+:root[data-win="1"] .searchrow{gap:4px;}
+:root[data-win="1"] .searchrow input[type=search]{min-height:32px; height:32px; padding:3px 8px; background:#171008; color:var(--text); box-shadow:var(--winsink);}
+:root[data-win="1"] .searchrow button{min-height:32px; height:32px; padding:0 10px;}
+:root[data-win="1"] .facetbar{background:transparent; border:none; gap:3px; margin-top:3px;}
+:root[data-win="1"] .facetbar button{flex:1; min-height:28px; height:28px; padding:0 2px; font-size:12px; background:var(--winface); color:var(--text); border:none; box-shadow:var(--winraise);}
+:root[data-win="1"] .facetbar button.open{box-shadow:var(--winsink); background:#35291d;}
+:root[data-win="1"] .moderow{gap:4px; margin-top:3px;}
+:root[data-win="1"] .modebar button{min-height:28px; height:28px; padding:0; background:var(--winface); box-shadow:var(--winraise); border:none;}
+:root[data-win="1"] .modebar button.on{box-shadow:var(--winsink); background:#35291d;}
+:root[data-win="1"] .favfilter{width:40px; min-height:28px; height:28px; background:var(--winface); border:none; box-shadow:var(--winraise); font-size:14px;}
+:root[data-win="1"] .revbtn{min-height:28px; height:28px; background:var(--winface); border:none; box-shadow:var(--winraise); font-size:12px; padding:0 8px;}
+:root[data-win="1"] .sortrow{margin-top:3px; gap:4px;}
+:root[data-win="1"] .seg, :root[data-win="1"] .segrow, :root[data-win="1"] .bizpills, :root[data-win="1"] .szchips, :root[data-win="1"] .tlchips{background:transparent; box-shadow:none;}
+:root[data-win="1"] .seg button, :root[data-win="1"] .segrow button, :root[data-win="1"] button.zseg, :root[data-win="1"] .bizpills button, :root[data-win="1"] .szchip, :root[data-win="1"] .tlchip, :root[data-win="1"] .tagchip{
+  min-height:26px; height:26px; padding:0 7px; font-size:12px; margin:1px 0 1px 3px; background:var(--winface); box-shadow:var(--winraise);}
+:root[data-win="1"] .seg button.on, :root[data-win="1"] .segrow button.on, :root[data-win="1"] button.zseg.on, :root[data-win="1"] .bizpills button.on, :root[data-win="1"] .szchip.on, :root[data-win="1"] .tlchip.on, :root[data-win="1"] .tagchip.on{
+  background:#35291d; box-shadow:var(--winsink); color:var(--accent);}
+:root[data-win="1"] .mtband{height:30px; background:transparent; box-shadow:none;}
+:root[data-win="1"] .mtband button{min-height:30px; font-size:12px;}
+/* カードは平面。作品画像に装飾なし、名前は欠落させない */
+:root[data-win="1"] .grid{gap:6px; margin-top:6px;}
+:root[data-win="1"] figure.work{background:#292219; box-shadow:var(--winflat); padding:3px;}
+:root[data-win="1"] figure.work figcaption{background:transparent; padding:3px 2px 2px;}
+:root[data-win="1"] figure.work .nm{font-size:13px; line-height:1.3; letter-spacing:0; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere;}
+:root[data-win="1"] .grid.wide figure.work .nm{font-size:15px;}
+:root[data-win="1"] .grid.compact figure.work .nm{font-size:11.5px;}
+:root[data-win="1"] figure.work .sub, :root[data-win="1"] figure.work .yrs{font-size:11px; color:var(--muted); white-space:normal; overflow-wrap:anywhere;}
+:root[data-win="1"] .excard, :root[data-win="1"] .medcard{background:#292219; box-shadow:var(--winflat);}
+:root[data-win="1"] .groupcard, :root[data-win="1"] .tlcard, :root[data-win="1"] .setbox, :root[data-win="1"] .mtcard{background:#35291d; box-shadow:var(--winflat); padding:8px;}
+:root[data-win="1"] .sheet, :root[data-win="1"] .modal, :root[data-win="1"] .pop, :root[data-win="1"] .menu{background:#35291d; box-shadow:var(--winraise);}
+/* 入力欄は凹み、生成りの紙 */
+:root[data-win="1"] input[type="text"], :root[data-win="1"] textarea, :root[data-win="1"] select{
+  background:#e9dfcd; color:#2a1b10; box-shadow:var(--winsink); min-height:32px; padding:4px 8px;}
+/* 下部ナビ42-46px、ピクセルアイコン */
+:root[data-win="1"] #pillnav{height:calc(44px + env(safe-area-inset-bottom, 0px)); padding:2px 2px calc(2px + env(safe-area-inset-bottom, 0px)); gap:3px; background:#35291d;}
+:root[data-win="1"] #pillnav button{font-size:10px; gap:0;}
+:root[data-win="1"] #pillnav svg{width:20px; height:20px; shape-rendering:crispEdges;}
+:root[data-win="1"] #pillnav button.on{background:#292219; color:var(--accent);}
+/* 通知は小型インジケーター */
+:root[data-win="1"] #navBell .bdg, :root[data-win="1"] .navbdg{width:7px; height:7px; min-width:7px; padding:0; font-size:0;}
+/* 色相環ドット化（テーマON時のみ、描画側で80x80化） */
+:root[data-win="1"] .cpldisc{image-rendering:pixelated; border-radius:0; box-shadow:var(--winsink);}
+:root[data-win="1"] .cpldot{border-radius:0;}
+:root[data-win="1"] .cplcenter{border-radius:0; box-shadow:var(--winraise);}
+
+:root[data-win="1"] .facetbar button{min-height:26px; height:26px;}
+:root[data-win="1"] .moderow{margin-top:2px;}
+:root[data-win="1"] .sortrow{margin-top:2px; align-items:center;}
+:root[data-win="1"] .regseg button, :root[data-win="1"] .regseg .zseg{min-height:26px; height:26px; padding:0 7px; font-size:12px;}
+:root[data-win="1"] .erarow{margin-top:2px; padding:2px 0; align-items:center; gap:4px;}
+:root[data-win="1"] .eraname{font-size:13px;}
+:root[data-win="1"] .erachips button, :root[data-win="1"] .legendbtn, :root[data-win="1"] .erasecbtn, :root[data-win="1"] .symsecbtn{min-height:26px; height:26px; padding:0 7px; font-size:12px;}
+
+.cplgrid{grid-template-columns:repeat(6,1fr);gap:9px 6px}
+.cplchipname{font-size:9.5px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cplchipmeta{display:block;font-size:8px;line-height:1.3;color:var(--muted);opacity:.75;overflow-wrap:anywhere}
+
+:root[data-win="1"] #verBadge{top:calc(env(safe-area-inset-top, 0px) + 21px); left:auto; right:88px; font-size:9px; opacity:.7;}
+:root[data-win="1"] .backbtn{min-height:28px; height:28px; padding:0 10px; font-size:12px; background:var(--winface); color:var(--text); border:none; box-shadow:var(--winraise);}
+:root[data-win="1"] .cplcellname{font-size:8.5px; text-overflow:ellipsis;}
+:root[data-win="1"] .btn, :root[data-win="1"] .blockbtn{min-height:28px; padding:3px 10px; font-size:12.5px;}
 /* ==== v32.4 ==== */
 /* hub button (item 2) */
 #navBell{position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:33px; padding:0; border:1px solid var(--line); background:var(--bg2); border-radius:999px; color:var(--text); flex:none;}
@@ -3888,6 +3982,13 @@ input.cplrange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;backgr
 /* makers views (item 6) */
 .mksearch{width:100%; box-sizing:border-box; background:var(--bg2); border:1px solid var(--line); border-radius:999px; color:var(--text); padding:10px 14px; font-size:15px; margin:10px 0 4px;}
 .mkgrouphead{position:sticky; top:var(--hdrh); z-index:5; background:var(--bg); padding:10px 2px 6px; font-family:var(--serif); font-size:16px; font-weight:600;}
+
+/* v5.82.328: 171色チップ。名前は省略せず折り返す（後勝ち位置） */
+.cplgrid{grid-template-columns:repeat(6,1fr);gap:9px 6px}
+.cplchipname{font-size:9.5px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cplchipmeta{display:block;font-size:8px;line-height:1.3;color:var(--muted);opacity:.75;overflow-wrap:anywhere}
+.cplownhead{gap:8px}
+.cplownhead .cplh{letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -25216,7 +25317,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [ {"v": null, "label": "Windows風テーマ", "lines": ["設定にWindows風テーマの切り替えを付けた（試作、2026-12-21）。形だけ古いWindows（立体ボタン、タスクバー）で、色はDamplowで着地した金と茶色モードの形（バンダイクブラウン基調、板チョコ、格子なし、白い縁なし、不透明な面、生成り文字、金は差し色だけ）に作り直した（2026-12-21）。写真は加工しない。", "判定次第で、窓の枠やアイコンまで広げるか決める。"]}, {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りと、集めた色・配色の分析（色相の集まり、明度と彩度の位置、地と差し色）と、持ってる絵の具のうち使っていない色の出番提案も付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、顔料と伝統色48色、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。資料のタブを横幅いっぱいの1本帯に繋げた（2026-12-21）。帯のスライドは横スクロールだけで、押した時だけ選ばれる。写真を選ぶと代表色と面積比を抽出して配色にし、地と差し色・明度・彩度・色相の関係・対比・ダルトーン割合を分析して保存できる。写真自体も色の資料として登録できる（2026-12-21）。写真の中で実際に隣り合う色の組み合わせも測り、境界で何が起きているか（輪郭が立つ・振動する・引き立つ・溶け合う）を色面2つと一言で示す（2026-12-21）。写真から配色の入口は「光／絵の具」の隣の「写真」切り替えへ移し、その画面で抽出・分析・保存・資料登録まで完結する（2026-12-21）。隣の☆には保存した配色とお気に入りの色を集めた（2026-12-21）。", "作家の作品から色を拾って配色を作る形へ広げていく。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscapeの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全947人中563人。残り384人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "Windows風テーマ", "lines": ["設定にWindows風テーマの切り替えを付けた（試作、2026-12-21）。色はDamplowで着地した金と茶色モードの形（バンダイクブラウン基調、格子なし、白い縁なし、金は差し色だけ）。写真は加工しない。", "判定「全然uiきもい」を受けて作り直した（2026-12-21）。部品を小さく密にして上部操作領域を圧縮し、字をドットゴシックへ統一し、茶ベタ面を減らして明度階層を付け、押せるもの=凸・入力欄と選択中=凹・情報=平面・作品画像=装飾なしに使い分けた。カードは平面で作家名は切れない。下部ナビはドット絵アイコン、色相環はテーマON時のみドット化。目指す感覚は1998年頃の美術資料CD-ROM。", "実機判定次第で、窓の枠や他の画面の部品まで広げるか決める。"]}, {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りと、集めた色・配色の分析（色相の集まり、明度と彩度の位置、地と差し色）と、持ってる絵の具のうち使っていない色の出番提案も付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、クサカベ公式カラーチャートから抽出した全171色（品番・顔料コード併記、2026-12-21）、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。資料のタブを横幅いっぱいの1本帯に繋げた（2026-12-21）。帯のスライドは横スクロールだけで、押した時だけ選ばれる。写真を選ぶと代表色と面積比を抽出して配色にし、地と差し色・明度・彩度・色相の関係・対比・ダルトーン割合を分析して保存できる。写真自体も色の資料として登録できる（2026-12-21）。写真の中で実際に隣り合う色の組み合わせも測り、境界で何が起きているか（輪郭が立つ・振動する・引き立つ・溶け合う）を色面2つと一言で示す（2026-12-21）。写真から配色の入口は「光／絵の具」の隣の「写真」切り替えへ移し、その画面で抽出・分析・保存・資料登録まで完結する（2026-12-21）。隣の☆には保存した配色とお気に入りの色を集めた（2026-12-21）。", "作家の作品から色を拾って配色を作る形へ広げていく。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscapeの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全947人中563人。残り384人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -27134,20 +27235,65 @@ function renderRooms(){
    色を選ぶと、その色を含んだ配色が複数出る。日本の伝統色と
    絵画の顔料色を並べ、茶の地＋青一点のような地と差し色も出す。 */
 const CPL_COLORS = [
- ['胡粉','#f7f3e8'],['生成り','#e6d7b8'],['アイボリー','#efe3cc'],['淡クリーム','#f2e3c2'],
- ['桜色','#fce4e4'],['桃色','#f4b8c1'],['珊瑚','#f08080'],['朱','#eb471f'],
- ['緋色','#d3381c'],['カドミウムレッド','#d7263d'],['茜','#b7282e'],['臙脂','#9b1b30'],
- ['弁柄','#9c3b2e'],['バーントシェンナ','#a0522d'],['橙','#e67e22'],['山吹','#e8a317'],
- ['金茶','#c08a2d'],['藁色','#e3c878'],['黄土','#c99a4a'],['鶯色','#928c36'],
- ['オリーブ','#6b6b3a'],['苔色','#6b7a4f'],['萌葱','#6b8e4e'],['若竹','#68be8d'],
- ['ビリジアン','#40826d'],['緑青','#47885e'],['青磁','#9db8a6'],['コバルトターコイズ','#1fa8a0'],
- ['水色','#a9d6e5'],['空色','#7fb3d5'],['瑠璃','#1e50a2'],['群青','#18448e'],
- ['ウルトラマリン','#1b2a8f'],['藍','#1b3a5c'],['紺','#1f2a5c'],['藤色','#b8a6cc'],
- ['江戸紫','#745399'],['紫紺','#4a2c5a'],['ローアンバー','#7a5a38'],['バーントアンバー','#6e3b1f'],
- ['セピア','#5c4033'],['焦茶','#3b2314'],['利休鼠','#888e7e'],['銀鼠','#a8a39a'],
- ['鉛灰','#7a7a72'],['炭','#333333'],['墨','#1a1a1a'],['白茶','#ddb892']
+ ["コバルトバイオレット ディープ", "#857b8f", "001", "PV14"],["コバルトバイオレット", "#7e2f64", "002", "PV47"],["コバルトバイオレット (ヒュー)", "#9692b1", "003", "PW6,PV23,PR122,N/A"],
+ ["ローズコバルトバイオレット", "#993563", "004", "PV14"],["ミネラルバイオレット", "#442d46", "005", "PV16"],["マリンバイオレット", "#494173", "006", "PB29,N/A"],
+ ["パーマネントバイオレット", "#252122", "007", "PV23"],["キナクリドンマゼンタ", "#97283f", "008", "PR122"],["ローズバイオレット", "#af3875", "009", "PW6,PR122,PV23"],
+ ["モーブ レッドシェード", "#4e1232", "010", "PR122,PV23,PR"],["モーブ ブルーシェード", "#6c3859", "011", "PV23,PR,177"],["マルスバイオレット", "#67393c", "012", "PR101"],
+ ["ウルトラマリン", "#2d2b51", "021", "PB29"],["ウルトラマリン ライト", "#243d93", "022", "PB29"],["コバルトブルー ディープ", "#0059a7", "023", "PB28"],
+ ["コバルトブルー", "#1e75b8", "024", "PB28"],["コバルトブルー ( ヒュー )", "#21479a", "025", "PW6,PB29,PB15"],["コバルトブルー デルフト", "#194f7a", "026", "PB36"],
+ ["コバルトブルー マリン", "#126079", "027", "PB36"],["セルリアンブルー", "#0d6fa7", "028", "PB35"],["セルリアンブルー ( ヒュー )", "#006eb1", "029", "PW6,PB15,PB27"],
+ ["コバルトターコイズ", "#2c8d9e", "030", "PG19,PB28"],["ターコイズブルー", "#0ca3a8", "031", "PB28,PB36,PG36"],["マンガニーズブルー ( ヒュー )", "#006dac", "032", "PW6,PB15:3,PG36,N/A"],
+ ["プルシャンブルー", "#2d2b2f", "033", "PB27"],["インジゴ", "#2b292a", "034", "PB15,PBk7"],["オリエンタルブルー", "#2c375e", "035", "PB15:3"],
+ ["サファイアブルー", "#1d1b27", "036", "PG7,PB15:3"],["オーロラブルー", "#0087c8", "037", "PW6,N/A"],["ブルーコンポーゼ", "#13adba", "038", "PW6,PB15:3,PG7"],
+ ["バジターブルー", "#5393ca", "039", "PW6,PB29,PB15:3"],["スカイブルー", "#6bccea", "040", "PW6,PB15:3,N/A"],["ウォーターブルー", "#a1d9df", "041", "PW6,PB28"],
+ ["コバルトライトブルー", "#0098b4", "042", "PB28"],["ビリジャン", "#2d3633", "061", "PG18"],["ビリジャン ( ヒュー )", "#476e54", "062", "PG7,PY42"],
+ ["オキサイドグリーン", "#466a3a", "063", "PG17"],["カドミウムグリーン ディープ", "#375b40", "064", "PG18,PY35"],["カドミウムグリーン", "#0d673c", "065", "PG18,PY35"],
+ ["カドミウムグリーン ライト", "#58a652", "066", "PG18,PY35"],["カドミウムグリーン ペール", "#9bc63c", "067", "PY35,PG18"],["コバルトグリーン ディープ", "#184c3d", "068", "PG19"],
+ ["コバルトグリーン ライト", "#157c7a", "069", "PG19"],["コバルトグリーン ペール", "#02a29b", "070", "PG19"],["パーマネントグリーン ディープ", "#123925", "071", "PB15,PY14"],
+ ["パーマネントグリーン", "#5b6a56", "072", "PY14,PG7,PB15"],["パーマネントグリーン ライト", "#339748", "073", "PY14,PY53,PG7"],["パーマネントグリーン ペール", "#bdc632", "074", "PY53,PY14,PG7"],
+ ["エメラルドグリーン ネオ", "#8bc4a2", "076", "PW6,PG7,PY3"],["エメラルドグリーン ( ヒュー )", "#a5cb8e", "077", "PW6,PG36,PY154"],["テールベルト", "#6d713f", "078", "PY42,PG17,PBr7"],
+ ["アースグリーン", "#778355", "079", "PG23"],["クロムグリーン ( ヒュー )", "#224b28", "080", "PY42,PY17,PG7"],["クロムグリーン ライト ( ヒュー )", "#4a6937", "081", "PY53,PY17,PBr11,PG36"],
+ ["クロムグリーン ペール ( ヒュー )", "#a9ad38", "082", "PY53,PG17,PY14"],["オリエンタルグリーン", "#252622", "083", "PG7"],["ジャングルグリーン", "#2a412e", "084", "PG36"],
+ ["サップグリーン", "#2c3d27", "085", "PY100,PY83,PG7,PB15:3"],["オリーブグリーン", "#533a26", "086", "PY100,PBk9,PG7,PBr25"],["オリーブグリーン ライト", "#9c8549", "087", "PY110,PW6,PG8"],
+ ["グラスグリーン", "#679d51", "088", "PG17,PY35"],["モスグリーン", "#51a076", "089", "PG17,PW6,PY184"],["ベールコンポーゼ", "#74c08b", "090", "PY53,PW6,PY42,PB15:3,PG36"],
+ ["ミストグリーン", "#97bdb1", "091", "PW6,PG17,PB28"],["チタニウムコバルトグリーン", "#769663", "092", "PG50"],["カドミウムイエロー オレンジ", "#f9a71c", "111", "PY35,PO20"],
+ ["カドミウムイエロー ディープ", "#ffc51b", "112", "PY35,PO20"],["カドミウムイエロー", "#ffcf19", "113", "PY35"],["カドミウムイエロー ライト", "#ffe10f", "114", "PY35"],
+ ["カドミウムイエロー ペール", "#ffe702", "115", "PY35"],["カドミウムイエロー レモン", "#ffe954", "116", "PY35"],["オーレオリン", "#eacc1c", "117", "PY40"],
+ ["プライムイエロー オレンジ", "#fbac1e", "118", "PY184,PO62"],["プライムイエロー ディープ", "#fdc11a", "119", "PY184,PY110"],["プライムイエロー ライト", "#ffcf19", "120", "PY184,PY110"],
+ ["プライムイエロー レモン", "#ffee31", "121", "PY184"],["パーマネントイエロー オレンジ", "#f69421", "122", "PY3,PY14,PO16"],["パーマネントイエロー ディープ", "#fbbd1c", "123", "PY14,PY3,PO16"],
+ ["パーマネントイエロー ライト", "#ffe409", "124", "PY14"],["パーマネントイエロー レモン", "#ffd217", "125", "PY3"],["クロムイエロー オレンジ (ヒュー)", "#e25f29", "126", "PO16,PY42,PY53"],
+ ["クロムイエロー ディープ ( ヒュー )", "#e7c61f", "127", "PY53,PY14,PY42,PO16"],["クロムイエロー ライト ( ヒュー )", "#e2d023", "128", "PY53,PY14,PY42"],["レモンイエロー ディープ", "#ffdc71", "129", "PY53,PW6,PY3,PY154"],
+ ["レモンイエロー ペール", "#ffe18c", "130", "PW6,PY53,PY3,PY154"],["ジョンブリアン No.1", "#fac492", "131", "PW6,PR242,PY83"],["ジョンブリアン No.2", "#ffd261", "132", "PW6,PY110,PR242"],
+ ["ジョンブリアン No.3", "#ffe177", "133", "PW6,PY110,PY42"],["アイボリーホワイト", "#fff6dd", "134", "PW6,PY53,PY35"],["ネープルスイエロー", "#f7db9e", "135", "PW6,PY53,PY110"],
+ ["ネープルスイエロー フレンチ", "#efac79", "136", "PW6,PR101,PY97,PY83"],["ベージュ", "#ddb19c", "137", "PW6,PBr7,PY42"],["ピンクベージュ", "#f7d0bd", "138", "PW6"],
+ ["イエローオーカー", "#ba7238", "139", "PY42"],["イエローオーカー ライト", "#b67633", "140", "PY42"],["ナチュラルオーカー", "#ab6432", "141", "PY42,PBr11,PG17"],
+ ["ナチュラルオーカー ライト", "#cb8030", "142", "PY42,PG17"],["ゴールドオーカー", "#a75b32", "143", "PY42,PBr11"],["インディアンイエロー", "#dd5728", "144", "PY100,PBr25,PBk9"],
+ ["チタニウムイエロー", "#fff592", "145", "PY53"],["カドミウムレッド パープル", "#b2272d", "161", "PR108"],["カドミウムレッド ディープ", "#cc293a", "162", "PR108"],
+ ["カドミウムレッド", "#df2334", "163", "PR108"],["カドミウムレッド ライト", "#eb3329", "164", "PR108,PO20"],["カドミウムレッド オレンジ", "#f69422", "165", "PO20,PR108"],
+ ["バーミリオン", "#c6272c", "166", "PR106"],["バーミリオン ( ヒュー )", "#d03c2d", "167", "PR48:1,PR48:3,PO16"],["フレンチバーミリオン", "#de8028", "168", "PR106"],
+ ["プライムレッド ディープ", "#ad292e", "169", "PR177,PR254"],["プライムレッド", "#cd262b", "170", "PR254"],["プライムレッド ライト", "#dd2629", "171", "PR254,PO62"],
+ ["クリムソンレーキ", "#5b161b", "172", "PR177,PR144"],["アリザリンクリムソン", "#6a1a1f", "173", "PR83,PR177"],["ローズマダー", "#a92a33", "174", "PR187"],
+ ["ピンクマダー", "#df3b42", "175", "PV19,PR83,PR177,PY100"],["キナクリドンローズ", "#ce2d3a", "176", "PR209"],["145 チタニウムイエロー", "#b92e3a", "177", "PY53"],
+ ["ピオニーレッド", "#895635", "178", "PR185"],["ブライトレッド", "#ad6337", "179", "PR170"],["ピュアレッド", "#d2242a", "180", "PR170"],
+ ["スカーレットレーキ", "#e16d28", "181", "PR48:1,PO34"],["チャペルローズ", "#f17b5f", "182", "PW6,PR242,PY110"],["コーラルレッド", "#f19063", "183", "PW6,PR242,PY110"],
+ ["ローズピンク", "#de2a42", "184", "PV19,PW6,N/A"],["オーロラピンク", "#eb5464", "185", "PR122,N/A"],["ルミナスレッド", "#ee6b42", "186", "N/A"],
+ ["ルミナスピンク", "#f4987c", "187", "PW6,N/A"],["フレッシュピンク", "#f080a4", "188", "PW6,N/A"],["ライトレッド", "#8c3c2a", "201", "PR101"],
+ ["テラローザ", "#964132", "202", "PR101,PY42"],["ベネチアンレッド", "#853126", "203", "PR101"],["ローシェンナ", "#98522f", "204", "PY42,PBr7"],
+ ["ローシェンナ トランス", "#9c522e", "205", "PY42"],["バーントシェンナ", "#4c3630", "206", "PBr7,PY42"],["バーントシェンナ トランス", "#572927", "207", "PR101"],
+ ["ローアンバー", "#393532", "208", "PBr7"],["バーントアンバー", "#3e3838", "209", "PBr7"],["バンダイクブラウン", "#5e4340", "210", "PR101,PBk9,PY42"],
+ ["セピア", "#352927", "211", "PBr7,PBk7"],["マルスブラウン", "#4d3633", "212", "PR101,PBr7"],["クラシックアンバー", "#5d4c3e", "213", "PG17,PBr7,PY42"],
+ ["イタリアンピンク", "#e76d28", "214", "PY100,PBk9,PBr25"],["ブラウンピンク", "#562f1f", "215", "PY100,PR83,PBk9"],["ブラウンマダー", "#511819", "216", "PY100,PR83,PBr25"],
+ ["モノクロームクール No.1", "#5b5f61", "231", "PW1,PBr7,PBk7"],["モノクロームクール No.2", "#959fa7", "232", "PW1,PBr7,PBk7"],["モノクロームウォーム No.1", "#a38f6b", "233", "PW1,PBk9,PY42,PBr7"],
+ ["モノクロームウォーム No.2", "#a79576", "234", "PW1,PBk9,PY42,PBr7"],["バイオレットグレー No.1", "#7197cd", "235", "PW6,PV23,PB15:3"],["バイオレットグレー No.2", "#8da2d1", "236", "PW6,PV23,PB15:3,PBk7"],
+ ["バイオレットグレー No.3", "#c5cde7", "237", "PW6,PV23,PB15:3"],["ブルーグレー No.1", "#445362", "238", "PW6,PB29,PBk7"],["ブルーグレー No.2", "#3da8ce", "239", "PW6,PB29,PG7"],
+ ["グリーングレー No.1", "#476233", "240", "PG7,PY42,PW6,PR101"],["グリーングレー No.2", "#71986f", "241", "PW6,PG17"],["イエローグレー No.1", "#a17355", "242", "PW6,PY42,PBr7,PBk7"],
+ ["イエローグレー No.2", "#d5a96b", "243", "PW6,PY42,PG17"],["ローズグレー No.1", "#7e4245", "244", "PW6,PBr7,PR101,PR144"],["ローズグレー No.2", "#d77a61", "245", "PW6,PR101,PY42"],
+ ["グレーオブグレー No.1", "#6c767c", "246", "PW6,PBk7"],["グレーオブグレー No.2", "#cad1cd", "247", "PW6,PBk7"],["ペインズグレー", "#37393d", "248", "PB29,PBk7"],
+ ["デービスグレー DAVY’S", "#45423f", "249", "PBr9,PG8"],["アイボリーブラック", "#2a2828", "261", "PBk9,PBk6"],["ピーチブラック", "#242424", "262", "PBk7,PB27"],
+ ["ランプブラック", "#323534", "263", "PBk7"],["マルスブラック", "#343533", "264", "PBk11"],["ルミナスグリーン ライト", "#a8ce38", "322", "N/A"],
+ ["ルミナスオレンジ", "#f8a045", "331", "N/A"],["ルミナスイエロー ディープ", "#feca0f", "332", "N/A"],["ルミナスレモン", "#fff200", "335", "N/A"]
 ];
-const CPL = { sel:'#6e3b1f', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], owned:[], ownedMode:false, mode:'rgb', adjOpen:false, h:20, s:57, l:28, photo:null };
+const CPL = { sel:'#3e3838', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], owned:[], ownedMode:false, mode:'rgb', adjOpen:false, h:0, s:5, l:23, photo:null };
 try{ CPL.preset = JSON.parse(localStorage.getItem('zukan.cpl.preset') || 'null'); }catch(e){}
 try{ CPL.saved = JSON.parse(localStorage.getItem('zukan.cpl.saved') || '[]'); if(!Array.isArray(CPL.saved)) CPL.saved = []; }catch(e){}
 try{ CPL.favs = JSON.parse(localStorage.getItem('zukan.cpl.favcolors') || '[]'); if(!Array.isArray(CPL.favs)) CPL.favs = []; }catch(e){}
@@ -27272,14 +27418,22 @@ function cplDiscHTML(){
 }
 function cplDrawDisc(){
   const cv = $('cplDisc'); if(!cv) return;
+  /* v5.82.328: テーマON時は80x80で描いてドット化（拡大はCSSの
+     pixelated、色計算の精度はタップ側で維持）。2x2 Bayerを弱く。 */
+  const win = document.documentElement.dataset.win === '1';
+  const want = win ? 80 : 660;
+  if(cv.width !== want){ cv.width = want; cv.height = want; }
   const ctx = cv.getContext('2d'), N = cv.width, img = ctx.createImageData(N, N), d = img.data;
+  const BAYER = [0,2,3,1];
   for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
     const dx = (x - N/2) / (N/2), dy = (y - N/2) / (N/2), r = Math.sqrt(dx*dx + dy*dy);
     const i = (y*N + x) * 4;
     if(r > 1){ d[i+3] = 0; continue; }
     let ang = Math.atan2(dy, dx) * 180 / Math.PI + 90; if(ang < 0) ang += 360;
     const hex = hdHsl2hex(cplHueOf(ang), Math.min(100, r*100), CPL.l);
-    const [rr,gg,bb] = hdHex2rgb(hex);
+    let [rr,gg,bb] = hdHex2rgb(hex);
+    if(win){ const t = (BAYER[(y%2)*2 + (x%2)] - 1.5) * 3;
+      rr = Math.max(0, Math.min(255, rr + t)); gg = Math.max(0, Math.min(255, gg + t)); bb = Math.max(0, Math.min(255, bb + t)); }
     d[i] = rr; d[i+1] = gg; d[i+2] = bb; d[i+3] = 255;
   }
   ctx.putImageData(img, 0, 0);
@@ -27435,7 +27589,7 @@ function cplRoleOf(hex, center){
 function cplOwnedHTML(){
   let h = '<p class="cplan-lab" style="text-align:left;margin:18px 0 7px">使っていない絵の具の出番</p>';
   if(!CPL.owned.length){
-    return h + '<p class="cplan-note" id="cplOwnNote">下の顔料と伝統色で「持ってる絵の具」を選ぶと、出番の提案が出る</p>';
+    return h + '<p class="cplan-note" id="cplOwnNote">下のクサカベ171色で「持ってる絵の具」を選ぶと、出番の提案が出る</p>';
   }
   const used = {};
   CPL.favs.forEach(f => { used[f.hex.toLowerCase()] = 1; });
@@ -27856,12 +28010,14 @@ function renderColors(){
       : '')
     + '<div id="cplPals">' + cplPalettesHTML() + '</div>'
     + cplAnalysisHTML()
-    + '<div class="cplownhead"><h3 class="cplh">顔料と伝統色</h3>'
+    + '<div class="cplownhead"><h3 class="cplh">クサカベ 全171色</h3>'
     + '<button class="cplmini' + (CPL.ownedMode ? ' on' : '') + '" id="cplOwnedModeBtn" onclick="cplToggleOwnedMode()">' + (CPL.ownedMode ? '選び終わる' : '持ってる絵の具を選ぶ') + '</button></div>'
     + (CPL.ownedMode ? '<p class="cplan-note" style="margin:0 0 9px">持ってる絵の具を押して選ぶ</p>' : '')
+    + '<p class="cplan-note" style="margin:0 0 9px">色はクサカベ公式カラーチャートから抽出。印刷用データの変換色なので、実物とは少し違う。</p>'
     + '<div class="cplgrid">'
-    + CPL_COLORS.map(([n, c]) => '<button class="cplchip' + (CPL.sel === c ? ' on' : '') + (CPL.owned.indexOf(c.toLowerCase()) >= 0 ? ' owned' : '') + '" onclick="cplChipTap(\'' + c + '\',\'' + escA(n) + '\')">'
-      + '<span class="cplchipsw" style="background:' + c + '"></span><span class="cplchipname">' + esc(n) + '</span></button>').join('')
+    + CPL_COLORS.map(([n, c, code, pig]) => '<button class="cplchip' + (CPL.sel === c ? ' on' : '') + (CPL.owned.indexOf(c.toLowerCase()) >= 0 ? ' owned' : '') + '" onclick="cplChipTap(\'' + c + '\',\'' + escA(n) + '\')">'
+      + '<span class="cplchipsw" style="background:' + c + '"></span><span class="cplchipname">' + esc(n) + '</span>'
+      + '<span class="cplchipmeta">' + esc(code) + (pig && pig !== 'N/A' ? ' ' + esc(pig) : '') + '</span></button>').join('')
     + '</div>'
     + '<h3 class="cplh">色の写真</h3>'
     + '</div>');
@@ -32791,7 +32947,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.327'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.328'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
@@ -33073,10 +33229,43 @@ function applyAppearance(){
   /* content font: the chosen stack drives --bodyfont (every var(--serif)
      consumer); UI chrome keeps --sans, the diary rule. --fs / --lh are
      attribute-driven in CSS, like the diary's data-fontsize steps. */
-  h.style.setProperty('--bodyfont', fontFamById(ZSET.fontFamily).stack);
+  /* v5.82.328: テーマON時は字をドットゴシックへ統一（明朝混在が
+     気持ち悪さの主因だった）。OFFでは従来の選択に戻る。 */
+  h.style.setProperty('--bodyfont', ZSET.win
+    ? '"DotGothic16","MS PGothic","Hiragino Kaku Gothic ProN",sans-serif'
+    : fontFamById(ZSET.fontFamily).stack);
+  if(typeof winPixelIcons === 'function') winPixelIcons(!!ZSET.win);
   ensureFontLoaded(fontFamById(ZSET.fontFamily));
   const tc = document.querySelector('meta[name="theme-color"]');
   if(tc){ const bgv = getComputedStyle(h).getPropertyValue('--bg').trim(); if(bgv) tc.setAttribute('content', bgv); }
+}
+
+/* v5.82.328: ピクセルアイコン（16x16）。テーマON時だけ下部ナビの
+   線画を物理的な道具のドット絵へ差し替え、OFFで元に戻す。 */
+const WIN_PIX = {
+  pnEx:[".......##.......","......####......",".....######.....","....########....","...##########...","..############..",".##############.","..##..##..##....","..##..##..##....","..##..##..##....","..##..##..##....","..##..##..##....",".##############.",".##############.","................","................"],
+  pnMedia:[".############...",".#..........#.#.",".#.########.#.#.",".#..........#.#.",".#.######...#.#.",".#..........#.#.",".#.########.#.#.",".#..........#.#.",".#.####.....#.#.",".#..........#.#.",".############.#.","..############..","................","................","................","................"],
+  pnArtists:[".....######.....","...##......##...","..#..##..##..#..",".#............#.","#..............#","#...##.........A","#..............#",".#............#.","..#..........#..","...##......##...",".....######.....","................","................","................","................","................"],
+  pnDesigners:["............##..","...........#..#.","..........#..##.",".........#..#...","........#..#....",".......#..#.....","......#..#......",".....#..#.......","....#..#........","...#..#.........","..#..#..........",".#..#...........","##..............","#...............","................","................"],
+  pnMakers:["......####......",".....#....#.....",".....#....#.....","......####......",".......##.......","....########....","...#........#...","..#..........#..","..#..........#..",".#............#.",".#............#.","................","................","................","................","................"],
+  pnMaterials:["..############..","..#..........#..","..#.########.#..","..#..........#..","..#.########.#..","..#..........#..","..#.########.#..","..#..........#..","..#.######...#..","..#..........#..","..############..","................","................","................","................","................"],
+  pnTimeline:["................","................","................","................","................","................","..##....##....##",".####..####..###","..##....##....##","................","################","................","................","................","................","................"],
+  pnSize:[".##############.",".#............#.",".#..##....##..#.",".#............#.",".#............#.",".#....####....#.",".#............#.",".#............#.",".##############.","......####......",".....######.....","....########....","................","................","................","................"]
+};
+function winPixSVG(rows){
+  let r='';
+  rows.forEach((row,y)=>{ let x=0;
+    while(x<16){ if(row[x]==='#'||row[x]==='A'){ let w=1; while(x+w<16&&(row[x+w]==='#'||row[x+w]==='A'))w++;
+      r+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1"/>'; x+=w; } else x++; } });
+  return '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+function winPixelIcons(on){
+  Object.keys(WIN_PIX).forEach(id=>{
+    const b=document.getElementById(id); if(!b) return;
+    const svg=b.querySelector('svg'); if(!svg) return;
+    if(on){ if(!b._winOrig) b._winOrig=svg.outerHTML; svg.outerHTML=winPixSVG(WIN_PIX[id]); }
+    else if(b._winOrig){ svg.outerHTML=b._winOrig; }
+  });
 }
 const SICON = {
   cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 18.5a4.3 4.3 0 01-.4-8.57 6.2 6.2 0 0111.94 1.6A3.9 3.9 0 0117.6 18.5H6.8z"/></svg>',
