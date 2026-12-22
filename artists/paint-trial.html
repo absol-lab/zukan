@@ -73,7 +73,7 @@ let p = null, pos = 0, playing = false, branchCount = 0, savedOriginal = null;
 const checkpoints = new Map(); // pos -> snapshot
 const CK_EVERY = 40;
 function newPainting() {
-  return new OilPaint.OilPainting(W, H, { seed: motif==='still'?7:11, ground: motif==='mona'?'#c9b18c':motif==='contemporary'?'#8a7355':'#e9e2d3', light: lightVec(), impasto: impastoVal(), step: motif==='still'?1.5:2.1 });
+  return new OilPaint.OilPainting(W, H, { seed: motif==='still'?7:11, ground: (motif==='mona'||motif==='study')?'#c9b18c':motif==='contemporary'?'#8a7355':'#e9e2d3', light: lightVec(), impasto: impastoVal(), step: motif==='still'?1.5:2.1 });
 }
 function lightVec() {
   const a = +document.getElementById('light').value * Math.PI / 180;
@@ -151,7 +151,9 @@ function startProcedure(nextMotif) {
   cv.width = W; cv.height = H; cv.style.aspectRatio = W + '/' + H; img = ctx.createImageData(W, H);
   recountStages();
   document.getElementById('subTitle').textContent = motif === 'mona'
-    ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 地、下描き、面、明暗、スフマート、グレーズ'
+    ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 大きいマスから育てる。地、下描き、ブロックイン、中間、立体、薄層仕上げ'
+    : motif === 'study'
+    ? 'モナ・リザ習作 ・ 大きな筆だけ。シルエットと大きな明暗の確認'
     : motif === 'contemporary'
     ? '現代絵画 ・ お気に入り作家の原理、地と色面、見て直す循環'
     : '壺とりんごの制作過程 ・ 一筆ずつ再生して観察';
@@ -174,7 +176,7 @@ function startProcedure(nextMotif) {
   })();
 }
 const motifsEl = document.getElementById('motifs');
-[['contemporary', '現代絵画'], ['mona', 'モナ・リザ'], ['still', '壺とりんご']].forEach(([id, label]) => {
+[['contemporary', '現代絵画'], ['mona', 'モナ・リザ'], ['study', '習作'], ['still', '壺とりんご']].forEach(([id, label]) => {
   const b = document.createElement('button');
   b.textContent = label; b.dataset.motif = id; b.className = id === motif ? 'on' : '';
   b.onclick = () => { if (id !== motif) startProcedure(id); };
