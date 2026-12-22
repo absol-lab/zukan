@@ -20,11 +20,11 @@
   function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   const STAGES = [
-    { id: 'ground', label: '1 地を作る' },
-    { id: 'shapes', label: '2 大きな色を置く' },
-    { id: 'value', label: '3 明暗を決める' },
-    { id: 'wet', label: '4 濡れたまま重ねる' },
-    { id: 'finish', label: '5 乾かして仕上げる' },
+    { id: 'ground', label: '1 地と下描き' },
+    { id: 'shapes', label: '2 大きな色面' },
+    { id: 'value', label: '3 明暗と立体' },
+    { id: 'wet', label: '4 基礎彩色' },
+    { id: 'finish', label: '5 グレーズ・仕上げ' },
   ];
 
   function buildProcedure(seed, motif) {

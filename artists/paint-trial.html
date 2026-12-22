@@ -43,7 +43,7 @@ a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9
 </div>
 <div class="group"><h3>見え方</h3>
   <div class="slider"><span>光の角度</span><input type="range" id="light" min="-80" max="80" value="-52"><output id="lightV"></output></div>
-  <div class="slider"><span>厚み</span><input type="range" id="impasto" min="0" max="250" value="35"><output id="impastoV"></output></div>
+  <div class="slider"><span>厚み</span><input type="range" id="impasto" min="0" max="250" value="18"><output id="impastoV"></output></div>
   <div class="row"><button id="presetSave">調整を保存</button><button id="ab">A/B</button><span id="abState" style="color:var(--muted);font-size:13px"></span></div>
 </div>
 <p class="note" id="note">制作過程を事前計算しています…</p>
@@ -73,7 +73,7 @@ let p = null, pos = 0, playing = false, branchCount = 0, savedOriginal = null;
 const checkpoints = new Map(); // pos -> snapshot
 const CK_EVERY = 40;
 function newPainting() {
-  return new OilPaint.OilPainting(W, H, { seed: motif==='still'?7:11, ground: (motif==='mona'||motif==='study')?'#c9b18c':motif==='contemporary'?'#8a7355':'#e9e2d3', light: lightVec(), impasto: impastoVal(), step: motif==='still'?1.5:2.1 });
+  return new OilPaint.OilPainting(W, H, { seed: motif==='still'?7:11, ground: (motif==='mona'||motif==='study')?'#a08b6d':motif==='contemporary'?'#8a7355':'#e9e2d3', light: lightVec(), impasto: impastoVal(), step: motif==='still'?1.5:2.1 });
 }
 function lightVec() {
   const a = +document.getElementById('light').value * Math.PI / 180;
@@ -151,9 +151,9 @@ function startProcedure(nextMotif) {
   cv.width = W; cv.height = H; cv.style.aspectRatio = W + '/' + H; img = ctx.createImageData(W, H);
   recountStages();
   document.getElementById('subTitle').textContent = motif === 'mona'
-    ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 見ながら描く。描いて、見て、比べて、次の一手を決める。目は線でなく面で、筆致は形態の流れに沿い、足すだけでなく引く'
+    ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 古典技法の工程。地と下描き、大きな色面、乾かして明部、明暗の下層、基礎彩色、乾かしてグレーズとスフマート。制作内の日数つき'
     : motif === 'study'
-    ? 'モナ・リザ習作 ・ 大きな筆だけ。シルエットと大きな明暗の確認'
+    ? 'モナ・リザ習作 ・ 大きな筆だけ。シルエットと大きな明暗、暗いマスを乾かしてから明部'
     : motif === 'contemporary'
     ? '現代絵画 ・ お気に入り作家の原理、地と色面、見て直す循環'
     : '壺とりんごの制作過程 ・ 一筆ずつ再生して観察';
