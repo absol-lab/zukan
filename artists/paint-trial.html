@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>絵の具試作 — 静物の制作過程</title>
+<style>
+:root{--bg:#241610;--card:#4a3421;--line:#6b4e2e;--text:#e9dcc2;--muted:#b8a888;--fab:#b08d57;--fabink:#241610}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:430px;margin:0 auto;padding:10px 14px 60px}
+h1{font-size:19px;letter-spacing:.12em;margin:6px 0 2px}
+.sub{font-size:12.5px;color:var(--muted);letter-spacing:.05em;margin:0 0 10px}
+.stages{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;-webkit-touch-callout:none;user-select:none}
+.stages::-webkit-scrollbar{display:none}
+.stage{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.stage.on{color:var(--fabink);background:var(--fab);border-color:var(--fab);font-weight:700}
+.stage .n{opacity:.75;font-size:11.5px;margin-left:5px}
+.cvwrap{border-radius:14px;overflow:hidden;background:#100d0a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;aspect-ratio:358/290;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.status{display:flex;align-items:baseline;gap:10px;margin:10px 2px 0;font-size:13.5px}
+.status b{font-size:15px}.status span{color:var(--muted)}.status .sp{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;align-items:center}
+button{font-size:16px;font-family:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;-webkit-touch-callout:none;user-select:none}
+button.on{background:var(--fab);color:var(--fabink);border-color:var(--fab);font-weight:700}
+input[type=range]{width:100%;height:32px;font-size:16px;accent-color:var(--fab)}
+.scrub{display:grid;gap:2px;margin:8px 0 2px;font-size:13.5px}
+.colors{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 2px}
+.color{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.4);padding:0}
+.color.on{border-color:var(--fab);box-shadow:0 0 0 3px var(--fab)}
+.group{margin:18px 0 0}.group h3{font-size:12px;letter-spacing:.22em;color:var(--muted);margin:0 0 8px}
+.slider{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:10px;font-size:13.5px;margin:6px 0}
+.slider input{height:30px}.slider output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--muted);margin:16px 2px 0}
+</style></head><body><div class="wrap">
+<p style="margin:0 0 6px"><a href="./" style="color:var(--muted);font-size:14px">‹ 資料へ戻る</a></p><h1>絵の具試作</h1>
+<p class="sub">壺とりんごの制作過程 ・ 一筆ずつ再生、途中から指で分岐</p>
+<div class="stages" id="stages"></div>
+<div class="cvwrap"><canvas id="cv" width="358" height="290"></canvas></div>
+<div class="status"><b id="stStage">準備中</b><span id="stCount"></span><span class="sp"></span><span id="stMs"></span></div>
+<div class="scrub"><input type="range" id="scrub" min="0" max="0" value="0" step="1"></div>
+<div class="row">
+  <button id="play">▶ 再生</button><button id="back">◀ 一筆</button><button id="fwd">一筆 ▶</button>
+  <button id="restart">最初から</button><button id="restore" style="display:none">元の手順に戻す</button>
+</div>
+<div class="colors" id="colors"></div>
+<div class="row" id="tools"></div>
+<div class="group"><h3>見え方</h3>
+  <div class="slider"><span>光の角度</span><input type="range" id="light" min="-80" max="80" value="-52"><output id="lightV"></output></div>
+  <div class="slider"><span>厚み</span><input type="range" id="impasto" min="0" max="250" value="140"><output id="impastoV"></output></div>
+  <div class="row"><button id="presetSave">調整を保存</button><button id="ab">A/B</button><span id="abState" style="color:var(--muted);font-size:13px"></span></div>
+</div>
+<p class="note" id="note">制作過程を事前計算しています…</p>
+</div>
+<script src="oilpaint-stream.js"></script>
+<script src="paint-procedure.js"></script>
+<script>
+'use strict';
+const W = PaintProcedure.W, H = PaintProcedure.H;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const img = ctx.createImageData(W, H);
+let events = PaintProcedure.buildProcedure();
+const stageEnd = {}, stageCount = {};
+events.forEach((e, i) => { stageEnd[e.stage] = i + 1; stageCount[e.stage] = (stageCount[e.stage] || 0) + 1; });
+let p = null, pos = 0, playing = false, branchCount = 0, savedOriginal = null;
+const checkpoints = new Map(); // pos -> snapshot
+const CK_EVERY = 40;
+function newPainting() {
+  return new OilPaint.OilPainting(W, H, { seed: 7, ground: '#e9e2d3', light: lightVec(), impasto: impastoVal(), step: 1.5 });
+}
+function lightVec() {
+  const a = +document.getElementById('light').value * Math.PI / 180;
+  return [Math.sin(a) * 1.15, -0.25, Math.cos(a) * 0.85 + 0.15];
+}
+function impastoVal() { return +document.getElementById('impasto').value / 100; }
+function snapshot() {
+  return { R: p.R.slice(), G: p.G.slice(), B: p.B.slice(), A: p.A.slice(), W: p.W.slice(),
+    T: p.T.slice(), Gl: p.Gl.slice(), Tn: p.Tn.slice(), gH: p.gH.slice(),
+    residue: new Map([...p.residue].map(([k, v]) => [k, { cols: v.cols.slice(), amt: v.amt }])),
+    strokeIndex: p.strokeIndex, logLen: p.log.length };
+}
+function restore(s) {
+  p.R.set(s.R); p.G.set(s.G); p.B.set(s.B); p.A.set(s.A); p.W.set(s.W);
+  p.T.set(s.T); p.Gl.set(s.Gl); p.Tn.set(s.Tn); p.gH.set(s.gH);
+  p.residue = new Map([...s.residue].map(([k, v]) => [k, { cols: v.cols.slice(), amt: v.amt }]));
+  p.strokeIndex = s.strokeIndex; p.log.length = s.logLen;
+}
+function applyEvent(e) { if (e.dry) p.dry(); else if (e.wipe) p.wipe(); else p.stroke(e.spec); }
+function render() {
+  p.light = lightVec(); p.impasto = impastoVal();
+  p.renderTo(img.data); ctx.putImageData(img, 0, 0);
+  document.getElementById('lightV').textContent = document.getElementById('light').value + '°';
+  document.getElementById('impastoV').textContent = impastoVal().toFixed(2);
+  const st = pos === 0 ? null : events[pos - 1].stage;
+  const label = st === 'branch' ? '分岐' : st ? (PaintProcedure.STAGES.find(s => s.id === st) || {}).label : '地の前';
+  document.getElementById('stStage').textContent = label || st;
+  document.getElementById('stCount').textContent = pos + ' / ' + events.length + '筆' + (branchCount ? '（分岐' + branchCount + '）' : '');
+  const scrub = document.getElementById('scrub');
+  scrub.max = events.length; if (+scrub.value !== pos) scrub.value = pos;
+  document.querySelectorAll('.stage').forEach(el => el.classList.toggle('on', el.dataset.stage === st));
+}
+function seek(target) {
+  target = Math.max(0, Math.min(events.length, target | 0));
+  if (target < pos || !p) {
+    let best = 0;
+    for (const k of checkpoints.keys()) if (k <= target && k > best) best = k;
+    if (!p) { p = newPainting(); checkpoints.set(0, snapshot()); best = 0; }
+    restore(checkpoints.get(best)); pos = best;
+  }
+  while (pos < target) {
+    applyEvent(events[pos]); pos++;
+    if (pos % CK_EVERY === 0 && !checkpoints.has(pos)) checkpoints.set(pos, snapshot());
+  }
+  render();
+}
+// stage pills
+const stagesEl = document.getElementById('stages');
+for (const s of PaintProcedure.STAGES) {
+  const b = document.createElement('button');
+  b.className = 'stage'; b.dataset.stage = s.id;
+  b.innerHTML = s.label + '<span class="n">' + (stageCount[s.id] || 0) + '</span>';
+  b.onclick = () => { playing = false; syncPlay(); seek(stageEnd[s.id]); };
+  stagesEl.appendChild(b);
+}
+// precompute in chunks, then show final; replay from start on demand
+p = newPainting(); checkpoints.set(0, snapshot());
+const t0 = performance.now();
+(function precompute() {
+  const tEnd = performance.now() + 14;
+  while (pos < events.length && performance.now() < tEnd) {
+    applyEvent(events[pos]); pos++;
+    if (pos % CK_EVERY === 0) checkpoints.set(pos, snapshot());
+  }
+  if (pos % 40 < 8 || pos >= events.length) render();
+  if (pos < events.length) { document.getElementById('note').textContent = '事前計算中… ' + pos + ' / ' + events.length + '筆'; setTimeout(precompute, 0); }
+  else {
+    document.getElementById('note').textContent = '事前計算 ' + ((performance.now() - t0) / 1000).toFixed(1) + '秒。再生で一筆ずつ辿れる。途中で止めてキャンバスを指で描くと、そこから分岐する。元の手順は「元の手順に戻す」で戻れる。';
+    seek(0);
+  }
+})();
+function syncPlay() { document.getElementById('play').textContent = playing ? '❚❚ 停止' : '▶ 再生'; }
+document.getElementById('play').onclick = () => {
+  if (pos >= events.length) seek(0);
+  playing = !playing; syncPlay();
+  if (playing) (function tick() {
+    if (!playing) return;
+    seek(Math.min(events.length, pos + 2));
+    if (pos >= events.length) { playing = false; syncPlay(); return; }
+    requestAnimationFrame(tick);
+  })();
+};
+document.getElementById('back').onclick = () => { playing = false; syncPlay(); seek(pos - 1); };
+document.getElementById('fwd').onclick = () => { playing = false; syncPlay(); seek(pos + 1); };
+document.getElementById('restart').onclick = () => { playing = false; syncPlay(); seek(0); };
+document.getElementById('restore').onclick = () => {
+  if (!savedOriginal) return;
+  playing = false; syncPlay();
+  events = savedOriginal.events; const backTo = savedOriginal.pos;
+  savedOriginal = null; branchCount = 0;
+  document.getElementById('restore').style.display = 'none';
+  // checkpoints past the branch point were dropped; seek recomputes forward
+  seek(Math.min(backTo, events.length));
+};
+document.getElementById('scrub').addEventListener('input', (e) => { playing = false; syncPlay(); seek(+e.target.value); });
+document.getElementById('light').addEventListener('input', render);
+document.getElementById('impasto').addEventListener('input', render);
+// preset + A/B
+let preset = null, abOn = false;
+try { preset = JSON.parse(localStorage.getItem('opa.preset') || 'null'); } catch (e) {}
+document.getElementById('presetSave').onclick = () => {
+  preset = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value };
+  try { localStorage.setItem('opa.preset', JSON.stringify(preset)); } catch (e) {}
+  document.getElementById('abState').textContent = '保存した（光' + preset.light + '°・厚み' + (preset.impasto / 100).toFixed(2) + '）';
+};
+document.getElementById('ab').onclick = () => {
+  if (!preset) { document.getElementById('abState').textContent = '先に調整を保存してね'; return; }
+  abOn = !abOn;
+  const cur = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value };
+  if (abOn) { document.getElementById('ab').dataset.cur = JSON.stringify(cur);
+    document.getElementById('light').value = preset.light; document.getElementById('impasto').value = preset.impasto;
+    document.getElementById('abState').textContent = '保存した調整';
+  } else { const c = JSON.parse(document.getElementById('ab').dataset.cur || '{}');
+    if (c.light != null) { document.getElementById('light').value = c.light; document.getElementById('impasto').value = c.impasto; }
+    document.getElementById('abState').textContent = '今の調整';
+  }
+  render();
+};
+// finger drawing (branch) with continuous API
+const COLORS = [
+  ['アイボリー', [['titanium_white', 3], ['yellow_ochre', 0.6]], '#fff6dd'],
+  ['群青', 'ultramarine', '#2d2b51'],
+  ['ベネチアンレッド', 'venetian_red', '#853126'],
+  ['バーントアンバー', 'burnt_umber', '#3e3838'],
+  ['イエローオーカー', 'yellow_ochre', '#c9962f'],
+  ['オリーブ', [['sap_green', 2], ['yellow_ochre', 1]], '#5c5a35'],
+];
+const TOOLS = [['丸筆', 'round', 22], ['平筆', 'flat', 30], ['ハケ', 'fan', 44], ['ナイフ', 'knife', 30]];
+let selColor = COLORS[1], selTool = TOOLS[0];
+const colorsEl = document.getElementById('colors');
+COLORS.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.className = 'color' + (c === selColor ? ' on' : ''); b.style.background = c[2]; b.title = c[0];
+  b.onclick = () => { selColor = c; colorsEl.querySelectorAll('.color').forEach((el, j) => el.classList.toggle('on', j === i)); };
+  colorsEl.appendChild(b);
+});
+const toolsEl = document.getElementById('tools');
+TOOLS.forEach((t, i) => {
+  const b = document.createElement('button');
+  b.textContent = t[0]; b.className = t === selTool ? 'on' : '';
+  b.onclick = () => { selTool = t; toolsEl.querySelectorAll('button').forEach((el, j) => el.classList.toggle('on', j === i)); };
+  toolsEl.appendChild(b);
+});
+let drawing = false, lastPt = null;
+function canvasPt(e) {
+  const r = cv.getBoundingClientRect();
+  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height,
+    e.pressure && e.pressure > 0 ? Math.min(1, e.pressure * 1.4) : undefined].filter(v => v !== undefined);
+}
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); playing = false; syncPlay();
+  // branch: truncate future events and checkpoints beyond pos
+  if (pos < events.length) {
+    if (!savedOriginal) savedOriginal = { events: events.slice(), pos };
+    document.getElementById('restore').style.display = '';
+    events = events.slice(0, pos);
+    for (const k of [...checkpoints.keys()]) if (k > pos) checkpoints.delete(k);
+    branchCount++;
+  }
+  drawing = true; lastPt = canvasPt(e);
+  p.beginStroke({ color: selColor[1], brush: selTool[1], size: selTool[2], load: selTool[1] === 'knife' ? 0.9 : 1.05, expectedLength: 260 });
+  p.moveStroke([lastPt]);
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const pt = canvasPt(e);
+  if (Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) < 2) return;
+  const t = performance.now();
+  p.moveStroke([pt]);
+  document.getElementById('stMs').textContent = '計算 ' + (performance.now() - t).toFixed(1) + 'ms';
+  lastPt = pt; render();
+});
+function endDraw(e) {
+  if (!drawing) return; drawing = false;
+  p.endStroke();
+  const rec = p.log[p.log.length - 1];
+  events.push({ stage: 'branch', spec: rec }); pos = events.length;
+  if (pos % CK_EVERY === 0) checkpoints.set(pos, snapshot());
+  render();
+}
+cv.addEventListener('pointerup', endDraw);
+cv.addEventListener('pointercancel', endDraw);
+</script></body></html>
