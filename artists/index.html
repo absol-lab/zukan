@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Arcanum">
 <meta name="theme-color" content="#171009">
-<meta name="app-version" content="5.82.348">
+<meta name="app-version" content="5.82.349">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/19FVFedBQpU8F_d98FDRly6Kynrx1CxHm=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1Wjx0CeuMlIqFUqv9rB45Tgtg_cdMdMPU=w180">
@@ -3208,8 +3208,8 @@ h2.sechead{font-family:var(--headfont); letter-spacing:.07em;}
 :root[data-win="1"] .erachips button, :root[data-win="1"] .legendbtn, :root[data-win="1"] .erasecbtn, :root[data-win="1"] .symsecbtn{min-height:26px; height:26px; padding:0 7px; font-size:12px;}
 
 .cplgrid{grid-template-columns:repeat(6,1fr);gap:9px 6px}
-.cplchipname{font-size:9.5px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-.cplchipmeta{display:block;font-size:8px;line-height:1.3;color:var(--muted);opacity:.75;overflow-wrap:anywhere}
+.cplchipname{font-size:9.5px;height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
+.cplchipmeta{display:block;font-size:8px;height:13px;line-height:13px;color:var(--muted);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
 
 :root[data-win="1"] #verBadge{top:calc(env(safe-area-inset-top, 0px) + 21px); left:auto; right:88px; font-size:9px; opacity:.7;}
 :root[data-win="1"] .backbtn{min-height:28px; height:28px; padding:0 10px; font-size:12px; background:var(--winface); color:var(--text); border:none; box-shadow:var(--winraise);}
@@ -3922,6 +3922,59 @@ input.cplrange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;backgr
 .cplnbsw span{flex:1;min-width:0}
 .cplnbtxt{flex:1;min-width:0;font-size:12.5px;line-height:1.65;letter-spacing:.03em}
 .cplphotoimg{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:8px;margin:0 0 10px;background:rgba(0,0,0,.25)}
+/* v5.82.349: 写真から配色の作り替え（翔万 2026-12-22 11:34-11:45）。
+   ページの地の上に写真（幅296px）、下に割合そのままの帯、12色全部へ
+   斜め直線、全64色の見本と分布、色から写真の逆引き。 */
+.cplstage{position:relative;width:296px;max-width:100%;margin:6px auto 0}
+.cplstage .cplphotoimg{width:296px;max-width:100%;height:auto;max-height:none;margin:0;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.cpllines{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
+.cplstage .cplphotostrip{height:58px;border-radius:0 0 8px 8px;margin:0}
+.cplmaingrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}
+.cplmaincell{border:0;background:none;color:var(--text);text-align:left;padding:0;min-width:0;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.cplmaincell .sw{display:block;height:30px;border-radius:5px;margin-bottom:4px;border:1px solid rgba(255,255,255,.14)}
+.cplmaincell b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.cplmaincell small{display:block;color:var(--muted);font-size:9.5px;white-space:nowrap;overflow:hidden}
+.cplfullgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0}
+.cplfullcell{height:38px;border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:0;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.cplfullcell.on{outline:2px solid var(--fab);outline-offset:1px}
+.cplfullread{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+.cplfullread .sw{flex:none;width:40px;height:40px;border-radius:7px;border:1px solid var(--line)}
+.cplfigrow2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.cplfigrow2 .cplan-plane{height:150px}
+.cplsharebar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.cplsharebar i{display:block;height:100%;background:var(--fab)}
+.cplrevrow{display:flex;gap:10px;align-items:center;margin:0 0 4px}
+.cplrevsw{flex:none;width:46px;height:46px;border-radius:8px;border:1px solid var(--line)}
+.cplrevrow input[type=color]{flex:none;width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;font-size:16px}
+.cplrevcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.cplrevcard{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;overflow:hidden;text-align:left;padding:0;color:var(--text);cursor:pointer;-webkit-touch-callout:none;user-select:none;min-width:0}
+.cplrevcard img{width:100%;height:150px;object-fit:cover;display:block}
+.cplrevbody{padding:9px}
+.cplrevbody b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cplrevbody small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cplrevmatch{display:flex;gap:5px;align-items:center;margin:8px 0}
+.cplrevmatch span{flex:none;width:24px;height:24px;border-radius:4px;border:1px solid rgba(255,255,255,.14)}
+.cplrevmatch em{font-style:normal;font-size:10.5px;line-height:1.35;color:var(--muted)}
+.cplministrip{display:flex;height:12px;border-radius:3px;overflow:hidden}
+.cplministrip i{display:block;min-width:0}
+/* v5.82.349: クサカベ171色は名前を1行固定＋横流れ（翔万 11:46
+   「ガタガタしていやだから、文字横流れにして」）。カード高さを揃える。 */
+.cplchipname{height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
+.cplchipmeta{height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
+.cplpaltitle{white-space:nowrap;overflow:hidden;max-width:55%}
+/* v5.82.349: 動画ありの印（翔万 11:51「どれが動画ありなのかわからん」）。
+   サムネイル右下に小さな再生印だけ。主張は控えめに。 */
+.vthumbbadge{position:absolute;right:6px;bottom:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:rgba(16,14,10,.72);border:1px solid rgba(243,238,231,.55);color:#f3eee7;font-size:10px;line-height:21px;text-align:center;pointer-events:none;padding-left:2px;box-sizing:border-box}
+figure.work .ph{position:relative}
+.mtcard .ph{position:relative}
+/* v5.82.349: 動画再生中もページめくり（翔万 11:50）。iframeはタッチを
+   吸うので、再生中だけ左右端に細いスワイプ帯を置く。見た目は不変。 */
+#viewer .vedge{position:absolute;top:0;bottom:0;width:30px;z-index:7;display:none;touch-action:none}
+#viewer.vplaying .vedge{display:block}
+#viewer .vedge.l{left:0}
+#viewer .vedge.r{right:0}
+#viewer .vbar{position:relative;z-index:8}
+
 
 .txcats{margin:0 0 10px;}
 .txgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px; margin-top:4px;}
@@ -12149,7 +12202,7 @@ function escA(s){ return esc(s);}
    pinned to the wall clock so every marquee on screen shares one
    phase (they all start moving together). */
 const MQ_CYCLE = 16000;
-const MQ_SEL = 'figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname, figure.work .plwho, .eicard .eit, .szcap';
+const MQ_SEL = '.cplchipname, .cplchipmeta, .cplpaltitle, figure.work .nm, figure.work .sub, figure.work .yrs, figure.work .fkana, .galrow .gname, .xaltitle, figure.work .plcode, figure.work .castname, figure.work .plwho, .eicard .eit, .szcap';
 let mqIO = null, mqTimer = 0;
 function mqEnsureIO(){
   if(mqIO) return;
@@ -18055,6 +18108,7 @@ updateSlimTools();
 function fieldSym(tok){
 const t = String(tok || '').replace(/（.*?）/g, '').replace(/ほか$/, '').trim();
 if(!t) return '';
+if(/(^|[^A-Za-z])AI([^A-Za-z]|$)|人工知能|機械学習|生成AI|ディープラーニング/.test(t)) return '✳';
 if(t.indexOf('万能人') >= 0) return '✺';
 if(/アニメ/.test(t)) return '✦';
 if(/映像|映画|ビデオ|モーション/.test(t)) return '▶';
@@ -18076,15 +18130,19 @@ if(/絵画|油彩|水彩|日本画|画家|ドローイング|イラスト|コラ
 if(/デザイン|グラフィック|タイポ|タイプ|書体|カリグラフィ|ロゴ|サイン|ポスター|広告|印刷|パッケージ|ブック|ピクトグラム|インフォグラフィックス|データ|ジャーナリズム|Web|UI|UX|アイコン|タイトル|レコードジャケット|ブランド|ブランディング|アートディレクション|エディトリアル|情報|CI|地図/.test(t)) return '◐';
 return '';
 }
-const FIELD_LEGEND = [['▣','絵画'],['◆','彫刻・立体'],['◎','写真'],['▶','映像・映画'],['✦','アニメ'],['⌂','建築・空間'],['■','家具・プロダクト'],['◐','デザイン'],['◇','ファッション'],['◈','工芸・テキスタイル'],['◉','パフォーマンス・舞台'],['✧','コンセプチュアル'],['⌘','コンピュータ'],['▦','版画'],['♪','音楽'],['π','数学・統計'],['φ','哲学・思想'],['¶','文学'],['✺','万能人']];
+const FIELD_LEGEND = [['▣','絵画'],['◆','彫刻・立体'],['◎','写真'],['▶','映像・映画'],['✦','アニメ'],['⌂','建築・空間'],['■','家具・プロダクト'],['◐','デザイン'],['◇','ファッション'],['◈','工芸・テキスタイル'],['◉','パフォーマンス・舞台'],['✧','コンセプチュアル'],['⌘','コンピュータ'],['✳','AI'],['▦','版画'],['♪','音楽'],['π','数学・統計'],['φ','哲学・思想'],['¶','文学'],['✺','万能人']];
 function fieldSymsList(a){
 const f = String(a.field || '');
-const ix = f.indexOf('、');
-if(ix < 0) return [];
-const toks = f.slice(ix + 1).split(/[／\/]/).flatMap(x => x.split('・')).map(x => x.trim()).filter(Boolean).slice(0, 3);
 const syms = [];
+/* v5.82.349: 分野「AI」（翔万 2026-12-22 11:57）。fieldの後ろの方や
+   tagsにAIがあっても拾う（マンタ・タイミングはfield4番目＋tags、
+   ロビンソン・セント・ジョージは「、」なし、足立智美はtags）。 */
+const aiSrc = f + ' ' + ((a.tags || []).join(' '));
+if(/(^|[^A-Za-z])AI([^A-Za-z]|$)|人工知能|機械学習|生成AI|ディープラーニング/.test(aiSrc)) syms.push('✳');
+const ix = f.indexOf('、');
+const toks = (ix >= 0 ? f.slice(ix + 1) : f).split(/[／\/]/).flatMap(x => x.split('・')).map(x => x.trim()).filter(Boolean).slice(0, 3);
 toks.forEach(t => { const g = fieldSym(t); if(g && !syms.includes(g)) syms.push(g); });
-return syms.slice(0, 2);
+return syms.slice(0, syms.includes('✳') ? 3 : 2);
 }
 function fieldSymsHTML(a){
 const syms = fieldSymsList(a);
@@ -18096,7 +18154,7 @@ return '<div class="fsyms">' + syms.join(' ') + '</div>';
    symbol with the word at its right). One filter at a time; the
    choice persists across visits and datasets, and auto-clears
    when the family does not exist in the current book. */
-const SYM_TABS = [['▣','絵画'],['◆','彫刻'],['▦','版画'],['◎','写真'],['▶','映像'],['✦','アニメ'],['⌂','建築'],['■','プロダクト'],['◐','デザイン'],['◇','ファッション'],['◈','工芸'],['◉','舞台'],['✧','コンセプト'],['⌘','コンピュータ'],['♪','音楽'],['π','数学'],['φ','哲学'],['¶','文学'],['✺','万能人']];
+const SYM_TABS = [['▣','絵画'],['◆','彫刻'],['▦','版画'],['◎','写真'],['▶','映像'],['✦','アニメ'],['⌂','建築'],['■','プロダクト'],['◐','デザイン'],['◇','ファッション'],['◈','工芸'],['◉','舞台'],['✧','コンセプト'],['⌘','コンピュータ'],['✳','AI'],['♪','音楽'],['π','数学'],['φ','哲学'],['¶','文学'],['✺','万能人']];
 /* v30.7: the discipline filter is multi-select now (his
    words: 「これ複数選択できるようにして欲しい」). symFilter
    is a Set of glyphs; an artist passes when ANY selected
@@ -19656,7 +19714,7 @@ function chronicleErasHTML(a, ch, ws){
         const idx = chEraWorkIdx(ws, rw);
         if(idx >= 0){
           const w = ws[idx];
-          h += '<figure class="work"><div class="ph" data-workidx="'+idx+'">'+imgHTML(w, IMG_SIZE.plate)+hiresBadgeHTML(w)+'</div>'
+          h += '<figure class="work"><div class="ph" data-workidx="'+idx+'">'+imgHTML(w, IMG_SIZE.plate)+hiresBadgeHTML(w)+videoThumbBadgeHTML(w)+'</div>'
             + '<figcaption><div class="chefigcap">'+esc(cheCleanText(rw.caption || w.caption || ''))+'</div>'
             + (rw.why? '<div class="chefigwhy"><span class="lb">見どころ</span>'+esc(cheCleanText(rw.why))+'</div>': '') + '</figcaption></figure>';
         } else {
@@ -20046,7 +20104,7 @@ let html = '<div class="detailhead"><div class="dhbar"><button class="backbtn" o
 + (a.years? '<div class="heldyears">'+esc(yearsDisplay(a))+'</div>': '')
 + '</div>';
 if(reps.length){
-const cards = reps.map((w, i)=> ({ h: '<figure class="work" onclick="openHeldWork('+i+')"><div class="ph" data-heldidx="'+i+'">'+imgHTML(w, IMG_SIZE.plate)+'</div><figcaption><div class="sub">'+esc(cardCapText(w.caption))+'</div></figcaption></figure>', e: packEst(cardCapText(w.caption), SURF.heldw) }));
+const cards = reps.map((w, i)=> ({ h: '<figure class="work" onclick="openHeldWork('+i+')"><div class="ph" data-heldidx="'+i+'">'+imgHTML(w, IMG_SIZE.plate)+videoThumbBadgeHTML(w)+'</div><figcaption><div class="sub">'+esc(cardCapText(w.caption))+'</div></figcaption></figure>', e: packEst(cardCapText(w.caption), SURF.heldw) }));
 html += '<div class="smodewrap">' + surfModebarHTML('heldw', 'setHeldWMode') + '</div>' + packGalleryHTML(cards, SURF.heldw);
 }
 html += '<p class="heldnote">この作家は現在、図鑑の一覧には表示されていません</p>';
@@ -20249,7 +20307,7 @@ function mtTileHTML(w, attr, i){
 const url = (w && w.img && w.img.url)? String(w.img.url): '';
 const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
 const rr = ratioOf(url);
-return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph"' + (attr? ' ' + attr + '="' + i + '"': '') + '>' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + videoThumbBadgeHTML(w) + '</div></figure>';
 }
 const MT_FILL = { seq: 0, jobs: {} };
 function mtGridHTML(tiles, mode, wire){
@@ -20376,7 +20434,7 @@ const genresPresent = workGenresPresent(ws);
 const genreKey = workGenreKeyOf(a, genresPresent);
 if(!ws.length) worksHTML = '<div class="empty">作品画像はまだありません</div>';
 else{
-const mkCard = (w, i)=> { const ct = cardCapText(w.caption); return { h: '<figure class="work" data-wi="'+i+'"><div class="ph" data-workidx="'+i+'">'+imgHTML(w, (workMode==='compact' || workMode==='mini' || workMode==='micro')? IMG_SIZE.thumb: IMG_SIZE.plate)+hiresBadgeHTML(w)+'</div><figcaption>'+videoBadgeHTML(w)+'<div class="sub">'+esc(ct)+'</div></figcaption></figure>', e: packEst(ct, workMode) }; };
+const mkCard = (w, i)=> { const ct = cardCapText(w.caption); return { h: '<figure class="work" data-wi="'+i+'"><div class="ph" data-workidx="'+i+'">'+imgHTML(w, (workMode==='compact' || workMode==='mini' || workMode==='micro')? IMG_SIZE.thumb: IMG_SIZE.plate)+hiresBadgeHTML(w)+videoThumbBadgeHTML(w)+'</div><figcaption>'+videoBadgeHTML(w)+'<div class="sub">'+esc(ct)+'</div></figcaption></figure>', e: packEst(ct, workMode) }; };
 /* v5.41.0: 30+ works → 代表作 shelf + decade-grouped archive;
    below the threshold the tab renders exactly as before —
    one packed gallery, no shelf, no headers.
@@ -22072,7 +22130,8 @@ const seq = ++viewerSeq;
    together, never a mix. */
 vTurnReset();
 vDeepReset(w);
-const box = $('vimg'); box.style.height = ''; box.innerHTML = '<div class="vunder" id="vunder"></div><div class="vcast" id="vcast"></div><div class="vpage" id="vpage"><div class="vstage" id="vstage"></div><div class="vshade" id="vshade"></div><div class="vflex" id="vflex"></div></div>';
+const box = $('vimg'); box.style.height = ''; box.innerHTML = '<div class="vunder" id="vunder"></div><div class="vcast" id="vcast"></div><div class="vpage" id="vpage"><div class="vstage" id="vstage"></div><div class="vshade" id="vshade"></div><div class="vflex" id="vflex"></div></div><div class="vedge l"></div><div class="vedge r"></div>';
+{ const vw0 = $('viewer'); if(vw0) vw0.classList.remove('vplaying'); vEdgeWire(box); }
 const stage = box.querySelector('.vstage');
 vResetZoom();
 viewerCaptionHTML();
@@ -22266,6 +22325,7 @@ if(vl && !e.url) vl.textContent = '動画を読み込んでいます… ' + e.pc
 }
 function vVidStart(url){
 const st = viewerStage(); if(!st) return;
+{ const vw2 = $('viewer'); if(vw2) vw2.classList.add('vplaying'); }
 const vid = document.createElement('video');
 vid.className = 'vvidfile'; vid.autoplay = true; vid.playsInline = true; vid.preload = 'auto';
 vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', '');
@@ -22366,6 +22426,7 @@ return;
 let embed = w.video.embed;
 if(w.video.platform === 'youtube') embed = embed.replace('://www.youtube-nocookie.com/', '://www.youtube.com/');
 const sep = embed.indexOf('?') >= 0? '&': '?';
+{ const vw1 = $('viewer'); if(vw1) vw1.classList.add('vplaying'); }
 st.innerHTML = '<iframe class="vvidframe" src="' + escA(embed + sep + 'autoplay=1&rel=0') + '" title="作品動画" allow="autoplay; encrypted-media; picture-in-picture; storage-access" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function clearViewerVideo(){
@@ -22375,6 +22436,7 @@ const sk = $('vseek'); if(sk){ sk.innerHTML = ''; sk.hidden = true; }
    the playing iframe / <video> leaves the stage with it,
    never sounding on behind the closed sheet. */
 const st = viewerStage();
+{ const vw3 = $('viewer'); if(vw3) vw3.classList.remove('vplaying'); }
 if(st) st.querySelectorAll('iframe, video').forEach(el=>{ try{ if(el.pause) el.pause(); }catch(e){} el.remove(); });
 }
 /* v27.8: PAGE TURN (his proposal: flipping through the viewer
@@ -23353,8 +23415,28 @@ if(sndEnabled() && sndCtx()) sndLoad();
 }, true);
 /* the ‹ › buttons turn the page too; anything that cannot turn
    (switch off, reduced motion, plate not ready) moves instantly */
+
+/* v5.82.349: 再生中の左右端スワイプ帯。iframeがタッチを吸うため、
+   端30pxだけこちらで受けて横スワイプをページめくりにする。
+   中央の動画操作・シーク・下部ボタンは今まで通り。 */
+function vEdgeWire(box){
+  box.querySelectorAll('.vedge').forEach(el=>{
+    let sx = 0, sy = 0, on = false;
+    el.addEventListener('touchstart', e=>{ e.stopPropagation(); const t = e.touches[0]; sx = t.clientX; sy = t.clientY; on = true; }, { passive:true });
+    el.addEventListener('touchend', e=>{ e.stopPropagation();
+      if(!on) return; on = false;
+      const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+      if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) viewerTurn(dx < 0 ? 1 : -1);
+    }, { passive:true });
+    el.addEventListener('touchcancel', ()=>{ on = false; }, { passive:true });
+  });
+}
 function viewerTurn(d){
 if(!viewerWorks.length) return;
+/* v5.82.349: 動画再生中も前／次でめくれる（翔万 2026-12-22 11:50
+   「動画再生中ページめくれない」）。再生中はページめくり演出を
+   使わず、動画を止めて即座に隣へ移る。 */
+{ const st0 = viewerStage(); if(st0 && (st0.querySelector('iframe') || st0.querySelector('video'))){ clearViewerVideo(); viewerMove(d); return; } }
 /* v5.41.4: EVERY press lands exactly one move. "Busy" means
    a turn animation is live OR a move is still owed
    (pendingDir) — the owed flag is the reliable signal, since
@@ -23735,6 +23817,8 @@ function hiresBadgeHTML(w, sm){ return (w && w.hires)? '<span class="hiresbadge'
    (his rule: 写真には被せないでね) — excerpts keep their
    distinction in the pill text. */
 function videoBadgeHTML(w){ return (w && w.video)? '<span class="videopill">▶ '+((w.video && w.video.excerpt)? '動画（抜粋）': '動画')+'</span>': ''; }
+/* v5.82.349: サムネイル右下の小さな再生印。作品が並ぶ全画面で共通。 */
+function videoThumbBadgeHTML(w){ return (w && w.video)? '<span class="vthumbbadge" aria-label="動画あり">▶</span>': ''; }
 function videoCountOf(a){ return worksOf(a).filter(w=> w && w.video).length; }
 function hiresDotHTML(w){ return (w && w.hires)? '<span class="hiresdot"></span>': ''; }
 /* v32.15.0: the artist page's 展示 tab (his order, 2026-11-16:
@@ -24704,7 +24788,7 @@ go();
    plus the artist-link row under each tile. Wide stays the
    plain single-column shelf. */
 function museumShelfHTML(held, shelfWide, shelfModeCls){
-const cards = held.map((e, i)=> ({ h: '<div class="mshcell"><button class="mtile" onclick="openMuseumWork(' + i + ')">' + imgHTML(e.work, shelfWide? IMG_SIZE.plate: IMG_SIZE.thumb) + hiresBadgeHTML(e.work) + '<span class="mcap">' + esc(e.work.caption || '') + '</span></button>'
+const cards = held.map((e, i)=> ({ h: '<div class="mshcell"><button class="mtile" onclick="openMuseumWork(' + i + ')">' + imgHTML(e.work, shelfWide? IMG_SIZE.plate: IMG_SIZE.thumb) + hiresBadgeHTML(e.work) + videoThumbBadgeHTML(e.work) + '<span class="mcap">' + esc(e.work.caption || '') + '</span></button>'
 + '<button class="linkbtn mart" onclick="openCrossDetail(\'' + e.kind + '\', \'' + escA(e.artist.id) + '\')">' + esc(e.artist.name) + '</button></div>', e: packEst(e.work.caption, workMode, 30) }));
 const n = pcolsN(workMode);
 if(n <= 1 || cards.length <= n) return '<div class="mgrid' + shelfModeCls + '">' + cards.map(c=> c.h).join('') + '</div>';
@@ -25271,7 +25355,7 @@ function favWorksHTML(){
   const tiles = list.map((r, i)=>{
     const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
     const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
-    return '<figure class="work mtcard" onclick="openFavWork(' + i + ')"><div class="ph">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+    return '<figure class="work mtcard" onclick="openFavWork(' + i + ')"><div class="ph">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + videoThumbBadgeHTML(r.w) + '</div></figure>';
   });
   let html = mtGridHTML(tiles, state.mode);
   return html;
@@ -25641,7 +25725,7 @@ function renderUpdateList(){
    it fails) the in-app fallback copy below renders instead, so
    the tab is never empty. Entries: { v:'29.1'|null, label,
    lines:[...] } — a null v shows the label as its chip. */
-const ROADMAP_FALLBACK = [ {"v": null, "label": "Windows風テーマ", "lines": ["設定にWindows風テーマ（2026-12-21）。Damplowの金と茶色モードの形で、部品は小さく密に、字はDamplow仕様のドットゴシック（基準16px・行間1.7）。色相環はテーマON時だけドット化し、粗さとディザは色タブの調整スライダーで決められる。写真は加工しない。", "判定「全然uiきもい」を受けて作り直した（2026-12-21）。部品を小さく密にして上部操作領域を圧縮し、字をドットゴシックへ統一し、茶ベタ面を減らして明度階層を付け、押せるもの=凸・入力欄と選択中=凹・情報=平面・作品画像=装飾なしに使い分けた。カードは平面で作家名は切れない。下部ナビはドット絵アイコン、色相環はテーマON時のみドット化。目指す感覚は1998年頃の美術資料CD-ROM。 アイコンはDamplowのドット絵に揃えた（流用＋同画風で新規、2026-12-21）。", "下部ナビと共通アイコンを、角度のついた立体感のある完成アイコンへ差し替えた（2026-12-22）。下部ナビは文字なし。共通の意味のアイコンはDamplowと共通の完成品を使い、テーマON／通常の両方で表示する。星とカメラは主張が強いため元の簡単な形へ戻した（2026-12-22）。地球と時計も、最初からあった線だけの形へ戻した（2026-12-22）。設定の文字まわり（文字設定・フォント・行間・言語）は、Aaアイコンの「文字設定」1つにまとめた（2026-12-22）。通知では、美大の教授陣の人は大学と役職（例：武蔵美・非常勤講師）も表示する（2026-12-22）。開発者モードの鍵が合った時の音は半分の音量にした（2026-12-22）。", "年表の年代バーのつまみを小さくし、右上の世界地図の箱を地図の比率（360:145）に合わせて余白なしで表示するようにした（2026-12-22）。開発者モードの電卓は、Windows風テーマでもDamplow・33RPMと全く同じ丸い形・同じ画面の形にした（2026-12-22）。アプリアイコンを、Damplowのホームアイコンを改造した形（石壁と地盤の上に花の静物画のイーゼル・資料箱・ランタン・古書・開いた図鑑、背景は茶）に差し替えた（2026-12-22）。クリック音は全アプリ共通で2%固定にし、音量バーは消した（2026-12-22）。リクエスト一覧は、未処理を先頭に順番通り（1番目から）出し、完了した履歴をその後に新しい順で出すようにした（2026-12-22）。", "実機判定次第で、窓の枠や他の画面の部品まで広げるか決める。"]}, {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りと、集めた色・配色の分析（色相の集まり、明度と彩度の位置、地と差し色）と、持ってる絵の具のうち使っていない色の出番提案も付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、クサカベ公式カラーチャートから抽出した全171色（品番・顔料コード併記、2026-12-21）、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。資料のタブを横幅いっぱいの1本帯に繋げた（2026-12-21）。帯のスライドは横スクロールだけで、押した時だけ選ばれる。写真を選ぶと代表色と面積比を抽出して配色にし、地と差し色・明度・彩度・色相の関係・対比・ダルトーン割合を分析して保存できる。写真自体も色の資料として登録できる（2026-12-21）。写真の中で実際に隣り合う色の組み合わせも測り、境界で何が起きているか（輪郭が立つ・振動する・引き立つ・溶け合う）を色面2つと一言で示す（2026-12-21）。写真から配色の入口は「光／絵の具」の隣の「写真」切り替えへ移し、その画面で抽出・分析・保存・資料登録まで完結する（2026-12-21）。隣の☆には保存した配色とお気に入りの色を集めた（2026-12-21）。", "作家の作品から色を拾って配色を作る形へ広げていく。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscape、Contemporary Art Dailyの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20、Contemporary Art Dailyは2026-12-22追加）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全963人中563人。残り400人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
+const ROADMAP_FALLBACK = [ {"v": null, "label": "Windows風テーマ", "lines": ["設定にWindows風テーマ（2026-12-21）。Damplowの金と茶色モードの形で、部品は小さく密に、字はDamplow仕様のドットゴシック（基準16px・行間1.7）。色相環はテーマON時だけドット化し、粗さとディザは色タブの調整スライダーで決められる。写真は加工しない。", "判定「全然uiきもい」を受けて作り直した（2026-12-21）。部品を小さく密にして上部操作領域を圧縮し、字をドットゴシックへ統一し、茶ベタ面を減らして明度階層を付け、押せるもの=凸・入力欄と選択中=凹・情報=平面・作品画像=装飾なしに使い分けた。カードは平面で作家名は切れない。下部ナビはドット絵アイコン、色相環はテーマON時のみドット化。目指す感覚は1998年頃の美術資料CD-ROM。 アイコンはDamplowのドット絵に揃えた（流用＋同画風で新規、2026-12-21）。", "下部ナビと共通アイコンを、角度のついた立体感のある完成アイコンへ差し替えた（2026-12-22）。下部ナビは文字なし。共通の意味のアイコンはDamplowと共通の完成品を使い、テーマON／通常の両方で表示する。星とカメラは主張が強いため元の簡単な形へ戻した（2026-12-22）。地球と時計も、最初からあった線だけの形へ戻した（2026-12-22）。設定の文字まわり（文字設定・フォント・行間・言語）は、Aaアイコンの「文字設定」1つにまとめた（2026-12-22）。通知では、美大の教授陣の人は大学と役職（例：武蔵美・非常勤講師）も表示する（2026-12-22）。開発者モードの鍵が合った時の音は半分の音量にした（2026-12-22）。", "年表の年代バーのつまみを小さくし、右上の世界地図の箱を地図の比率（360:145）に合わせて余白なしで表示するようにした（2026-12-22）。開発者モードの電卓は、Windows風テーマでもDamplow・33RPMと全く同じ丸い形・同じ画面の形にした（2026-12-22）。アプリアイコンを、Damplowのホームアイコンを改造した形（石壁と地盤の上に花の静物画のイーゼル・資料箱・ランタン・古書・開いた図鑑、背景は茶）に差し替えた（2026-12-22）。クリック音は全アプリ共通で2%固定にし、音量バーは消した（2026-12-22）。リクエスト一覧は、未処理を先頭に順番通り（1番目から）出し、完了した履歴をその後に新しい順で出すようにした（2026-12-22）。", "実機判定次第で、窓の枠や他の画面の部品まで広げるか決める。"]}, {"v": null, "label": "色パレット", "lines": ["資料の「色」タブにカラーパレットを作り、連続色円盤へ作り直し、色のお気に入りと、集めた色・配色の分析（色相の集まり、明度と彩度の位置、地と差し色）と、持ってる絵の具のうち使っていない色の出番提案も付けた（2026-12-21）。角度=色相・距離=彩度・バー=明度で全ての色が選べ、光と絵の具の切り替え、配色7種、クサカベ公式カラーチャートから抽出した全171色（品番・顔料コード併記、2026-12-21）、調整の保存とA/B比較、パレット保存ができる。色タグの写真は下部に残した。資料のタブを横幅いっぱいの1本帯に繋げた（2026-12-21）。帯のスライドは横スクロールだけで、押した時だけ選ばれる。写真を選ぶと代表色と面積比を抽出して配色にし、地と差し色・明度・彩度・色相の関係・対比・ダルトーン割合を分析して保存できる。写真自体も色の資料として登録できる（2026-12-21）。写真の中で実際に隣り合う色の組み合わせも測り、境界で何が起きているか（輪郭が立つ・振動する・引き立つ・溶け合う）を色面2つと一言で示す（2026-12-21）。写真から配色の入口は「光／絵の具」の隣の「写真」切り替えへ移し、その画面で抽出・分析・保存・資料登録まで完結する（2026-12-21）。隣の☆には保存した配色とお気に入りの色を集めた（2026-12-21）。", "写真から配色は12色＋全64色・帯と線・分布図・色から写真の逆引きまで入れた（2026-12-22）。作品・資料の索引は少しずつ作る。"]}, {"v": null, "label": "肌色ハーモニー", "lines": ["資料タブに「肌色」タブを作った（2026-12-20）。色のついた光の下で肌だけがお題の色に見えている絵に、同じ光が当たった髪・服・背景・差し色の色を考えて塗る遊び。練習（ヒント付き）と実力、やさしい（絵の具15本）とむずかしい（色相・彩度・明度のスライダー）があり、「ふつうの光」と「グレーで見る」で見比べられる。", "お題の絵や光の種類を増やしていく。"]}, {"v": null, "label": "メディアタブ", "lines": ["美術手帖、ARTnews JAPAN、Tokyo Art Beat、artscape、Contemporary Art Dailyの新着をまとめて見れる「メディア」タブを、展示と作家の間に作った（2026-12-20、Contemporary Art Dailyは2026-12-22追加）。出典ごとの絞り込みと表示サイズ切替付きで、記事を押すと元サイトへ飛ぶ。", "取得できない出典（ART iTなど）は、その出典だけ落として他を出す。取れるようになったら足していく。"]}, {"v": null, "label": "作品の動画", "lines": ["動く作品には動画を付けられるようになった（2026-12-19）。作品の写真を押して開く詳細ページで、写真そのものを押すと再生が始まる（開いた時点で先読みが始まる）。再生は動画そのものだけで、画面を押すと再生／一時停止、細い再生位置の線は動画の真下にくっついて出る。文章は下のボタンのすぐ上に固定で、写真はその上の真ん中よりほんの少し下。最初の1点はフランツ・グゼルマン《世界機械》の稼働映像（39秒、約3.5MBに軽量化）。", "キネティックやインスタレーションなど、写真では分からない動きのある作品へ広げていく。"]}, {"v": null, "label": "時代の社会問題・環境問題", "lines": ["時代のページに「環境問題」「社会問題」の入口を作った（2026-12-07）。現代の社会問題・環境問題15件を収録（環境4件：地球温暖化／カーボンオフセット／ESGとグリーンウォッシュ／食料と水、社会11件：人種差別／ジェンダー／貧困と格差／難民・移民／情報環境／移民問題／少子高齢化・人口／生成AIと労働／住宅問題／戦争と軍拡／薬物）。", "各問題は「表」（基礎・実態・活動）と「裏」（金儲けの構造・ウォッシング・批判）に分かれていて、裏にはお金の流れ図を入れた。数字と出典つき。", "問題が増えたらここへ足していく。"]}, {"v": null, "label": "お気に入りを最高水準に", "lines": ["★のお気に入り62人を、1人ずつ最高水準まで埋める作業。ベーコンはカンスト完了。いまは中園孔二（周回は2026-12-12に本人の指示で停止中、再開は指示待ち）。", "デュビュッフェは本人の指示で一旦切り上げ（作品890点・ドローイング109点まで収録）。再開は本人の指示待ち。", "中園孔二の次はヴィルヘルム・サスナルへ進む。"]}, {"v": null, "label": "作家の解剖", "lines": ["解剖の記録があるのは全963人中563人。残り400人。", "収集やリクエストのたびに、その作家は解剖を含む全項目を集め直す。"]}, {"v": null, "label": "書籍ダイジェスト", "lines": ["本の中身を辿る口語ダイジェストを、作家ページの書籍から図鑑の中で読めるようにした。デュシャン『デュシャンは語る』とベーコンの2冊（シルヴェスター対談／ドゥルーズ）が公開済み。", "ダイジェストの本文は公開リポジトリには置かず、Drive側の専用ファイルだけに置く。書籍の中身を吸収するたびに対象の本を広げる。"]}, {"v": null, "label": "来歴と年代記", "lines": ["年代記（年代で見る作風と活動）は7人まで適用済み。★62人のうち残り55人が次の対象。", "来歴が薄い作家は、収集のたびに厚くしていく。"]}, {"v": null, "label": "ドローイングと画像候補", "lines": ["ドローイングは1,160点まで収録。", "登録候補の画像は確認待ちが残っている。作家本人のSNSから集める方法も検証済み。", "トップの「モノクロ」タブは廃止し（v5.82.253）、お気に入りに「ドローイング」の区分を追加した。ドローイングを開いて☆を押すと、お気に入りのドローイングに集まる。"]}, {"v": null, "label": "ユーモア", "lines": ["作家のユーモアは、書籍の中身を吸収するたびに、その作家分も省かず集めていく。今はデュシャン16件・ベーコン27件。", "作家を横断して読める「人間的魅力」ページは生活アプリへ移した（2026-12-10）。タブは25個（Secret含む）。「芸術家の社交」（ベーコン型／ウォーホル型／マティス型——ペコペコでも反抗でもない第三の型の手本）と「抱える問題」（本人の問題17件と、その分解の一覧）を追加した。「オーラを稼ぐ」には声の項目がある（響き・速度・間・文末。手本はジェレミー・アイアンズ）。「教養を身につける」（教養とは何か／射程の違い／身につけ方／場面の仕分け。既存の「教養」タブの在庫とは別）も追加した。「マインドセット」（決める／自分を守る／見る／振る舞う。本人の行動の前提12項目＋言葉の在庫17件）も追加した。Dan Koe『人生全体を1日で立て直す方法』の全文訳は独立タブ「Dan Koe」（ステータスの直後）に置き、第VI章の問いには端末内に保存される回答欄を付けた。"]}, {"v": null, "label": "制作ガイド", "lines": ["戦略に新章「評価と市場」を追加した（Q&A全11問・図5点）。芸術戦略にはQ22〜Q30を追加した（v5.82.217）。", "藝大油画の2027年度形式に合わせて受験の章を整備した。新章「藝大油画に勝つ」（三つの関門／鉛筆素描の関門／素描の創造／15号・7時間／当日の地／面接の根幹）を追加し、油彩・デッサン・藝大タブ・逆算ロードマップ・課題の旧形式（20号・2日間・スケッチブック前提）の記述を今年度仕様に直した。", "残る実験：支給キャンバスと同種の面での地の通し実験（アブソルバン単体／アブソルバン＋ジェッソ／川砂を混ぜた歯のある地）。材料は購入済みで未実施。結果が出たら新章「当日の地」の節へ反映する。", "新章「過去の受験リサーチ」を追加した。藝大油画2019〜2026年の出題（公式の過去問題PDFで全年度確定）・出題意図による評価・合格者の言葉の記録を、年ごとのカードで読める形にした。残る欠けは面接の設問（2019・2021・2022年）と合格作品の記録（2019〜2023年）。"]}, {"v": null, "label": "横向き表示の最適化", "lines": ["横向き（ランドスケープ）でも画面を広く使えるようにする。固定ヘッダーを上に詰め（v5.82.178）、幅を広げてグリッドの列数を増やし、下部ナビを左端の縦レールにした（v5.82.179）。", "実機動画で見つかった横向きの重なり・はみ出し（カードの重なり、展示の高さ見積もり、資料の頭、ガイドの左端、年表のラベルとつまみ、地図の二重表示）を直した（v5.82.180）。残りは作家ページの2カラム化（肖像＋基本情報を左列に固定する案）。", "同期状態の表示をタイトル行（作家図鑑と同列）へ移し、帯をさらに詰めた（v5.82.181）。", "横向きの一覧はツールバーを検索＋時代行だけに畳み（操作類は「絞り込み」シートへ）、登録順の一覧を横スクロールにした（v5.82.182）。残りは作家ページの2カラム化のみ。", "横向き一覧の段数を縦画面の列数と揃え（def 2段・compact 3段・mini 4段・micro 5段）、画像表示を縦画面と同じ cover に戻して大きくし、横向きカードの名前まわりを小さくした（v5.82.183）。", "横向きのカードを横組みに変えた（画像は左に固定幅・高さいっぱい、名前・年は右）。細い帯状の切り抜きで作品と分からなかった問題を解消した（v5.82.184）。", "横向き一覧の下に空いていた余白（実機で約55px）を、一覧の高さを実測で画面の下端まで伸ばす形に直した（v5.82.184）。", "横向きカードの形を本人の指定で確定させた：画像の枠は全カード横長で統一し、写真は切り抜かず比率のまま収める。名前・年・英名は作品の下に1行（v5.82.185）。", "横向きではサイズ変更のボタンを「一覧」の行の空きスペースへ移した。絞り込みシートを開かなくても大きさを切り替えられる（v5.82.186）。"]}, {"v": null, "label": "展示シミュレーター", "lines": ["登録されている全作品を、キャンバスの号数ごとに横断して見る「展示シミュレーター」を追加した（ハブメニューから開く）。上のタブで種別（F／P／M／S／変形／サイズ不明）と号数を選んで表示する形で、開いた時はFの全号数を何も選ばずに並べる（本人の指定で、開くたびに素の状態から始まる）。写真だけのタイル表示で、1回押すと上の壁にその作品が掛かり、掛かっている作品をもう一度押すと拡大表示が開く。", "対象は平面の絵画作品11,542点。彫刻・インスタレーション・展示風景・写真など絵画でない作品2,403点はこの表示から外した（作家ページにはそのまま残っている）。号数グループに5,829点、規格に合わない「変形」に1,889点、寸法のない3,824点は「サイズ不明」にまとめた。同じ号数で作家を横断して、どんな絵が成立しているか比べられる。先頭の図は、選んだ号数のキャンバスを人物（170cm）の横に横向き・縦向きの実寸で並べたもの。選択中の号数をもう一度押すと選択が外れ、種別ごとの全号数が壁掛けの位置（中心150cm）に並ぶ。図の後ろは白い部屋の壁（ホワイトキューブ）。キャンバスにはその号数の実際の作品が、作品自体の寸法（縦×横の表記順）と向きで当てはまる。選んだ号数の図ではタップで別の作品に切り替わり、このページの作品一覧を長押しすると「飾る」でその作品を実寸の図にかけられる。作品が入っている時は、使っていない方の向き（縦／横）の空の枠は出さない。作家ページの作品棚にある額縁ボタンからは、その作家の作品だけを同じ壁に実寸で掛ける展示表示が開ける。"]}];
 function roadmapEntries(){
   const r = (typeof guideData !== 'undefined' && guideData && Array.isArray(guideData.roadmap) && guideData.roadmap.length)? guideData.roadmap: null;
   return r || ROADMAP_FALLBACK;
@@ -26484,7 +26568,7 @@ function szCardHTML(g, i){
   const url = (w && w.img && w.img.url)? String(w.img.url): '';
   const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
   const rr = ratioOf(url);
-  return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" onclick="szTileTap(\'' + g.key + '\',' + i + ')">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + '</div></figure>';
+  return '<figure class="work mtcard" data-wi="' + i + '"' + (rr? ' style="--r:' + rr + '"': '') + '><div class="ph" onclick="szTileTap(\'' + g.key + '\',' + i + ')">' + (src? '<img src="' + escA(src) + '" alt="" loading="lazy" onload="matRatio(this)">': '') + videoThumbBadgeHTML(w) + '</div></figure>';
 }
 /* v5.82.190: photo tap opens the viewer (single work, its own
    artist — the viewer thumb logic keys off the artist), caption
@@ -27480,7 +27564,8 @@ function renderMaterials(){
   if(MAT.tab === 'hadairo'){ renderHadairo(); return; }
   /* v5.82.247 (his call, 2026-12-08): room photos live ONLY
      in their own tab — 写真 and 部屋 are independent stores. */
-  const items = matList().filter(m=> (m.tags || []).indexOf('絵画と彫刻のある空間') < 0);
+  /* v5.82.349: 色タブに登録した写真は資料に出さない（翔万 2026-12-22 11:43）。データは残し、色タブでは今まで通り見える。 */
+  const items = matList().filter(m=> (m.tags || []).indexOf('絵画と彫刻のある空間') < 0 && (m.tags || []).indexOf('色') < 0);
   /* v5.82.227: 写真の内容タグ（Muse が写真を見て付ける）で絞り込める。
      タグは拡大画面にも出す。タグの無い写真は「タグ付け待ち」。 */
   const allTags = {};
@@ -27523,7 +27608,7 @@ function renderMaterials(){
     const rr = ratioOf(url);
     h += '<div class="mtcard' + (picked? ' picked': '') + '"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="' + (MAT.select? "matTogglePick('" + escA(m.id) + "')": 'matZoom(' + i + ')') + '" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
       + (MAT.select? '<div class="selmark">' + (picked? '✓': '') + '</div>': '')
-      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + videoThumbBadgeHTML(m) + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
   h += '<div class="mtgrow"></div></div>';
@@ -27552,7 +27637,7 @@ function renderKono(){
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
     const rr = ratioOf(url);
     h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
-      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + videoThumbBadgeHTML(m) + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
   h += '<div class="mtgrow"></div></div>';
@@ -27579,7 +27664,7 @@ function renderRooms(){
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
     const rr = ratioOf(url);
     h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
-      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + videoThumbBadgeHTML(m) + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
   h += '<div class="mtgrow"></div></div>';
@@ -27651,7 +27736,7 @@ const CPL_COLORS = [
  ["ランプブラック", "#323534", "263", "PBk7"],["マルスブラック", "#343533", "264", "PBk11"],["ルミナスグリーン ライト", "#a8ce38", "322", "N/A"],
  ["ルミナスオレンジ", "#f8a045", "331", "N/A"],["ルミナスイエロー ディープ", "#feca0f", "332", "N/A"],["ルミナスレモン", "#fff200", "335", "N/A"]
 ];
-const CPL = { sel:'#3e3838', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], owned:[], ownedMode:false, mode:'rgb', adjOpen:false, h:0, s:5, l:23, photo:null, dot:56, dith:0, dotAB:false };
+const CPL = { sel:'#3e3838', name:'バーントアンバー', sat:0, lig:0, ab:false, preset:null, saved:[], favs:[], owned:[], ownedMode:false, mode:'rgb', adjOpen:false, h:0, s:5, l:23, photo:null, dot:56, dith:0, dotAB:false, revHex:'', revRead:null };
 try{ CPL.preset = JSON.parse(localStorage.getItem('zukan.cpl.preset') || 'null'); }catch(e){}
 try{ CPL.saved = JSON.parse(localStorage.getItem('zukan.cpl.saved') || '[]'); if(!Array.isArray(CPL.saved)) CPL.saved = []; }catch(e){}
 try{ CPL.favs = JSON.parse(localStorage.getItem('zukan.cpl.favcolors') || '[]'); if(!Array.isArray(CPL.favs)) CPL.favs = []; }catch(e){}
@@ -28083,6 +28168,7 @@ function cplPhotoPick(inp){
   im.onload = function(){
     try{
       const cols = cplExtractColors(im);
+      const full = cols.full || [], adj = cols.adj || [];
       let dataUrl = null;
       const MAX = 1600;
       let w = im.naturalWidth || im.width, hgt = im.naturalHeight || im.height;
@@ -28090,7 +28176,8 @@ function cplPhotoPick(inp){
       const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
       cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
       dataUrl = cv.toDataURL('image/jpeg', 0.85);
-      CPL.photo = { cols: cols, adj: cols.adj || [], dataUrl: dataUrl, savedPal: false, savedMat: false };
+      CPL.photo = { cols: cols, full: full, adj: adj, ratio: (im.naturalWidth||im.width) / Math.max(1,(im.naturalHeight||im.height)), dataUrl: dataUrl, savedPal: false, savedMat: false };
+      if(cols.length && !CPL.revHex) CPL.revHex = cols[0].hex;
     }catch(e){ CPL.photo = null; toast('写真を読み込めませんでした'); }
     try{ URL.revokeObjectURL(objUrl); }catch(e){}
     renderColors();
@@ -28099,8 +28186,16 @@ function cplPhotoPick(inp){
   im.onerror = function(){ try{ URL.revokeObjectURL(objUrl); }catch(e){} toast('写真を読み込めませんでした'); };
   im.src = objUrl;
 }
-function cplExtractColors(im){
-  const MAX = 160;
+function cplExtractColors(im, opts){
+  /* v5.82.349: 大まかな12色＋微妙なニュアンスまで含めた全64色
+     （翔万 2026-12-22 11:41-11:44「拾えてない色多すぎ」「微妙な
+     ニュアンスも含め全色取って欲しい」）。カジノベスト実写真で
+     検証した試作と同じ方法：Lab空間、彩度で重み付け、端から
+     繋がる明るい地（白背景）は除外。12色で近さ内81.5%、64色で
+     99.5%（色差12以内）。目的は「この色合いの中にどの色が
+     気持ち良く存在できるかを知るため」（11:44）。 */
+  opts = opts || {};
+  const MAX = 220;
   let w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
   const sc = Math.min(1, MAX / Math.max(w, h));
   w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
@@ -28109,87 +28204,89 @@ function cplExtractColors(im){
   const data = ctx.getImageData(0, 0, w, h).data;
   const px = [];
   for(let i = 0; i < data.length; i += 4) px.push([data[i], data[i+1], data[i+2]]);
-  /* 四隅の平均に近い色は背景として外す（白地に置いた物の写真対策） */
-  const corner = (x, y) => px[Math.min(h-1, y) * w + Math.min(w-1, x)];
-  const cs = [corner(2,2), corner(w-3,2), corner(2,h-3), corner(w-3,h-3)];
-  const bg = [0,1,2].map(i => cs.reduce((a,c) => a + c[i], 0) / 4);
-  const d2 = (a,b) => (a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2]);
-  let keptIdx = px.map((c,i) => i).filter(i => d2(px[i], bg) >= 42 * 42);
-  if(keptIdx.length < px.length * 0.15) keptIdx = px.map((c,i) => i);
-  const kept = keptIdx.map(i => px[i]);
-  const K = 6;
-  let centers = [kept[Math.floor(kept.length / 2)].slice()];
-  while(centers.length < K){
-    let best = kept[0], bd = -1;
-    kept.forEach(c => { const d = Math.min.apply(null, centers.map(cc => d2(c, cc))); if(d > bd){ bd = d; best = c; } });
-    centers.push(best.slice());
-  }
-  let groups = centers.map(() => []);
-  for(let it = 0; it < 30; it++){
-    groups = centers.map(() => []);
-    kept.forEach(c => {
-      let bj = 0, bd = Infinity;
-      centers.forEach((cc, j) => { const d = d2(c, cc); if(d < bd){ bd = d; bj = j; } });
-      groups[bj].push(c);
-    });
-    const next = centers.map((cc, j) => groups[j].length
-      ? [0,1,2].map(i => groups[j].reduce((a,c) => a + c[i], 0) / groups[j].length) : cc);
-    const moved = next.some((cc, j) => d2(cc, centers[j]) > 0.01);
-    centers = next;
-    if(!moved) break;
-  }
-  let cols = centers.map((cc, j) => ({
-    rgb: cc.map(v => Math.round(Math.max(0, Math.min(255, v)))),
-    n: groups[j].length
-  })).filter(c => c.n > 0).sort((a,b) => b.n - a.n);
-  /* 近い色同士はまとめて5色まで */
-  let merged = true;
-  while(merged && cols.length > 1){
-    merged = false;
-    outer:
-    for(let i = 0; i < cols.length; i++) for(let j = i + 1; j < cols.length; j++){
-      if(d2(cols[i].rgb, cols[j].rgb) < 34 * 34){
-        const tot = cols[i].n + cols[j].n;
-        cols[i].rgb = [0,1,2].map(k => Math.round((cols[i].rgb[k] * cols[i].n + cols[j].rgb[k] * cols[j].n) / tot));
-        cols[i].n = tot; cols.splice(j, 1); merged = true; break outer;
-      }
+  /* 端から繋がる明るい低彩度の地＝背景として外す（純白の背景除外） */
+  const light = px.map(c => Math.max(c[0],c[1],c[2]) > 185 && (Math.max(c[0],c[1],c[2]) - Math.min(c[0],c[1],c[2])) < 55);
+  const bgmask = new Uint8Array(w * h); const dq = [];
+  const seed = (x,y)=>{ const i = y*w+x; if(light[i] && !bgmask[i]){ bgmask[i]=1; dq.push(i); } };
+  for(let x=0;x<w;x++){ seed(x,0); seed(x,h-1); }
+  for(let y=0;y<h;y++){ seed(0,y); seed(w-1,y); }
+  while(dq.length){ const i = dq.pop(), x = i % w, y = (i / w) | 0;
+    [[x+1,y],[x-1,y],[x,y+1],[x,y-1]].forEach(([nx,ny])=>{ if(nx>=0&&nx<w&&ny>=0&&ny<h) seed(nx,ny); }); }
+  let keptIdx = px.map((c,i)=>i).filter(i=>!bgmask[i]);
+  if(keptIdx.length < px.length * 0.15) keptIdx = px.map((c,i)=>i);
+  const kept = keptIdx.map(i=>px[i]);
+  const labOf = c => hdLab('#' + c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''));
+  const labs = kept.map(labOf);
+  const X = labs.map(v=>[v[0]*0.72, v[1]*1.18, v[2]*1.18]);
+  const hsv = kept.map(c=>{ const mx=Math.max(c[0],c[1],c[2])/255, mn=Math.min(c[0],c[1],c[2])/255;
+    return [mx ? (mx-mn)/mx : 0, mx]; });
+  const d2 = (a,b)=>(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])+(a[2]-b[2])*(a[2]-b[2]);
+  function kmeans(K, alpha){
+    const weights = hsv.map(v=>1 + alpha * v[0]*v[0] * (0.35 + 0.65*v[1]));
+    /* 中心の学習は最大6000画素の間引きで（画面を止めない） */
+    const step = Math.max(1, Math.floor(kept.length / 6000));
+    const samp = []; for(let i=0;i<kept.length;i+=step) samp.push(i);
+    let centers = [X[samp[Math.floor(samp.length/2)]].slice()];
+    while(centers.length < K){
+      let best = samp[0], bd = -1;
+      samp.forEach(i=>{ let d = Infinity; centers.forEach(cc=>{ d = Math.min(d, d2(X[i],cc)); });
+        const v = d * Math.sqrt(weights[i]); if(v > bd){ bd = v; best = i; } });
+      centers.push(X[best].slice());
     }
-    if(cols.length <= 5 && !merged) break;
-    if(cols.length > 5 && !merged){
-      const last = cols.pop(); cols[cols.length - 1].n += last.n;
+    let labels = new Int16Array(kept.length);
+    for(let it=0; it<40; it++){
+      const sums = centers.map(()=>[0,0,0,0]);
+      samp.forEach(i=>{ let bj=0, bd=Infinity;
+        centers.forEach((cc,j)=>{ const d=d2(X[i],cc); if(d<bd){bd=d;bj=j;} });
+        const wt = weights[i]; sums[bj][0]+=X[i][0]*wt; sums[bj][1]+=X[i][1]*wt; sums[bj][2]+=X[i][2]*wt; sums[bj][3]+=wt; });
+      let moved = 0;
+      centers = centers.map((cc,j)=>{ if(!sums[j][3]) return cc;
+        const nx = [sums[j][0]/sums[j][3], sums[j][1]/sums[j][3], sums[j][2]/sums[j][3]];
+        moved = Math.max(moved, d2(nx,cc)); return nx; });
+      if(moved < 0.01) break;
     }
+    /* 全画素へ割り当てて面積・位置を測る */
+    const groups = centers.map(()=>[]);
+    kept.forEach((c,i)=>{ let bj=0, bd=Infinity;
+      centers.forEach((cc,j)=>{ const d=d2(X[i],cc); if(d<bd){bd=d;bj=j;} });
+      labels[i]=bj; groups[bj].push(i); });
+    const cols = centers.map((cc,j)=>{
+      const g = groups[j]; if(!g.length) return null;
+      let tw=0; const rgb=[0,0,0];
+      g.forEach(i=>{ const wt=weights[i]; tw+=wt; rgb[0]+=kept[i][0]*wt; rgb[1]+=kept[i][1]*wt; rgb[2]+=kept[i][2]*wt; });
+      const rr = rgb.map(v=>Math.round(Math.max(0,Math.min(255,v/tw))));
+      /* 丸の位置：中心に近い画素の集まりの中央あたり */
+      const near = g.slice().sort((a,b)=>d2(X[a],cc)-d2(X[b],cc)).slice(0, Math.max(1, Math.floor(g.length*0.2)));
+      const xs = near.map(i=>keptIdx[i]%w).sort((a,b)=>a-b), ys = near.map(i=>(keptIdx[i]/w)|0).sort((a,b)=>a-b);
+      const mx = xs[Math.floor(xs.length/2)], my = ys[Math.floor(ys.length/2)];
+      let bp = near[0], bpd = Infinity;
+      near.forEach(i=>{ const x=keptIdx[i]%w, y=(keptIdx[i]/w)|0, d=(x-mx)*(x-mx)+(y-my)*(y-my);
+        if(d<bpd){ bpd=d; bp=i; } });
+      const pix = keptIdx[bp];
+      return { hex:'#'+rr.map(v=>v.toString(16).padStart(2,'0')).join(''),
+        ratio: Math.round(g.length/kept.length*1000)/10,
+        x: w>1 ? Math.round((pix%w)/(w-1)*1000)/1000 : 0.5,
+        y: h>1 ? Math.round(((pix/w)|0)/(h-1)*1000)/1000 : 0.5, _j:j };
+    }).filter(Boolean).sort((a,b)=>b.ratio-a.ratio);
+    return { cols: cols, labels: labels };
   }
-  const total = cols.reduce((a,c) => a + c.n, 0) || 1;
-  const out = cols.map(c => ({
-    hex: '#' + c.rgb.map(v => v.toString(16).padStart(2, '0')).join(''),
-    ratio: Math.round(c.n / total * 1000) / 10
-  }));
-  /* v5.82.326: 隣り合う色同士の反応（彼の指示 2026-12-21 20:01
-     「隣り合う色同士の反応とかもね」）。各画素を一番近い代表色に
-     割り当て、右と下の画素との境界を数えて、よく接する組み合わせ
-     を出す。背景として外した画素は数えない。 */
-  const label = new Int16Array(w * h).fill(-1);
-  keptIdx.forEach(i => {
-    let bj = 0, bd = Infinity;
-    cols.forEach((cc, j) => { const d = d2(px[i], cc.rgb); if(d < bd){ bd = d; bj = j; } });
-    label[i] = bj;
-  });
-  const pairN = {};
-  let boundary = 0;
-  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-    const a = label[y * w + x]; if(a < 0) continue;
-    [[x + 1, y], [x, y + 1]].forEach(([nx, ny]) => {
-      if(nx >= w || ny >= h) return;
-      const b = label[ny * w + nx];
-      if(b < 0 || b === a) return;
-      const k = Math.min(a, b) + '-' + Math.max(a, b);
-      pairN[k] = (pairN[k] || 0) + 1; boundary++;
-    });
+  const main = kmeans(12, 3);
+  const out = main.cols.map(c=>({ hex:c.hex, ratio:c.ratio, x:c.x, y:c.y }));
+  /* 隣り合う色同士：12色の境界を数え、上位5組 */
+  const order = {}; main.cols.forEach((c,i)=>{ order[c._j]=i; });
+  const label = new Int16Array(w*h).fill(-1);
+  keptIdx.forEach((pi,i)=>{ label[pi] = order[main.labels[i]]; });
+  const pairN = {}; let boundary = 0;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const a = label[y*w+x]; if(a<0) continue;
+    [[x+1,y],[x,y+1]].forEach(([nx,ny])=>{ if(nx>=w||ny>=h) return;
+      const b = label[ny*w+nx]; if(b<0||b===a) return;
+      const k = Math.min(a,b)+'-'+Math.max(a,b); pairN[k]=(pairN[k]||0)+1; boundary++; });
   }
-  out.adj = Object.keys(pairN).map(k => {
-    const [a, b] = k.split('-').map(Number);
-    return { a: a, b: b, n: pairN[k], share: boundary ? Math.round(pairN[k] / boundary * 1000) / 10 : 0 };
-  }).sort((x, y) => y.n - x.n).slice(0, 6);
+  out.adj = Object.keys(pairN).map(k=>{ const ab=k.split('-').map(Number);
+    return { a:ab[0], b:ab[1], n:pairN[k], share: boundary?Math.round(pairN[k]/boundary*1000)/10:0 }; })
+    .sort((x,y)=>y.n-x.n).slice(0,5);
+  out.full = opts.mainOnly ? [] : kmeans(64, 1).cols.map(c=>({ hex:c.hex, ratio:c.ratio, x:c.x, y:c.y }));
   return out;
 }
 function cplPhotoAnalysis(cols){
@@ -28253,63 +28350,199 @@ function cplNbNote(hexA, hexB){
   return '差が小さく、穏やかに接する。';
 }
 function cplPhotoAdjHTML(p){
-  const adj = (p.adj || []).filter(q => p.cols[q.a] && p.cols[q.b]).slice(0, 4);
+  const adj = (p.adj || []).filter(q => p.cols[q.a] && p.cols[q.b]).slice(0, 5);
   if(!adj.length) return '';
   return '<p class="cplnbh">隣り合う色同士</p><div id="cplPhotoAdj">'
     + adj.map(q => {
       const A = p.cols[q.a].hex, B = p.cols[q.b].hex;
       const txt = cplNbName(A, B) + 'と' + cplNbName(B, A) + 'はよく接する（境界の' + q.share + '%）。' + cplNbNote(A, B);
       return '<div class="cplnbrow"><span class="cplnbsw"><span style="background:' + A + '"></span><span style="background:' + B + '"></span></span>'
-        + '<span class="cplnbtxt">' + esc(txt) + '</span></div>';
+        + '<span class="cplnbtxt">' + esc(txt) + '<span class="cplsharebar"><i style="width:' + Math.min(100, q.share * 4) + '%"></i></span></span></div>';
     }).join('')
     + '</div>';
 }
+function cplRevSet(hex){
+  CPL.revHex = hex; CPL.sel = hex; CPL.name = cplNameOf(hex) || ''; cplSyncHSL();
+  const el = $('cplReverseSec');
+  if(el) el.outerHTML = cplReverseHTML(); else renderColors();
+  cplRevIndexKick();
+}
+function cplFullTap(hex, ratio){
+  const hsl = cplHex2hsl(hex);
+  CPL.revRead = { hex: hex, ratio: ratio, hsl: hsl };
+  cplRevSet(hex);
+  const rd = $('cplFullRead');
+  if(rd) rd.innerHTML = '<span class="sw" style="background:' + hex + '"></span><span>' + esc(hex.toUpperCase())
+    + '　面積' + ratio + '%<br>色相' + Math.round(hsl[0]) + '　彩度' + Math.round(hsl[1]) + '　明度' + Math.round(hsl[2]) + '</span>';
+  document.querySelectorAll('.cplfullcell').forEach(b=>b.classList.toggle('on', b.dataset.hex === hex));
+}
 function cplPhotoHTML(){
   const p = CPL.photo;
-  /* v5.82.327: 写真を選んだら写真を一番上に大きく、下に分析
-     （彼の指示 2026-12-21 20:53）。 */
+  /* v5.82.349: ページの地の上に写真がドンと乗り、下に色そのものが
+     見える帯と見本、写真から全部の色へ線（翔万 2026-12-22 11:35）。
+     作品表示のような暗い全画面にはしない。 */
   let h = '<div id="cplPhotoSec">'
-    + (p && p.dataUrl ? '<img class="cplphotoimg" id="cplPhotoImg" src="' + p.dataUrl + '" alt="">' : '')
-    + '<h3 class="cplh">写真から配色</h3>'
+    + '<div class="headrow" style="display:flex;align-items:baseline"><h3 class="cplh" style="flex:1;margin-top:10px">写真から配色</h3>'
     + '<input type="file" id="cplPhotoFile" accept="image/*" style="display:none" onchange="cplPhotoPick(this)">'
-    + '<div class="cpltoolrow" style="justify-content:flex-start"><button class="cplmini" onclick="cplPhotoTap()">' + (p && p.dataUrl ? '別の写真を選ぶ' : '写真を選ぶ') + '</button></div>';
-  if(!p || !p.cols || !p.cols.length) return h + '</div>';
+    + '<button class="cplmini" onclick="cplPhotoTap()">' + (p && p.dataUrl ? '別の写真を選ぶ' : '写真を選ぶ') + '</button></div>';
+  if(!p || !p.cols || !p.cols.length) return h + cplReverseHTML() + '</div>';
   const an = cplPhotoAnalysis(p.cols);
-  h += '<div class="cplphotostrip" id="cplPhotoStrip">'
-    + p.cols.map(c => '<button style="background:' + c.hex + ';flex:' + Math.max(c.ratio, 4) + '" aria-label="' + escA(c.hex) + '" onclick="cplPick(\'' + c.hex + '\',\'\')"></button>').join('')
-    + '</div><div class="cplphotolab">'
-    + p.cols.map(c => '<span style="flex:' + Math.max(c.ratio, 4) + '">' + esc(c.hex.toUpperCase()) + '<br>' + c.ratio + '%</span>').join('')
+  const W = 296, ratio = p.ratio || 0.75, ph = Math.round(W / ratio), totalH = ph + 58;
+  let acc = 0; const centers = p.cols.map(c=>{ const cx = (acc + c.ratio/2) / 100 * W; acc += c.ratio; return cx; });
+  const lines = p.cols.map((c,i)=>{
+    const x1 = (c.x != null ? c.x : 0.5) * W, y1 = (c.y != null ? c.y : 0.5) * ph;
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + centers[i].toFixed(1) + '" y2="' + (ph + 29) + '" stroke="rgba(243,238,231,.75)" stroke-width="1"/>'
+      + '<circle cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="5" fill="' + c.hex + '" stroke="rgba(243,238,231,.9)" stroke-width="1.5"/>';
+  }).join('');
+  h += '<div class="cplstage" id="cplPhotoStage">'
+    + (p.dataUrl ? '<img class="cplphotoimg" id="cplPhotoImg" src="' + p.dataUrl + '" alt="">' : '')
+    + '<svg class="cpllines" viewBox="0 0 ' + W + ' ' + totalH + '" style="height:' + totalH + 'px" aria-hidden="true">' + lines + '</svg>'
+    + '<div class="cplphotostrip" id="cplPhotoStrip">'
+    + p.cols.map(c => '<button style="background:' + c.hex + ';flex:' + c.ratio + '" aria-label="' + escA(c.hex) + '" onclick="cplRevSet(\'' + c.hex + '\')"></button>').join('')
+    + '</div></div>'
+    + '<div class="cplmaingrid" id="cplPhotoMain">'
+    + p.cols.map(c => '<button class="cplmaincell" onclick="cplRevSet(\'' + c.hex + '\')"><span class="sw" style="background:' + c.hex + '"></span><b>' + esc(cplFamily(c.hex)) + ' ' + c.ratio + '%</b><small>' + esc(c.hex.toUpperCase()) + '</small></button>').join('')
     + '</div>'
-    + '<ul class="cplphotolines" id="cplPhotoLines">' + an.lines.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+    + '<p class="cplan-sum" style="margin-top:16px">' + esc(an.lines[0]) + '<br>' + esc(an.lines[2]) + '</p>'
     + cplPhotoAdjHTML(p);
-  const discBg = 'background:radial-gradient(circle,rgba(247,243,232,.92) 0%,rgba(247,243,232,0) 62%),'
-    + 'conic-gradient(from 0deg,#e33,#e80,#ee0,#3d3,#0cc,#24c,#73c,#c3c,#e33)';
-  const dots = p.cols.map((c,i) => {
-    const hh = an.hsl[i][0], ss = an.hsl[i][1]; if(ss < 5) return '';
-    const a = (cplAngleOf(hh) - 90) * Math.PI / 180, r = ss / 100 * 46;
-    const sz = Math.round(9 + c.ratio / 4);
-    return '<span class="cplan-pt" style="left:' + (50 + Math.cos(a)*r) + '%;top:' + (50 + Math.sin(a)*r) + '%;background:' + c.hex + ';width:' + sz + 'px;height:' + sz + 'px"></span>';
-  }).join('');
-  const planePts = p.cols.map((c,i) => {
-    const ss = an.hsl[i][1], ll = an.hsl[i][2];
-    const sz = Math.round(9 + c.ratio / 4);
-    return '<span class="cplan-pt" style="left:' + (4 + ss * 0.92) + '%;top:' + (96 - ll * 0.92) + '%;background:' + c.hex + ';width:' + sz + 'px;height:' + sz + 'px"></span>';
-  }).join('');
-  h += '<div class="cplan-row" id="cplPhotoFigs" style="margin-top:14px">'
-    + '<div><div class="cplan-disc" style="' + discBg + '">' + dots + '</div>'
-    + '<p class="cplan-lab">色相の位置（大きさは面積）</p></div>'
-    + '<div style="flex:1"><div class="cplan-plane">' + planePts + '</div>'
-    + '<div class="cplan-axis"><span>くすんだ</span><span>明度と彩度</span><span>鮮やか</span></div></div>'
-    + '</div>'
+  /* 全64色：色相順の見本と分布図。色の集まる場所と空く場所が見える */
+  const full = (p.full || []).slice().sort((a,b)=>{
+    const ha = cplHex2hsl(a.hex), hb = cplHex2hsl(b.hex);
+    const ga = ha[1] < 8 ? 999 : ha[0], gb = hb[1] < 8 ? 999 : hb[0];
+    return (ga - gb) || (hb[2] - ha[2]);
+  });
+  if(full.length){
+    const rd = CPL.revRead;
+    h += '<h3 class="cplh">全色 ' + full.length + '色（微妙なニュアンスまで）</h3>'
+      + '<div class="cplfullgrid" id="cplPhotoFull">'
+      + full.map(c => '<button class="cplfullcell' + (rd && rd.hex === c.hex ? ' on' : '') + '" data-hex="' + c.hex + '" style="background:' + c.hex + '" aria-label="' + escA(c.hex) + '" onclick="cplFullTap(\'' + c.hex + '\',' + c.ratio + ')"></button>').join('')
+      + '</div>'
+      + '<div class="cplfullread" id="cplFullRead">'
+      + (rd ? '<span class="sw" style="background:' + rd.hex + '"></span><span>' + esc(rd.hex.toUpperCase()) + '　面積' + rd.ratio + '%<br>色相' + Math.round(rd.hsl[0]) + '　彩度' + Math.round(rd.hsl[1]) + '　明度' + Math.round(rd.hsl[2]) + '</span>'
+            : '<span>色を押すと、面積と色相・彩度・明度が出ます。その色で下の逆引きもします。</span>')
+      + '</div>';
+    const pt = (c, x, y)=>{ const sz = Math.max(5, Math.min(18, 5 + Math.sqrt(c.ratio) * 4));
+      return '<span class="cplan-pt" style="left:' + x + '%;top:' + y + '%;background:' + c.hex + ';width:' + sz + 'px;height:' + sz + 'px"></span>'; };
+    const huePts = full.map(c=>{ const hsl = cplHex2hsl(c.hex);
+      return pt(c, 3 + hsl[0]/360*94, 96 - hsl[2]*0.92); }).join('');
+    const satPts = full.map(c=>{ const hsl = cplHex2hsl(c.hex);
+      return pt(c, 4 + hsl[1]*0.92, 96 - hsl[2]*0.92); }).join('');
+    h += '<h3 class="cplh">色の分布（大きさは面積）</h3>'
+      + '<div class="cplfigrow2" id="cplPhotoFigs">'
+      + '<div><div class="cplan-plane">' + huePts + '</div><p class="cplan-lab">色相 × 明度</p></div>'
+      + '<div><div class="cplan-plane">' + satPts + '</div><p class="cplan-lab">彩度 × 明度</p></div>'
+      + '</div>'
+      + '<p class="cplan-note" style="margin-top:8px">点が集まっている場所がこの写真の色合い。空いている場所の色は、差し色として気持ち良く入りやすい。</p>';
+  }
+  h += cplReverseHTML()
     + '<div class="cpltoolrow" style="justify-content:flex-start;margin-top:14px">'
     + '<button class="cplmini" id="cplPhotoSavePal" onclick="cplPhotoSavePalette()">' + (p.savedPal ? '配色を保存済み' : '☆ 配色を保存') + '</button>'
-    + '<button class="cplmini" id="cplPhotoSaveMat" onclick="cplPhotoSaveMaterial()">' + (p.savedMat ? '色の写真に登録済み' : '写真を色の資料に登録') + '</button>'
+    + '<button class="cplmini" id="cplPhotoSaveMat" onclick="cplPhotoSaveMaterial()">' + (p.savedMat ? '参考写真に登録済み' : '参考写真として登録') + '</button>'
     + '</div></div>';
   return h;
 }
+/* v5.82.349: 色から写真の逆引き（翔万 2026-12-22 11:45）。
+   まず色タブ登録写真（構造化した配色／旧メモ形式）から出し、
+   作品・資料は画像ごとに一度だけ抽出して端末に保存し、少しずつ
+   索引を作る。重い計算で画面を止めない。 */
+const CPL_REV_KEY = 'zukan.cpl.colorindex.v1';
+let cplRevIndex = null, cplRevBusy = false;
+function cplRevLoad(){
+  if(cplRevIndex) return cplRevIndex;
+  try{ cplRevIndex = JSON.parse(localStorage.getItem(CPL_REV_KEY) || '{}'); }catch(e){ cplRevIndex = {}; }
+  if(!cplRevIndex || typeof cplRevIndex !== 'object') cplRevIndex = {};
+  return cplRevIndex;
+}
+function cplRevSave(){
+  const ix = cplRevLoad(); const keys = Object.keys(ix);
+  if(keys.length > 400) keys.sort((a,b)=>(ix[a].at||0)-(ix[b].at||0)).slice(0, keys.length-400).forEach(k=>delete ix[k]);
+  try{ localStorage.setItem(CPL_REV_KEY, JSON.stringify(ix)); }catch(e){}
+}
+function cplMemoCols(m){
+  if(m && m.palette && Array.isArray(m.palette.cols) && m.palette.cols.length)
+    return m.palette.cols.map((hex,i)=>({ hex: hex, ratio: (m.palette.ratios || [])[i] || 0 }));
+  const memo = String((m && m.memo) || ''); const out = [];
+  const re = /(#[0-9a-fA-F]{6})\s*([0-9.]+)?%?/g; let mm;
+  while((mm = re.exec(memo)) && out.length < 16) out.push({ hex: mm[1].toLowerCase(), ratio: Number(mm[2]) || 0 });
+  return out;
+}
+function cplRevCandidates(){
+  const out = [];
+  matList().filter(m=>(m.tags||[]).indexOf('色') >= 0).forEach(m=>{
+    const cols = cplMemoCols(m); const url = m.img && m.img.url ? String(m.img.url) : '';
+    if(cols.length && url) out.push({ url:url, title:m.title || '参考写真', sub:'色タブの参考写真', cols:cols, ref:1 });
+  });
+  const ix = cplRevLoad();
+  Object.keys(ix).forEach(k=>{ const e = ix[k];
+    if(e && e.cols && e.cols.length) out.push({ url:e.url, title:e.title, sub:e.sub, cols:e.cols, ref:0 }); });
+  return out;
+}
+function cplReverseHTML(){
+  const target = CPL.revHex || CPL.sel;
+  const hsl = cplHex2hsl(target);
+  const scored = cplRevCandidates().map(c=>{
+    let best = null, bd = Infinity;
+    c.cols.forEach(col=>{ const d = hdDist(target, col.hex); if(d < bd){ bd = d; best = col; } });
+    return { c:c, best:best, d:bd };
+  }).filter(x=>x.best).sort((a,b)=>((b.c.ref||0)-(a.c.ref||0)) || (a.d-b.d)).slice(0,12);
+  let h = '<div id="cplReverseSec"><h3 class="cplh">色から写真を逆引き</h3>'
+    + '<div class="cplrevrow"><span class="cplrevsw" style="background:' + target + '"></span>'
+    + '<span style="flex:1;font-size:12.5px;line-height:1.5">' + esc(target.toUpperCase()) + '　' + esc(cplFamily(target))
+    + '<br><span style="color:var(--muted)">色相' + Math.round(hsl[0]) + '　彩度' + Math.round(hsl[1]) + '　明度' + Math.round(hsl[2]) + '</span></span>'
+    + '<input type="color" value="' + target + '" aria-label="色を指定" onchange="cplRevSet(this.value)"></div>'
+    + '<p class="cplan-note">上の帯・見本の色を押すか、右の色指定で変えると、その色が使われた参考写真（服など色彩の参考）を近さ順に出します。</p>'
+    + '<div class="cpltoolrow" style="justify-content:flex-start"><button class="cplmini" onclick="cplPhotoTap()">＋ 参考写真を追加</button></div>';
+  if(!scored.length) h += '<p class="cplan-note" style="margin-top:10px">まだ参考写真がありません。「参考写真を追加」から服などの写真を登録すると、ここに出ます。</p>';
+  else h += '<div class="cplrevcards">' + scored.map(x=>{
+      const src = directThumbUrlFromUrl(x.c.url, 600) || x.c.url;
+      return '<button class="cplrevcard" onclick="cplRevSet(\'' + x.best.hex + '\')">'
+        + '<img src="' + escA(src) + '" alt="" loading="lazy">'
+        + '<span class="cplrevbody" style="display:block"><b>' + esc(x.c.title || '') + '</b><small>' + esc(x.c.sub || '') + '</small>'
+        + '<span class="cplrevmatch"><span style="background:' + target + '"></span><span style="background:' + x.best.hex + '"></span>'
+        + '<em>一番近い色 ' + esc(x.best.hex.toUpperCase()) + '<br>色差' + Math.round(x.d) + '　面積' + (x.best.ratio || 0) + '%</em></span>'
+        + '<span class="cplministrip">' + x.c.cols.map(col=>'<i style="background:' + col.hex + ';flex:' + Math.max(col.ratio || 1, 0.5) + '"></i>').join('') + '</span>'
+        + '</span></button>';
+    }).join('') + '</div>';
+  return h + '</div>';
+}
+function cplRevQueue(){
+  const ix = cplRevLoad(); const q = [];
+  matList().filter(m=>(m.tags||[]).indexOf('色') < 0).forEach(m=>{
+    const url = m.img && m.img.url ? String(m.img.url) : '';
+    if(url && !ix[url]) q.push({ url:url, title:m.title || '資料の写真', sub:'資料' });
+  });
+  try{
+    (DB.artists || []).forEach(a=>{ worksOf(a).forEach(w=>{
+      const url = w.img && w.img.url ? String(w.img.url) : '';
+      if(url && !ix[url] && q.length < 3000) q.push({ url:url, title:(w.caption || '').slice(0,60), sub:dispName(a) });
+    }); });
+  }catch(e){}
+  return q;
+}
+function cplRevIndexKick(){
+  if(cplRevBusy) return;
+  const q = cplRevQueue(); if(!q.length) return;
+  cplRevBusy = true;
+  const batch = q.slice(0, 3); let done = 0;
+  const finish = ()=>{ if(++done < batch.length) return;
+    cplRevBusy = false; cplRevSave();
+    const el = $('cplReverseSec');
+    if(el && CPL.mode === 'photo'){ el.outerHTML = cplReverseHTML(); setTimeout(cplRevIndexKick, 1200); } };
+  batch.forEach(item=>{
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = ()=>{ try{
+        const cols = cplExtractColors(im, { mainOnly:true });
+        cplRevLoad()[item.url] = { url:item.url, title:item.title, sub:item.sub,
+          cols: cols.map(c=>({ hex:c.hex, ratio:c.ratio })), at: Date.now() };
+      }catch(e){ cplRevLoad()[item.url] = { fail:1, at: Date.now() }; }
+      finish(); };
+    im.onerror = ()=>{ cplRevLoad()[item.url] = { fail:1, at: Date.now() }; finish(); };
+    im.src = directThumbUrlFromUrl(item.url, 400) || item.url;
+  });
+}
 function cplPhotoSavePalette(){
   const p = CPL.photo; if(!p || !p.cols.length || p.savedPal) return;
-  CPL.saved.unshift({ title: '写真の配色', base: '', cols: p.cols.map(c => c.hex), ratios: p.cols.map(c => c.ratio), mark: 0 });
+  CPL.saved.unshift({ title: '写真の配色', base: '', cols: p.cols.map(c => c.hex), ratios: p.cols.map(c => c.ratio), fullCols: (p.full || []).map(c => c.hex), fullRatios: (p.full || []).map(c => c.ratio), mark: 0 });
   if(CPL.saved.length > 30) CPL.saved = CPL.saved.slice(0, 30);
   try{ localStorage.setItem('zukan.cpl.saved', JSON.stringify(CPL.saved)); }catch(e){}
   p.savedPal = true;
@@ -28323,13 +28556,16 @@ function cplPhotoSaveMaterial(){
     img: { url: p.dataUrl },
     title: '',
     memo: '写真の配色 ' + p.cols.map(c => c.hex.toUpperCase() + ' ' + c.ratio + '%').join(' / ')
-      + ((p.adj || []).length ? '。隣り合う色: ' + p.adj.slice(0, 4).map(q => cplNbName(p.cols[q.a].hex, p.cols[q.b].hex) + '×' + cplNbName(p.cols[q.b].hex, p.cols[q.a].hex) + ' ' + q.share + '%').join(' / ') : ''),
+      + ((p.adj || []).length ? '。隣り合う色: ' + p.adj.slice(0, 5).map(q => cplNbName(p.cols[q.a].hex, p.cols[q.b].hex) + '×' + cplNbName(p.cols[q.b].hex, p.cols[q.a].hex) + ' ' + q.share + '%').join(' / ') : ''),
+    palette: { cols: p.cols.map(c => c.hex), ratios: p.cols.map(c => c.ratio),
+      fullCols: (p.full || []).map(c => c.hex), fullRatios: (p.full || []).map(c => c.ratio),
+      adj: (p.adj || []).slice(0, 5) },
     tags: ['色'],
     at: new Date(base + 9*3600*1000).toISOString().replace('Z', '+09:00')
   });
   matAddsSave();
   p.savedMat = true;
-  toast('色の写真に登録しました。サーバーへ送信します', 2600);
+  toast('参考写真に登録しました。サーバーへ送信します', 2600);
   renderColors();
   flushArtistRequests().then(()=>{
     if(matPendingCount() === 0) toast('サーバーに保存しました', 2200);
@@ -28342,7 +28578,7 @@ function cplSavedHTML(){
     '<div class="cplpal"><div class="cplpalhead"><span class="cplpaltitle">' + esc(p.title) + '</span>'
     + '<span style="font-size:12px;color:var(--mut)">' + esc(p.base || '') + '</span><span class="topsp"></span>'
     + '<button class="cplmini" onclick="cplDeleteSaved(' + i + ')">消す</button></div>'
-    + (p.ratios ? '<div class="cplphotostrip">' + p.cols.map((c, ci) => '<button style="background:' + c + ';flex:' + Math.max(p.ratios[ci] || 4, 4) + '" aria-label="' + escA(c) + '" onclick="cplPick(\'' + c + '\',\'\')"></button>').join('') + '</div>' : cplStripHTML(p.cols, p.mark)) + '</div>').join('');
+    + (p.ratios ? '<div class="cplphotostrip">' + p.cols.map((c, ci) => '<button style="background:' + c + ';flex:' + (p.ratios[ci] || 1) + '" aria-label="' + escA(c) + '" onclick="cplPick(\'' + c + '\',\'\')"></button>').join('') + '</div>' + (p.fullCols && p.fullCols.length ? '<div class="cplministrip" style="height:16px;margin-top:4px">' + p.fullCols.map((c, ci) => '<i style="background:' + c + ';flex:' + ((p.fullRatios || [])[ci] || 1) + '"></i>').join('') + '</div>' : '') : cplStripHTML(p.cols, p.mark)) + '</div>').join('');
 }
 
 /* v5.82.327: ☆はお気に入りの場所（彼の指示 2026-12-21 20:53
@@ -28411,7 +28647,7 @@ function renderColors(){
     const src = directThumbUrlFromUrl(url, MAT_TW[MAT.mode] || 600) || url;
     const rr = ratioOf(url);
     h += '<div class="mtcard"' + (rr? ' style="--r:' + rr + '"': '') + '>' + (url? '<img src="' + escA(src) + '" alt="" loading="lazy" onclick="matZoom(' + i + ')" ondblclick="matZoomMemo(' + i + ')" onload="matRatio(this)">': '')
-      + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
+      + videoThumbBadgeHTML(m) + (m._pending? '<div class="mtpend">取り込み待ち</div>': '')
       + '</div>';
   });
   h += '<div class="mtgrow"></div></div>';
@@ -28420,6 +28656,7 @@ function renderColors(){
   v.innerHTML = h;
   mtJustifyAll(v);
   cplDrawDisc(); cplDiscArm();
+  if(CPL.mode === 'photo') setTimeout(cplRevIndexKick, 600);
 }
 let RATIO_CACHE = null, ratioSaveTimer = null;
 function ratioCache(){ if(RATIO_CACHE) return RATIO_CACHE; try{ RATIO_CACHE = JSON.parse(storeGet('zukan.ratios') || '{}'); }catch(e){ RATIO_CACHE = {}; } if(!RATIO_CACHE || typeof RATIO_CACHE !== 'object') RATIO_CACHE = {}; return RATIO_CACHE; }
@@ -29726,7 +29963,7 @@ if(ew.length){
 const picks = []; const seenA = {};
 ew.forEach(c=>{ if(picks.length<3 && !seenA[c.a.id]){ seenA[c.a.id]=1; picks.push(c); } });
 if(picks.length<3) ew.forEach(c=>{ if(picks.length<3 && picks.indexOf(c)<0) picks.push(c); });
-html += '<div class="tlstrip">'+picks.map(c=>{ stripWiring.push(c.w); return '<button class="tlthumb" aria-label="'+escA(c.w.caption||'')+'" onclick="openEraWork(\''+escA(c.a.id)+'\', '+c.wi+')">'+imgHTML(c.w, IMG_SIZE.thumb)+hiresBadgeHTML(c.w, true)+'</button>'; }).join('')+'</div>';
+html += '<div class="tlstrip">'+picks.map(c=>{ stripWiring.push(c.w); return '<button class="tlthumb" aria-label="'+escA(c.w.caption||'')+'" onclick="openEraWork(\''+escA(c.a.id)+'\', '+c.wi+')">'+imgHTML(c.w, IMG_SIZE.thumb)+hiresBadgeHTML(c.w, true)+videoThumbBadgeHTML(c.w)+'</button>'; }).join('')+'</div>';
 }
 html += '<div style="margin-top:10px;"><button class="linkbtn" onclick="openEra('+i+')">詳しく見る ›</button></div>';
 html += '</div>';
@@ -30982,7 +31219,7 @@ function renderEra(){
   const gal = ew.filter(c => c !== hero && !tlSameWorkAsPhoto(e, c.w));
   if(gal.length){
     html += '<h3 class="subhead">この時代の作品（図鑑から）</h3><div class="gallery">'
-      + gal.map(c=>{ wiring.push(c.w); return '<figure class="work"><div class="ph" onclick="openEraWork(\''+escA(c.a.id)+'\', '+c.wi+')">'+imgHTML(c.w, IMG_SIZE.thumb)+hiresBadgeHTML(c.w)+'</div><figcaption><div class="sub">'+esc(dispName(c.a))+'（'+c.y+'年）</div><div class="sub">'+esc(c.w.caption||'')+'</div></figcaption></figure>'; }).join('')
+      + gal.map(c=>{ wiring.push(c.w); return '<figure class="work"><div class="ph" onclick="openEraWork(\''+escA(c.a.id)+'\', '+c.wi+')">'+imgHTML(c.w, IMG_SIZE.thumb)+hiresBadgeHTML(c.w)+videoThumbBadgeHTML(c.w)+'</div><figcaption><div class="sub">'+esc(dispName(c.a))+'（'+c.y+'年）</div><div class="sub">'+esc(c.w.caption||'')+'</div></figcaption></figure>'; }).join('')
       + '</div>';
   }
   html += '</div>';
@@ -33342,7 +33579,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.348'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.349'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
