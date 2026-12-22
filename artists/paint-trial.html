@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>絵の具試作 — 制作判断と評価の循環</title>
+<title>絵の具試作 — AIの制作を観察する</title>
 <style>
 :root{--bg:#241610;--card:#4a3421;--line:#6b4e2e;--text:#e9dcc2;--muted:#b8a888;--fab:#b08d57;--fabink:#241610}
 *{box-sizing:border-box}body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--text);font:16px/1.55 sans-serif;-webkit-text-size-adjust:100%}
@@ -14,7 +14,7 @@ h1{font-size:19px;letter-spacing:.12em;margin:6px 0 2px}
 .stage.on{color:var(--fabink);background:var(--fab);border-color:var(--fab);font-weight:700}
 .stage .n{opacity:.75;font-size:11.5px;margin-left:5px}
 .cvwrap{border-radius:14px;overflow:hidden;background:#100d0a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-canvas{display:block;width:100%;aspect-ratio:352/440;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;aspect-ratio:352/440;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .status{display:flex;align-items:baseline;gap:10px;margin:10px 2px 0;font-size:13.5px}
 .status b{font-size:15px}.status span{color:var(--muted)}.status .sp{flex:1}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;align-items:center}
@@ -31,7 +31,7 @@ a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9
 .note{font-size:12.5px;color:var(--muted);margin:16px 2px 0}
 </style></head><body><div class="wrap">
 <p style="margin:0 0 6px"><a href="./" style="color:var(--muted);font-size:14px">‹ 資料へ戻る</a></p><h1>絵の具試作</h1>
-<p class="sub" id="subTitle">壺とりんごの制作過程 ・ 一筆ずつ再生、途中から指で分岐</p>
+<p class="sub" id="subTitle">壺とりんごの制作過程 ・ 一筆ずつ再生して観察</p>
 <div class="row" id="motifs" style="margin-top:0"></div>
 <div class="stages" id="stages"></div>
 <div class="cvwrap"><canvas id="cv" width="352" height="440"></canvas></div>
@@ -39,20 +39,7 @@ a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9
 <div class="scrub"><input type="range" id="scrub" min="0" max="0" value="0" step="1"></div>
 <div class="row">
   <button id="play">▶ 再生</button><button id="back">◀ 一筆</button><button id="fwd">一筆 ▶</button>
-  <button id="restart">最初から</button><button id="restore" style="display:none">元の手順に戻す</button>
-</div>
-<div class="colors" id="colors"></div>
-<div class="row" id="tools"></div>
-<div class="row" id="shapes" style="display:none"></div>
-<div class="group"><h3>道具の調整</h3>
-  <div class="slider"><span>量</span><input type="range" id="tAmount" min="10" max="200" value="100"><output id="tAmountV"></output></div>
-  <div class="slider"><span>粘度</span><input type="range" id="tVisc" min="0" max="100" value="40"><output id="tViscV"></output></div>
-  <div class="slider"><span>圧</span><input type="range" id="tPress" min="0" max="100" value="70"><output id="tPressV"></output></div>
-  <div class="slider"><span>爪間隔</span><input type="range" id="tSpacing" min="5" max="16" value="9"><output id="tSpacingV"></output></div>
-  <div class="slider"><span>型の大きさ</span><input type="range" id="tSize" min="16" max="64" value="36"><output id="tSizeV"></output></div>
-  <div class="slider"><span>型の回転</span><input type="range" id="tRot" min="-90" max="90" value="0"><output id="tRotV"></output></div>
-  <div class="slider"><span>画面の傾き</span><input type="range" id="tTilt" min="-35" max="35" value="0"><output id="tTiltV"></output></div>
-  <div class="row"><button id="refill">絵の具を足す</button><span id="heldState" style="color:var(--muted);font-size:13px"></span></div>
+  <button id="restart">最初から</button>
 </div>
 <div class="group"><h3>見え方</h3>
   <div class="slider"><span>光の角度</span><input type="range" id="light" min="-80" max="80" value="-52"><output id="lightV"></output></div>
@@ -167,10 +154,9 @@ function startProcedure(nextMotif) {
     ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 地、下描き、面、明暗、スフマート、グレーズ'
     : motif === 'contemporary'
     ? '現代絵画 ・ お気に入り作家の原理、地と色面、見て直す循環'
-    : '壺とりんごの制作過程 ・ 一筆ずつ再生、途中から指で分岐';
+    : '壺とりんごの制作過程 ・ 一筆ずつ再生して観察';
   document.querySelectorAll('#motifs button').forEach(b => b.classList.toggle('on', b.dataset.motif === motif));
   playing = false; syncPlay(); branchCount = 0; savedOriginal = null;
-  document.getElementById('restore').style.display = 'none';
   checkpoints.clear(); p = newPainting(); checkpoints.set(0, snapshot()); pos = 0;
   const t0 = performance.now();
   (function precompute() {
@@ -182,7 +168,7 @@ function startProcedure(nextMotif) {
   if (pos % 40 < 8 || pos >= events.length) render();
   if (pos < events.length) { document.getElementById('note').textContent = '事前計算中… ' + pos + ' / ' + events.length + '筆'; setTimeout(precompute, 0); }
   else {
-    document.getElementById('note').textContent = '事前計算 ' + ((performance.now() - t0) / 1000).toFixed(1) + '秒。再生で一筆ずつ辿れる。途中で止めてキャンバスを指で描くと、そこから分岐する。元の手順は「元の手順に戻す」で戻れる。';
+    document.getElementById('note').textContent = '事前計算 ' + ((performance.now() - t0) / 1000).toFixed(1) + '秒。再生で一筆ずつ辿れる。再生・一筆送り・段階ジャンプで制作を観察できる。';
     seek(0);
   }
   })();
@@ -237,15 +223,6 @@ for (const [id, dir] of [['back', -1], ['fwd', 1]]) {
 }
 document.addEventListener('dblclick', (e) => e.preventDefault());
 document.getElementById('restart').onclick = () => { playing = false; syncPlay(); seek(0); };
-document.getElementById('restore').onclick = () => {
-  if (!savedOriginal) return;
-  playing = false; syncPlay();
-  events = savedOriginal.events; const backTo = savedOriginal.pos;
-  savedOriginal = null; branchCount = 0;
-  document.getElementById('restore').style.display = 'none';
-  // checkpoints past the branch point were dropped; seek recomputes forward
-  seek(Math.min(backTo, events.length));
-};
 document.getElementById('scrub').addEventListener('input', (e) => { playing = false; syncPlay(); seek(+e.target.value); });
 document.getElementById('light').addEventListener('input', render);
 document.getElementById('impasto').addEventListener('input', render);
@@ -253,190 +230,23 @@ document.getElementById('impasto').addEventListener('input', render);
 let preset = null, abOn = false;
 try { preset = JSON.parse(localStorage.getItem('opa.preset') || 'null'); } catch (e) {}
 document.getElementById('presetSave').onclick = () => {
-  preset = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value, tools: toolParams() };
+  preset = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value };
   try { localStorage.setItem('opa.preset', JSON.stringify(preset)); } catch (e) {}
   document.getElementById('abState').textContent = '保存した（光' + preset.light + '°・厚み' + (preset.impasto / 100).toFixed(2) + '）';
 };
 document.getElementById('ab').onclick = () => {
   if (!preset) { document.getElementById('abState').textContent = '先に調整を保存してね'; return; }
   abOn = !abOn;
-  const cur = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value, tools: toolParams() };
+  const cur = { light: +document.getElementById('light').value, impasto: +document.getElementById('impasto').value };
   if (abOn) { document.getElementById('ab').dataset.cur = JSON.stringify(cur);
     document.getElementById('light').value = preset.light; document.getElementById('impasto').value = preset.impasto;
-    if (preset.tools) applyToolParams(preset.tools);
+    
     document.getElementById('abState').textContent = '保存した調整';
   } else { const c = JSON.parse(document.getElementById('ab').dataset.cur || '{}');
-    if (c.light != null) { document.getElementById('light').value = c.light; document.getElementById('impasto').value = c.impasto; if (c.tools) applyToolParams(c.tools); }
+    if (c.light != null) { document.getElementById('light').value = c.light; document.getElementById('impasto').value = c.impasto; }
     document.getElementById('abState').textContent = '今の調整';
   }
   render();
 };
-// finger drawing (branch) with continuous API
-const COLORS = [
-  ['アイボリー', [['titanium_white', 3], ['yellow_ochre', 0.6]], '#fff6dd'],
-  ['群青', 'ultramarine', '#2d2b51'],
-  ['ベネチアンレッド', 'venetian_red', '#853126'],
-  ['バーントアンバー', 'burnt_umber', '#3e3838'],
-  ['イエローオーカー', 'yellow_ochre', '#c9962f'],
-  ['オリーブ', [['sap_green', 2], ['yellow_ochre', 1]], '#5c5a35'],
-];
-const TOOLS = [['丸筆', 'round', 22], ['平筆', 'flat', 30], ['ハケ', 'fan', 44],
-  ['ナイフ・置く', 'knife-lay', 30], ['ナイフ・掻く', 'knife-scrape', 28], ['ナイフ・縁', 'knife-edge', 6],
-  ['垂らし込み', 'drip', 0], ['フォーク', 'fork', 0], ['型紙', 'stencil', 0],
-  ['テレピン弾き', 'turpentine', 0], ['ぐしゃぐしゃ', 'mash', 0]];
-const SHAPES = [['菱形', 'diamond'], ['葉', 'leaf'], ['星', 'star'], ['アーチ', 'arch'], ['丸', 'circle']];
-let selShape = 'diamond';
-const shapesEl = document.getElementById('shapes');
-SHAPES.forEach(([label, id]) => {
-  const b = document.createElement('button');
-  b.textContent = label; b.className = id === selShape ? 'on' : '';
-  b.onclick = () => { selShape = id; shapesEl.querySelectorAll('button').forEach((el, j) => el.classList.toggle('on', SHAPES[j][1] === id)); };
-  shapesEl.appendChild(b);
-});
-function applyToolParams(q) {
-  document.getElementById('tAmount').value = q.amount * 100;
-  document.getElementById('tVisc').value = q.viscosity * 100;
-  document.getElementById('tPress').value = q.pressure * 100;
-  document.getElementById('tSpacing').value = q.spacing;
-  document.getElementById('tSize').value = q.size;
-  document.getElementById('tRot').value = q.rotation;
-  document.getElementById('tTilt').value = q.tilt;
-  syncToolLabels();
-}
-function toolParams() {
-  const g = id => +document.getElementById(id).value;
-  return { amount: g('tAmount') / 100, viscosity: g('tVisc') / 100, pressure: g('tPress') / 100,
-    spacing: g('tSpacing'), size: g('tSize'), rotation: g('tRot'), tilt: g('tTilt') };
-}
-function syncToolLabels() {
-  const q = toolParams();
-  document.getElementById('tAmountV').textContent = q.amount.toFixed(2);
-  document.getElementById('tViscV').textContent = q.viscosity.toFixed(2);
-  document.getElementById('tPressV').textContent = q.pressure.toFixed(2);
-  document.getElementById('tSpacingV').textContent = q.spacing;
-  document.getElementById('tSizeV').textContent = q.size;
-  document.getElementById('tRotV').textContent = q.rotation + '°';
-  document.getElementById('tTiltV').textContent = q.tilt + '°';
-  if (p) document.getElementById('heldState').textContent =
-    '道具の含み ナイフ' + Math.round(p.toolPaint.knife.amt) + '・型紙' + Math.round(p.toolPaint.stencil.amt);
-}
-['tAmount','tVisc','tPress','tSpacing','tSize','tRot','tTilt'].forEach(id =>
-  document.getElementById(id).addEventListener('input', syncToolLabels));
-document.getElementById('refill').onclick = () => {
-  const q = toolParams();
-  if (selTool[1].startsWith('knife')) p._loadTool('knife', 4200 * q.amount, selColor[1]);
-  else if (selTool[1] === 'stencil') p._loadTool('stencil', 2400 * q.amount, selColor[1]);
-  syncToolLabels();
-};
-let selColor = COLORS[1], selTool = TOOLS[0];
-const colorsEl = document.getElementById('colors');
-COLORS.forEach((c, i) => {
-  const b = document.createElement('button');
-  b.className = 'color' + (c === selColor ? ' on' : ''); b.style.background = c[2]; b.title = c[0];
-  b.onclick = () => { selColor = c; colorsEl.querySelectorAll('.color').forEach((el, j) => el.classList.toggle('on', j === i)); };
-  colorsEl.appendChild(b);
-});
-const toolsEl = document.getElementById('tools');
-TOOLS.forEach((t, i) => {
-  const b = document.createElement('button');
-  b.textContent = t[0]; b.className = t === selTool ? 'on' : '';
-  b.onclick = () => { selTool = t; toolsEl.querySelectorAll('button').forEach((el, j) => el.classList.toggle('on', j === i));
-    shapesEl.style.display = t[1] === 'stencil' ? '' : 'none'; syncToolLabels(); };
-  toolsEl.appendChild(b);
-});
-let drawing = false, lastPt = null, gestureSpecs = null, lastStamp = null;
-function canvasPt(e) {
-  const r = cv.getBoundingClientRect();
-  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height,
-    e.pressure && e.pressure > 0 ? Math.min(1, e.pressure * 1.4) : undefined].filter(v => v !== undefined);
-}
-function isSpecial() { return !['round', 'flat', 'fan'].includes(selTool[1]); }
-function specialSpec(pt, prev) {
-  const q = toolParams(), kind = selTool[1];
-  if (kind.startsWith('knife')) {
-    const mode = kind.split('-')[1];
-    return { tool: 'knife', mode, points: [prev.slice(0, 2), pt.slice(0, 2)],
-      width: mode === 'edge' ? 6 : 28, pressure: q.pressure, depth: 1.7 * q.amount, thickness: 0.9 * q.amount,
-      load: gestureSpecs.length === 0 && mode !== 'scrape' ? 4200 * q.amount : 0, color: selColor[1] };
-  }
-  if (kind === 'fork') return { tool: 'fork', points: [prev.slice(0, 2), pt.slice(0, 2)],
-    tines: 4, spacing: q.spacing, pressure: q.pressure, depth: 1.3 * q.amount };
-  if (kind === 'drip') return { tool: 'drip', at: pt.slice(0, 2), amount: 260 * q.amount,
-    viscosity: q.viscosity, tilt: q.tilt, color: selColor[1] };
-  if (kind === 'stencil') return { tool: 'stencil', shape: selShape, at: pt.slice(0, 2), size: q.size,
-    rotation: q.rotation, bleed: 0.5, pressure: q.pressure, thickness: 0.45 * q.amount,
-    load: gestureSpecs.length === 0 ? 2400 * q.amount : 0, color: selColor[1] };
-  if (kind === 'turpentine') return { tool: 'turpentine', at: pt.slice(0, 2), direction: 68,
-    spread: 30, distance: 105, amount: 1.1 * q.amount, tilt: q.tilt };
-  if (kind === 'mash') return { tool: 'mash', at: pt.slice(0, 2), radius: 40 * q.amount,
-    strength: q.pressure, twist: 0.8, seedOffset: Math.floor(Math.random() * 1000) };
-  return null;
-}
-function applySpecial(pt, prev) {
-  const spec = specialSpec(pt, prev || pt);
-  if (!spec) return;
-  const t = performance.now();
-  p.applyTool(spec);
-  gestureSpecs.push(spec);
-  document.getElementById('stMs').textContent = '計算 ' + (performance.now() - t).toFixed(1) + 'ms';
-  syncToolLabels(); render();
-}
-cv.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); playing = false; syncPlay();
-  if (pos < events.length) {
-    if (!savedOriginal) savedOriginal = { events: events.slice(), pos };
-    document.getElementById('restore').style.display = '';
-    events = events.slice(0, pos);
-    for (const k of [...checkpoints.keys()]) if (k > pos) checkpoints.delete(k);
-    branchCount++;
-  }
-  drawing = true; lastPt = canvasPt(e); gestureSpecs = []; lastStamp = lastPt;
-  if (isSpecial()) {
-    if (['drip', 'stencil', 'turpentine', 'mash'].includes(selTool[1])) applySpecial(lastPt, lastPt);
-  } else {
-    p.beginStroke({ color: selColor[1], brush: selTool[1], size: selTool[2], load: 1.05, expectedLength: 260 });
-    p.moveStroke([lastPt]);
-  }
-  cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove', (e) => {
-  if (!drawing) return;
-  const pt = canvasPt(e);
-  if (Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) < 2) return;
-  if (isSpecial()) {
-    const kind = selTool[1];
-    if (kind === 'stencil') {
-      if (Math.hypot(pt[0] - lastStamp[0], pt[1] - lastStamp[1]) >= toolParams().size * 1.15) {
-        applySpecial(pt, pt); lastStamp = pt;
-      }
-    } else if (kind.startsWith('knife') || kind === 'fork') {
-      if (Math.hypot(pt[0] - lastPt[0], pt[1] - lastPt[1]) >= 7) { applySpecial(pt, lastPt); lastPt = pt; }
-      return;
-    }
-    lastPt = pt; return;
-  }
-  const t = performance.now();
-  p.moveStroke([pt]);
-  document.getElementById('stMs').textContent = '計算 ' + (performance.now() - t).toFixed(1) + 'ms';
-  lastPt = pt; render();
-});
-function endDraw(e) {
-  if (!drawing) return; drawing = false;
-  if (isSpecial()) {
-    if (gestureSpecs && gestureSpecs.length) {
-      events.push({ stage: 'branch', specs: gestureSpecs }); pos = events.length;
-    }
-  } else {
-    p.endStroke();
-    const rec = p.log[p.log.length - 1];
-    events.push({ stage: 'branch', spec: rec }); pos = events.length;
-  }
-  gestureSpecs = null;
-  if (pos % CK_EVERY === 0) checkpoints.set(pos, snapshot());
-  syncToolLabels(); render();
-}
-cv.addEventListener('pointerup', endDraw);
-cv.addEventListener('pointercancel', endDraw);
-syncToolLabels();
 </script>
 </body></html>
