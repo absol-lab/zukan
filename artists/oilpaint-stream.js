@@ -4,6 +4,9 @@
  * Modifications (2026-12-22, Arcanum paint trial): continuous begin/move/end stroke API
  * retaining bristle load / pickup colour / residue while a stroke is drawn incrementally;
  * path-step option and dirty-rect rendering carried over from the speed trial.
+ * Special techniques (2026-12-22): palette knife lay/scrape/edge, drip,
+ * fork grooves, stencil dabbing, turpentine flick — all volume-accounted
+ * (canvas + paint held on tools - palette input is conserved).
  *
  * oilpaint.js — a small physical-ish oil paint simulator for <canvas>.
  *
@@ -202,6 +205,13 @@
       this.Gl = new Float32Array(N);  // gloss of the top paint (0 = matte .. ~1.5 = knife-smooth / glaze)
       this.Tn = new Float32Array(N);  // fine irregular tooth of the surface (0..1), for broken colour
       this.residue = new Map();       // dirty brushes: brush type + size bucket -> colours left in it
+      this.UR = new Float32Array(N); this.UG = new Float32Array(N); this.UB = new Float32Array(N);
+      this.UA = new Float32Array(N);  // underlayer captured before each stroke/tool, revealed by scraping
+      this.toolPaint = { knife: { amt: 0, col: [0.5,0.5,0.5] }, fork: { amt: 0, col: [0.5,0.5,0.5] },
+        drip: { amt: 0, col: [0.5,0.5,0.5] }, stencil: { amt: 0, col: [0.5,0.5,0.5] },
+        turpentine: { amt: 0, col: [0.5,0.5,0.5] }, mash: { amt: 0, col: [0.5,0.5,0.5] } };
+      this.paletteIn = 0;             // paint volume taken from the palette by tools
+      this.lastToolStats = null;
       this.dirty = opts.dirty == null ? 1 : opts.dirty;
       this.seed = opts.seed == null ? 7 : opts.seed;
       this.groundColor = parseColor(opts.ground || '#e9e2d3');
@@ -238,6 +248,7 @@
           this.gH[i] = clamp(v, 0, 1);
           this.Tn[i] = clamp(0.5 + (noise3(x * tf, y * tf) - 0.5) * 1.6 + (noise3(x * tf * 2.7 + 50, y * tf * 2.7) - 0.5) * 0.7, 0, 1);
           this.R[i] = g[0]; this.G[i] = g[1]; this.B[i] = g[2];
+          this.UR[i] = g[0]; this.UG[i] = g[1]; this.UB[i] = g[2];
         }
       }
     }
@@ -246,7 +257,7 @@
     dry() { this.W.fill(0); this.log.push({ dry: 1 }); }
 
     /** The painter cleans all brushes (and the knife): no residue of earlier colours. */
-    wipe() { this.residue.clear(); this.log.push({ wipe: 1 }); }
+    wipe() { this.residue.clear(); for (const k in this.toolPaint) this.toolPaint[k].amt = 0; this.log.push({ wipe: 1 }); }
 
     /**
      * stroke(spec)
@@ -273,6 +284,7 @@
      *  scumble: true = drag broken, mostly opaque paint over the peaks of the surface only
      */
     stroke(spec) {
+      if (spec && spec.tool) return this.applyTool(spec);
       const ctx = this._setupStroke(spec, null);
       if (!ctx) return;
       if (ctx.soft) { ctx.runSoft(); return; }
@@ -690,6 +702,7 @@
               let cover = opacity * dC / (dC + 0.5 * (wetNow < 0.7 ? wetNow : 0.7) + 0.14 * (1 - expNeg(2 * dryA)) + 1e-4);
               if (scumble) cover *= 0.85;
               const cur = cur3; cur[0] = R[i]; cur[1] = G[i]; cur[2] = B[i];
+              const _oR = R[i], _oG = G[i], _oB = B[i];
               if (glazeK > 0) {
                 // transparent paint: a coloured film that filters what is below, thicker (darker)
                 // where it pools in the grooves and the weave; opaque pigment in it still veils
@@ -700,6 +713,8 @@
               } else mixInto(cur, ec, cover);
               R[i] = cur[0]; G[i] = cur[1]; B[i] = cur[2];
               const add = dep * (opacity < 0.999 ? 0.35 + 0.65 * opacity : 1);
+              if (add > 0.15 && a > 0.08) { const uf = Math.min(1, add * 1.6);
+                this.UR[i] += (_oR - this.UR[i]) * uf; this.UG[i] += (_oG - this.UG[i]) * uf; this.UB[i] += (_oB - this.UB[i]) * uf; this.UA[i] = a; }
               A[i] = a + add; W[i] = wetNow + add;
               // relief: fine bristle grooves along the stroke, ridges at its edges, blob and lift-off
               const tv = gAmp * 0.55 * br.gv * gmod * (1.4 - 0.5 * Math.min(1, full)) + tvx;
@@ -966,6 +981,567 @@
       }
     }
 
+    // ------------------------------------------------- special techniques
+    // Knife / drip / fork / stencil / turpentine flick. Paint volume is
+    // thickness x pixels (sum of A). Every technique accounts for it:
+    // palette paint enters through _loadTool (counted in paletteIn), paint
+    // removed from the canvas is held on the tool (toolPaint) or redeposited,
+    // so canvas + held - paletteIn is conserved up to float error.
+    totalPaint() { let s = 0; for (let i = 0; i < this.A.length; i++) s += this.A[i]; return s; }
+    wetPaint() { let s = 0; for (let i = 0; i < this.W.length; i++) s += this.W[i]; return s; }
+    heldPaint() { let s = 0; for (const k in this.toolPaint) s += this.toolPaint[k].amt; return s; }
+
+    _captureUnder() {
+      this.UR.set(this.R); this.UG.set(this.G); this.UB.set(this.B); this.UA.set(this.A);
+    }
+    _hold(tool, amt, col) {
+      if (amt <= 0) return;
+      const t = this.toolPaint[tool] || (this.toolPaint[tool] = { amt: 0, col: [0.5, 0.5, 0.5] });
+      const f = amt / (t.amt + amt);
+      for (let k = 0; k < 3; k++) t.col[k] += (col[k] - t.col[k]) * f;
+      t.amt += amt;
+    }
+    _loadTool(tool, amt, colorSpec) {
+      if (!amt || amt <= 0) return 0;
+      const col = parseColor(colorSpec);
+      this._hold(tool, amt, col);
+      this.paletteIn += amt;
+      return amt;
+    }
+    // deposit amt thickness of col at pixel i; coverK scales hiding
+    _depositPx(i, amt, col, gloss, relief, coverK) {
+      if (amt <= 0) return 0;
+      const cover = 1 - Math.exp(-amt * (coverK == null ? 2.2 : coverK));
+      if (amt > 0.18 && this.A[i] > 0.08) { const uf = Math.min(1, amt * 1.4);
+        this.UR[i] += (this.R[i] - this.UR[i]) * uf; this.UG[i] += (this.G[i] - this.UG[i]) * uf; this.UB[i] += (this.B[i] - this.UB[i]) * uf; this.UA[i] = this.A[i]; }
+      const cur = [this.R[i], this.G[i], this.B[i]];
+      mixInto(cur, col, cover);
+      this.R[i] = cur[0]; this.G[i] = cur[1]; this.B[i] = cur[2];
+      this.A[i] += amt; this.W[i] += amt;
+      const tk = Math.min(1, cover * 1.7);
+      if (gloss != null) this.Gl[i] += (gloss - this.Gl[i]) * tk;
+      if (relief != null) this.T[i] += (relief - this.T[i]) * tk;
+      return amt;
+    }
+    // remove amt thickness at pixel i, revealing the captured underlayer.
+    // wetOnly caps removal at the wet film (dry paint resists the knife).
+    _removePx(i, amt, wetOnly) {
+      const a = this.A[i];
+      if (a <= 0 || amt <= 0) return 0;
+      let cap = a;
+      if (wetOnly) cap = Math.min(a, this.W[i] * 0.97 + a * 0.04);
+      const rm = Math.min(amt, cap);
+      if (rm <= 0) return 0;
+      const f = clamp(rm / a * 1.25, 0, 1);
+      const cur = [this.R[i], this.G[i], this.B[i]];
+      mixInto(cur, [this.UR[i], this.UG[i], this.UB[i]], f);
+      this.R[i] = cur[0]; this.G[i] = cur[1]; this.B[i] = cur[2];
+      const wetFrac = a > 0 ? this.W[i] / a : 0;
+      this.A[i] = a - rm;
+      this.W[i] = Math.max(0, this.W[i] - rm * Math.max(wetFrac, wetOnly ? 1 : wetFrac));
+      this.T[i] += (-0.25 - this.T[i]) * Math.min(1, f);
+      return rm;
+    }
+    // rasterise a thick segment into cells {i, u (signed dist to centreline), t}
+    _segmentCells(x0, y0, x1, y1, halfW) {
+      const cells = new Map();
+      const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+      const tx = dx / len, ty = dy / len, nx = -ty, ny = tx;
+      const steps = Math.max(1, Math.ceil(len));
+      for (let s = 0; s <= steps; s++) {
+        const cx = x0 + dx * s / steps, cy = y0 + dy * s / steps;
+        const rad = Math.ceil(halfW + 1);
+        for (let yy = Math.floor(cy - rad); yy <= cy + rad; yy++) {
+          if (yy < 0 || yy >= this.h) continue;
+          for (let xx = Math.floor(cx - rad); xx <= cx + rad; xx++) {
+            if (xx < 0 || xx >= this.w) continue;
+            const px = xx + 0.5 - cx, py = yy + 0.5 - cy;
+            const u = px * nx + py * ny, along = px * tx + py * ty;
+            if (Math.abs(u) > halfW + 0.5 || Math.abs(along) > 1.2) continue;
+            const i = yy * this.w + xx;
+            const prev = cells.get(i);
+            if (!prev || Math.abs(u) < Math.abs(prev.u)) cells.set(i, { i, u, t: s / steps });
+          }
+        }
+      }
+      return [...cells.values()];
+    }
+    _pathSegments(points) {
+      const segs = [];
+      for (let k = 0; k + 1 < points.length; k++) segs.push([points[k], points[k + 1]]);
+      if (!segs.length && points.length) segs.push([points[0], points[0]]);
+      return segs;
+    }
+
+    applyTool(spec) {
+      const s = { ...spec };
+      this.log.push(s);
+      const rng = mulberry32(hash2(this.seed, this.strokeIndex++));
+      let stats;
+      if (s.tool === 'knife') stats = this._knife(s, rng);
+      else if (s.tool === 'fork') stats = this._fork(s, rng);
+      else if (s.tool === 'drip') stats = this._drip(s, rng);
+      else if (s.tool === 'stencil') stats = this._stencil(s, rng);
+      else if (s.tool === 'turpentine') stats = this._turpentine(s, rng);
+      else if (s.tool === 'mash') stats = this._mash(s, rng);
+      else throw new Error('unknown tool ' + s.tool);
+      this.lastToolStats = stats;
+      return stats;
+    }
+
+    // Palette knife. mode lay: flat plane, sharp lip, ridge squeezed out at
+    // the sides and the trailing edge. mode scrape: shaves the wet film down
+    // toward a plane; removed paint stays on the knife and can be laid next.
+    // mode edge: the knife edge draws a narrow raised line.
+    _knife(s, rng) {
+      const mode = s.mode || 'lay';
+      const width = s.width || (mode === 'edge' ? 5 : 26);
+      const pressure = s.pressure == null ? 0.7 : clamp(s.pressure, 0, 1);
+      if (s.load) this._loadTool('knife', s.load, s.color);
+      const held = this.toolPaint.knife;
+      let deposited = 0, removed = 0;
+      const pts = s.points && s.points.length ? s.points : [[s.at[0], s.at[1]], [s.at[0] + 30, s.at[1]]];
+      for (const [p0, p1] of this._pathSegments(pts)) {
+        const cells = this._segmentCells(p0[0], p0[1], p1[0], p1[1], width / 2 + 2);
+        if (mode === 'scrape') {
+          const depth = (s.depth == null ? 1.6 : s.depth) * (0.45 + 0.85 * pressure);
+          // plane: the knife rides on the high spots, so peaks come off first
+          let mean = 0, n = 0;
+          for (const c of cells) if (Math.abs(c.u) <= width / 2) { mean += this.A[c.i]; n++; }
+          mean = n ? mean / n : 0;
+          const plane = Math.max(0.05, mean - depth * 0.30);
+          for (const c of cells) {
+            const au = Math.abs(c.u);
+            if (au > width / 2) continue;
+            const edgeF = au > width / 2 - 1.6 ? 0.55 : 1;   // lip leaves a step
+            const want = Math.max(0, this.A[c.i] - plane) * (0.38 + 0.38 * pressure) * edgeF
+              + depth * 0.05 * edgeF;
+            const colBefore = [this.R[c.i], this.G[c.i], this.B[c.i]];
+            const rm = this._removePx(c.i, want, true);
+            if (rm > 0) { removed += rm; this._hold('knife', rm, colBefore); this.Gl[c.i] *= 0.75; }
+          }
+        } else {
+          // lay / edge: desired thickness profile, scaled by paint on the knife
+          const thick = (s.thickness == null ? (mode === 'edge' ? 1.15 : 0.85) : s.thickness) * (0.6 + 0.6 * pressure);
+          const plan = [];
+          let desired = 0;
+          for (const c of cells) {
+            const wob = 0.86 + 0.26 * this._mn(c.t * 7 + width, mode === 'edge' ? 3 : 9);
+            const endF = Math.min(1, Math.min(c.t, 1 - c.t) * 9 + 0.25);
+            const au = Math.abs(c.u), hw = width / 2 * wob * (0.55 + 0.45 * endF);
+            let prof;
+            if (mode === 'edge') prof = Math.exp(-(au * au) / (2 * (hw * 0.55) ** 2));
+            else if (au <= hw - 1.4) prof = 1;                                  // flat plane
+            else if (au <= hw + 0.6) prof = 0.35 + 1.5 * Math.exp(-((au - hw) ** 2) / 1.1); // squeezed ridge
+            else prof = 0;
+            if (prof <= 0.01) continue;
+            // chatter: faint cross ridges as the blade judders
+            const chatter = mode === 'edge' ? 1 : 1 + 0.10 * Math.sin(c.t * 90 + rng() * 0.6) * pressure;
+            const amt = thick * prof * chatter * (0.92 + 0.16 * this.Tn[c.i]);
+            plan.push({ i: c.i, amt, ridge: au > hw - 1.4 });
+            desired += amt;
+          }
+          const scale = desired > 0 ? Math.min(1, held.amt / desired) : 0;
+          const col = held.col.slice();
+          let segDep = 0;
+          for (const pl of plan) {
+            const amt = pl.amt * scale;
+            const shade = 0.94 + 0.12 * this._mn(pl.i % this.w * 0.045, (pl.i / this.w | 0) * 0.045);
+            segDep += this._depositPx(pl.i, amt, [col[0]*shade, col[1]*shade, col[2]*shade], 1.25, pl.ridge ? 0.75 : 0.02, 3.2);
+          }
+          deposited += segDep;
+          held.amt = Math.max(0, held.amt - segDep);
+        }
+      }
+      return { tool: 'knife', mode, deposited, removed, held: held.amt };
+    }
+
+    // Fork dragged through wet paint: tines plough parallel grooves, the
+    // displaced paint stands up in ridges between them, underlayer shows at
+    // the groove bottoms. Wider spacing and deeper than a comb; a toothpick
+    // would be a single narrow line. Most paint stays on the canvas.
+    _fork(s, rng) {
+      const tines = s.tines || 4;
+      const spacing = s.spacing || 9;
+      const pressure = s.pressure == null ? 0.7 : clamp(s.pressure, 0, 1);
+      const depth = (s.depth == null ? 1.5 : s.depth) * (0.4 + 0.9 * pressure);
+      const halfW = spacing * (tines - 1) / 2 + spacing * 0.62;
+      let removed = 0, redeposited = 0;
+      const pts = s.points;
+      for (const [p0, p1] of this._pathSegments(pts)) {
+        const cells = this._segmentCells(p0[0], p0[1], p1[0], p1[1], halfW + 1);
+        const groove = [], ridge = [];
+        for (const c of cells) {
+          // distance to nearest tine centreline
+          let dMin = 1e9;
+          for (let tI = 0; tI < tines; tI++) {
+            const off = (tI - (tines - 1) / 2) * spacing;
+            dMin = Math.min(dMin, Math.abs(c.u - off));
+          }
+          const wob = 0.85 + 0.3 * this._mn(c.i % this.w * 0.05, (c.i / this.w | 0) * 0.05);
+          const g = Math.exp(-(dMin * dMin) / (2 * 1.55 * 1.55)) * wob;
+          if (g > 0.06) groove.push({ i: c.i, g });
+          const r = Math.exp(-((dMin - spacing / 2) ** 2) / (2 * 1.9 * 1.9));
+          if (r > 0.06 && dMin > 2.2) ridge.push({ i: c.i, r });
+        }
+        let pool = 0; const poolCol = [0, 0, 0];
+        for (const gv of groove) {
+          const colBefore = [this.R[gv.i], this.G[gv.i], this.B[gv.i]];
+          const rm = this._removePx(gv.i, Math.min(depth * gv.g, this.A[gv.i] * 0.62), true);
+          if (rm > 0) {
+            pool += rm; removed += rm;
+            for (let k = 0; k < 3; k++) poolCol[k] += colBefore[k] * rm;
+            this.T[gv.i] = -0.4;
+          }
+        }
+        if (pool > 0) {
+          for (let k = 0; k < 3; k++) poolCol[k] /= pool;
+          let rSum = 0; for (const rd of ridge) rSum += rd.r;
+          const toRidges = pool * 0.82;
+          if (rSum > 0) for (const rd of ridge) {
+            redeposited += this._depositPx(rd.i, toRidges * rd.r / rSum, poolCol, 0.95, 0.8, 2.6);
+          }
+          this._hold('fork', pool - toRidges, poolCol);   // tines carry the rest
+        }
+      }
+      return { tool: 'fork', removed, redeposited, held: this.toolPaint.fork.amt };
+    }
+
+    // Drip / pour: a bead of thinned paint runs under gravity (tilt rotates
+    // and strengthens it), steering into hollows, thinning to a string as the
+    // volume runs out, pooling in a bead where it stops. Yield stress from
+    // viscosity decides how far it gets; a local levelling pass then lets
+    // the wet rivulet settle without erasing it.
+    _drip(s, rng) {
+      const viscosity = s.viscosity == null ? 0.45 : clamp(s.viscosity, 0, 1);
+      const tilt = (s.tilt || 0) * Math.PI / 180;
+      const amount = s.amount || 240;
+      this._loadTool('drip', amount, s.color);
+      const held = this.toolPaint.drip;
+      const col = held.col.slice();
+      let x = s.at[0], y = s.at[1];
+      let dir = Math.PI / 2 + tilt;               // gravity direction
+      const grav = 0.55 + 0.45 * Math.cos(tilt);
+      let remaining = held.amt, deposited = 0, length = 0;
+      const thick = 0.34 + 0.55 * viscosity;
+      const startW = clamp(2 + Math.sqrt(amount) * 0.16 * (1.25 - viscosity), 2.4, 9);
+      const beadShare = 0.16 + 0.14 * viscosity;
+      let guard = 0;
+      while (remaining > amount * beadShare && guard++ < 900) {
+        const frac = remaining / amount;
+        const wdt = Math.max(1.1, startW * (0.35 + 0.65 * frac));
+        // steer: gravity pulls dir back, surface hollows attract, meander
+        const lx = x + Math.cos(dir + Math.PI / 2) * 4, ly = y + Math.sin(dir + Math.PI / 2) * 4;
+        const rx = x - Math.cos(dir + Math.PI / 2) * 4, ry = y - Math.sin(dir + Math.PI / 2) * 4;
+        const aL = this.A[clamp(Math.round(ly), 0, this.h - 1) * this.w + clamp(Math.round(lx), 0, this.w - 1)];
+        const aR = this.A[clamp(Math.round(ry), 0, this.h - 1) * this.w + clamp(Math.round(rx), 0, this.w - 1)];
+        dir += clamp((aR - aL) * 0.18, -0.07, 0.07) + (rng() - 0.5) * 0.07 * (1.2 - viscosity);
+        dir += ((Math.PI / 2 + tilt) - dir) * 0.30 * grav;
+        dir = clamp(dir, Math.PI / 2 + tilt - 0.55, Math.PI / 2 + tilt + 0.55);
+        const step = 2;
+        x += Math.cos(dir) * step; y += Math.sin(dir) * step; length += step;
+        if (x < 2 || y < 2 || x > this.w - 3 || y > this.h - 3) break;
+        // deposit a rivulet cross-section: domed centre, thin edges
+        const want = wdt * step * thick * (0.75 + 0.5 * frac);
+        const use = Math.min(want, remaining - amount * beadShare * 0.5);
+        if (use <= 0) break;
+        const rad = Math.ceil(wdt / 2 + 1);
+        let wSum = 0; const cells = [];
+        for (let yy = Math.floor(y - rad); yy <= y + rad; yy++) for (let xx = Math.floor(x - rad); xx <= x + rad; xx++) {
+          if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+          const d = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+          const wgt = Math.max(0, 1 - (d / (wdt / 2 + 0.6)) ** 2);
+          if (wgt > 0.02) { cells.push({ i: yy * this.w + xx, wgt }); wSum += wgt; }
+        }
+        for (const c of cells) deposited += this._depositPx(c.i, use * c.wgt / wSum, col, 1.35, 0.42, 2.8);
+        remaining -= use;
+        // yield stress: thick, viscous paint stops sooner
+        if (rng() < viscosity * viscosity * 0.012 * (1.6 - frac)) break;
+      }
+      // terminal bead: what is left pools where it stopped
+      const bead = Math.min(remaining, amount * (beadShare + 0.1));
+      if (bead > 0) {
+        const br = clamp(2.2 + Math.sqrt(bead) * 0.34, 2.6, 10);
+        let wSum = 0; const cells = [];
+        for (let yy = Math.floor(y - br - 1); yy <= y + br + 1; yy++) for (let xx = Math.floor(x - br - 1); xx <= x + br + 1; xx++) {
+          if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+          const d = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+          const wgt = Math.max(0, 1 - (d / br) ** 2) ** 0.7;
+          if (wgt > 0.02) { cells.push({ i: yy * this.w + xx, wgt }); wSum += wgt; }
+        }
+        for (const c of cells) deposited += this._depositPx(c.i, bead * c.wgt / wSum, col, 1.45, 0.65, 3.0);
+        remaining -= bead;
+      }
+      held.amt = Math.max(0, remaining);
+      this._levelWet(s.at[0], s.at[1], x, y, viscosity, tilt);
+      return { tool: 'drip', deposited, length: Math.round(length), held: held.amt, end: [Math.round(x), Math.round(y)] };
+    }
+    // local levelling of wet paint along a drip path: volume moves from high
+    // to low only where the slope beats the yield stress, so ridges survive.
+    _levelWet(x0, y0, x1, y1, viscosity, tilt) {
+      const pad = 16;
+      const bx0 = clamp(Math.floor(Math.min(x0, x1) - pad), 1, this.w - 2);
+      const bx1 = clamp(Math.ceil(Math.max(x0, x1) + pad), 1, this.w - 2);
+      const by0 = clamp(Math.floor(Math.min(y0, y1) - pad), 1, this.h - 2);
+      const by1 = clamp(Math.ceil(Math.max(y0, y1) + pad), 1, this.h - 2);
+      const yieldT = 0.10 + 0.38 * viscosity;
+      const gx = Math.sin(tilt || 0) * 0.35, gy = 0.35 * Math.cos(tilt || 0);
+      for (let pass = 0; pass < 7; pass++) {
+        for (let yy = by0; yy <= by1; yy++) for (let xx = bx0; xx <= bx1; xx++) {
+          const i = yy * this.w + xx;
+          if (this.W[i] < 0.25) continue;
+          // downhill neighbour (gravity-biased)
+          const cand = [[xx, yy + 1, gy], [xx + 1, yy, gx], [xx - 1, yy, -gx], [xx, yy - 1, -gy]];
+          for (const [cx, cy, bias] of cand) {
+            const j = cy * this.w + cx;
+            const slope = (this.A[i] - this.A[j]) + bias;
+            if (slope <= yieldT) continue;
+            const move = Math.min(this.W[i] * 0.16, (slope - yieldT) * 0.22);
+            if (move <= 0.002) continue;
+            const col = [this.R[i], this.G[i], this.B[i]];
+            const rm = this._removePx(i, move, true);
+            if (rm > 0) this._depositPx(j, rm, col, this.Gl[i], this.T[i] * 0.8, 2.4);
+          }
+        }
+      }
+    }
+
+    // Stencil: paint dabbed through a cut shape. Speckled sponge deposit,
+    // paint piles against the stencil edge, a little creeps underneath
+    // (bleed, irregular), the step at the edge catches raking light.
+    // The load depletes across stamps until refilled, so repeats fade.
+    _stencilSdf(shape, x, y) {
+      // x,y normalised by size; returns signed distance in same units
+      if (shape === 'diamond') return (Math.abs(x) + Math.abs(y) - 0.78) * 0.72;
+      if (shape === 'leaf') {
+        const taper = 1 - 0.55 * Math.max(0, y);
+        return Math.hypot(x / (0.52 * taper), y / 0.95) - 1;
+      }
+      if (shape === 'star') {
+        const r = Math.hypot(x, y), a = Math.atan2(y, x);
+        const rr = 0.62 + 0.34 * Math.cos(a * 5);
+        return r - rr;
+      }
+      if (shape === 'arch') {
+        const dx = Math.abs(x) - 0.55, dy = y - 0.1;
+        const rect = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
+        const dome = Math.hypot(x, y + 0.35) - 0.55;
+        return y < -0.35 ? dome : Math.min(rect, dome + 0.2);
+      }
+      return Math.hypot(x, y) - 0.8;   // circle
+    }
+    _stencil(s, rng) {
+      const size = s.size || 34;
+      const rot = (s.rotation || 0) * Math.PI / 180;
+      const bleed = s.bleed == null ? 0.5 : clamp(s.bleed, 0, 1);
+      const pressure = s.pressure == null ? 0.7 : clamp(s.pressure, 0, 1);
+      if (s.load) this._loadTool('stencil', s.load, s.color);
+      const held = this.toolPaint.stencil;
+      const col = held.col.slice();
+      const cx = s.at[0], cy = s.at[1];
+      const rad = Math.ceil(size * 1.25 + 6);
+      const cosR = Math.cos(-rot), sinR = Math.sin(-rot);
+      const plan = []; let desired = 0;
+      for (let yy = Math.floor(cy - rad); yy <= cy + rad; yy++) {
+        if (yy < 0 || yy >= this.h) continue;
+        for (let xx = Math.floor(cx - rad); xx <= cx + rad; xx++) {
+          if (xx < 0 || xx >= this.w) continue;
+          const px = xx + 0.5 - cx, py = yy + 0.5 - cy;
+          const lx = (px * cosR - py * sinR) / size, ly = (px * sinR + py * cosR) / size;
+          const d = this._stencilSdf(s.shape || 'circle', lx, ly) * size;   // px, <0 inside
+          const i = yy * this.w + xx;
+          const dab = 0.72 + 0.55 * this._mn(xx * 0.32, yy * 0.32) * (0.6 + 0.7 * this.Tn[i]);
+          let amt = 0, relief = 0.16;
+          if (d < 0) {
+            amt = (s.thickness == null ? 0.5 : s.thickness) * (0.5 + 0.7 * pressure) * dab;
+            if (d > -3.2) { amt *= 1.55; relief = 0.55; }        // pile-up at the edge
+          } else if (d < 2 + bleed * 7) {
+            // creep under the stencil: irregular, thinner, dies out
+            const creep = bleed * Math.max(0, 1 - d / (2 + bleed * 7));
+            if (this._mn(xx * 0.11 + 40, yy * 0.11) < creep * 1.15) amt = 0.16 * creep * dab;
+            relief = 0.02;
+          }
+          if (amt > 0.004) { plan.push({ i, amt, relief }); desired += amt; }
+        }
+      }
+      const scale = desired > 0 ? Math.min(1, held.amt / desired) : 0;
+      // a fading load breaks up: speckle holes appear as scale drops
+      let deposited = 0;
+      for (const pl of plan) {
+        if (scale < 0.85 && rng() > 0.25 + scale) continue;
+        deposited += this._depositPx(pl.i, pl.amt * scale, col, 0.72, pl.relief, 2.4);
+      }
+      held.amt = Math.max(0, held.amt - deposited);
+      return { tool: 'stencil', shape: s.shape || 'circle', deposited, desired, scale: +scale.toFixed(3), held: held.amt };
+    }
+
+    // Turpentine flicked off a brush: droplets land, dissolve the paint they
+    // hit (wet film deeply, dry film only a skin), the dissolved paint runs
+    // downhill mixing with what it crosses, rims and terminal beads collect
+    // the dissolved colour, and the dissolved trace stays after drying.
+    _turpentine(s, rng) {
+      const amount = s.amount == null ? 1 : clamp(s.amount, 0.1, 3);
+      const dir = (s.direction == null ? 65 : s.direction) * Math.PI / 180;
+      const spread = (s.spread == null ? 34 : s.spread) * Math.PI / 180;
+      const dist = s.distance || 90;
+      const tilt = (s.tilt || 0) * Math.PI / 180;
+      const ox = s.at[0], oy = s.at[1];
+      const nDrop = Math.round(10 + amount * 13);
+      let dissolved = 0, redeposited = 0, wetHit = 0, dryHit = 0;
+      for (let dI = 0; dI < nDrop; dI++) {
+        const a = dir + (rng() - 0.5) * 2 * spread;
+        const dd = dist * (0.25 + 0.85 * Math.pow(rng(), 0.7));
+        const lx = ox + Math.cos(a) * dd, ly = oy + Math.sin(a) * dd;
+        if (lx < 3 || ly < 3 || lx > this.w - 4 || ly > this.h - 4) continue;
+        const solvent = amount * (0.35 + 1.5 * rng() * rng());   // a few big drops, many small
+        const rad = 1.6 + Math.sqrt(solvent) * 3.4;
+        // dissolve: remove paint in the droplet footprint
+        let pool = 0; const poolCol = [0, 0, 0];
+        const rI = Math.ceil(rad + 1);
+        for (let yy = Math.floor(ly - rI); yy <= ly + rI; yy++) for (let xx = Math.floor(lx - rI); xx <= lx + rI; xx++) {
+          if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+          const d = Math.hypot(xx + 0.5 - lx, yy + 0.5 - ly);
+          if (d > rad) continue;
+          const i = yy * this.w + xx;
+          const wetFrac = this.A[i] > 0.01 ? clamp(this.W[i] / this.A[i], 0, 1) : 0;
+          if (wetFrac > 0.5) wetHit++; else dryHit++;
+          // wet paint dissolves through; dry paint only softens at the skin
+          const strength = (0.22 + 0.78 * wetFrac) * (1 - d / rad * 0.55);
+          const want = solvent * 0.55 * strength;
+          const colBefore = [this.R[i], this.G[i], this.B[i]];
+          const rm = this._removePx(i, want, false);
+          if (rm > 0) { pool += rm; dissolved += rm; for (let k = 0; k < 3; k++) poolCol[k] += colBefore[k] * rm; }
+        }
+        if (pool <= 0.01) continue;
+        for (let k = 0; k < 3; k++) poolCol[k] /= pool;
+        // rim: dissolved paint collects at the droplet edge
+        const rimAmt = pool * 0.20;
+        let rimW = 0; const rimCells = [];
+        for (let yy = Math.floor(ly - rI - 2); yy <= ly + rI + 2; yy++) for (let xx = Math.floor(lx - rI - 2); xx <= lx + rI + 2; xx++) {
+          if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+          const d = Math.hypot(xx + 0.5 - lx, yy + 0.5 - ly);
+          const wgt = Math.exp(-((d - rad * 1.12) ** 2) / 1.6);
+          if (wgt > 0.05) { rimCells.push({ i: yy * this.w + xx, wgt }); rimW += wgt; }
+        }
+        if (rimW > 0) for (const c of rimCells) redeposited += this._depositPx(c.i, rimAmt * c.wgt / rimW, poolCol, 1.1, 0.4, 1.25);
+        // run: the rest flows downhill, thinning, dissolving a little more
+        let runPool = pool * 0.72;
+        let x = lx, y = ly, runDir = Math.PI / 2 + tilt + (rng() - 0.5) * 0.2;
+        let guard = 0;
+        while (runPool > 0.02 && guard++ < 160) {
+          const step = 1.8;
+          x += Math.cos(runDir) * step; y += Math.sin(runDir) * step;
+          runDir += ((Math.PI / 2 + tilt) - runDir) * 0.1 + (rng() - 0.5) * 0.1;
+          if (x < 2 || y < 2 || x > this.w - 3 || y > this.h - 3) break;
+          const wdt = clamp(1.6 + Math.sqrt(runPool) * 0.8, 1.8, 6.5);
+          const use = Math.min(runPool * 0.16, runPool);
+          const rad2 = Math.ceil(wdt / 2 + 1);
+          let wSum = 0; const cells = [];
+          for (let yy = Math.floor(y - rad2); yy <= y + rad2; yy++) for (let xx = Math.floor(x - rad2); xx <= x + rad2; xx++) {
+            if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+            const d = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+            const wgt = Math.max(0, 1 - (d / (wdt / 2 + 0.5)) ** 2);
+            if (wgt > 0.02) { cells.push({ i: yy * this.w + xx, wgt }); wSum += wgt; }
+          }
+          // colour shifts as the run crosses and picks up the film below
+          const ci = clamp(Math.round(y), 0, this.h - 1) * this.w + clamp(Math.round(x), 0, this.w - 1);
+          const cross = [this.R[ci], this.G[ci], this.B[ci]];
+          mixInto(poolCol, cross, 0.05);
+          for (const c of cells) redeposited += this._depositPx(c.i, use * c.wgt / wSum, poolCol, 1.25, 0.3, 1.15);
+          runPool -= use;
+          if (rng() < 0.02) break;   // surface tension pins it
+        }
+        // terminal bead + evaporation residue held off-canvas
+        if (runPool > 0.01) {
+          const br = clamp(1.4 + Math.sqrt(runPool) * 0.8, 1.8, 6);
+          let wSum = 0; const cells = [];
+          for (let yy = Math.floor(y - br - 1); yy <= y + br + 1; yy++) for (let xx = Math.floor(x - br - 1); xx <= x + br + 1; xx++) {
+            if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+            const d = Math.hypot(xx + 0.5 - x, yy + 0.5 - y);
+            const wgt = Math.max(0, 1 - (d / br) ** 2);
+            if (wgt > 0.02) { cells.push({ i: yy * this.w + xx, wgt }); wSum += wgt; }
+          }
+          const beadAmt = runPool * 0.8;
+          if (wSum > 0) for (const c of cells) redeposited += this._depositPx(c.i, beadAmt * c.wgt / wSum, poolCol, 1.35, 0.5, 2.2);
+          this._hold('turpentine', runPool - beadAmt, poolCol);
+        }
+        this._hold('turpentine', pool * 0.08, poolCol);   // evaporated / wiped share
+      }
+      return { tool: 'turpentine', dissolved, redeposited, wetHit, dryHit, held: this.toolPaint.turpentine.amt };
+    }
+
+
+
+    // Mash / chance: paint pressed, twisted and smeared with knife, cloth or
+    // palm. Wet volume is redistributed inside the pressed area (conserved),
+    // colours marble toward the local average without fully mixing, relief
+    // flattens in the middle and squeezes out as a ring. The accident is
+    // seeded: replay reproduces it, a branch with another seedOffset tries
+    // a different accident.
+    _mash(s, rng) {
+      const cx = s.at[0], cy = s.at[1];
+      const rad = s.radius || 42;
+      const strength = s.strength == null ? 0.7 : clamp(s.strength, 0, 1);
+      const twist = (s.twist == null ? 0.6 : s.twist) * (rng() > 0.5 ? 1 : -1);
+      const cells = [];
+      let totA = 0; const avg = [0, 0, 0];
+      for (let yy = Math.floor(cy - rad - 4); yy <= cy + rad + 4; yy++) for (let xx = Math.floor(cx - rad - 4); xx <= cx + rad + 4; xx++) {
+        if (xx < 0 || yy < 0 || xx >= this.w || yy >= this.h) continue;
+        const d = Math.hypot(xx + 0.5 - cx, yy + 0.5 - cy);
+        if (d > rad + 4) continue;
+        const i = yy * this.w + xx;
+        cells.push({ i, x: xx, y: yy, d });
+        if (d <= rad) { totA += this.A[i]; avg[0] += this.R[i] * this.A[i]; avg[1] += this.G[i] * this.A[i]; avg[2] += this.B[i] * this.A[i]; }
+      }
+      if (totA > 0) for (let k = 0; k < 3; k++) avg[k] /= totA;
+      // snapshot, then write back twisted + marbled; volume moved, not created
+      const snap = cells.map(c => ({ A: this.A[c.i], W: this.W[c.i], R: this.R[c.i], G: this.G[c.i], B: this.B[c.i], T: this.T[c.i], Gl: this.Gl[c.i] }));
+      const byKey = new Map(cells.map((c, idx) => [c.y * this.w + c.x, idx]));
+      let moved = 0;
+      cells.forEach((c, idx) => {
+        if (c.d > rad) return;
+        const fall = Math.max(0, 1 - (c.d / rad) ** 2);
+        const ang = twist * strength * fall * 1.15;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const sx = cx + (c.x - cx) * ca - (c.y - cy) * sa;
+        const sy = cy + (c.x - cx) * sa + (c.y - cy) * ca;
+        const srcIdx = byKey.get(clamp(Math.round(sy), 0, this.h - 1) * this.w + clamp(Math.round(sx), 0, this.w - 1));
+        const src = srcIdx == null ? snap[idx] : snap[srcIdx];
+        const k = strength * (0.35 + 0.65 * fall);
+        const marble = 0.25 + 0.75 * this._mn(c.x * 0.06 + (s.seedOffset || 0), c.y * 0.06);
+        const mixK = k * 0.55 * marble;
+        const wetFrac = snap[idx].A > 0.01 ? clamp(snap[idx].W / snap[idx].A, 0, 1) : 0;
+        const eff = k * (0.25 + 0.75 * wetFrac);   // dry paint barely moves
+        const newA = snap[idx].A + (src.A - snap[idx].A) * eff;
+        moved += Math.abs(newA - snap[idx].A);
+        this.A[c.i] = newA;
+        this.W[c.i] = Math.max(0, snap[idx].W + (src.W - snap[idx].W) * eff);
+        const cur = [snap[idx].R + (src.R - snap[idx].R) * eff,
+                     snap[idx].G + (src.G - snap[idx].G) * eff,
+                     snap[idx].B + (src.B - snap[idx].B) * eff];
+        mixInto(cur, avg, mixK * wetFrac);
+        this.R[c.i] = cur[0]; this.G[c.i] = cur[1]; this.B[c.i] = cur[2];
+        this.T[c.i] = snap[idx].T * (1 - eff * 0.75) + (c.d > rad * 0.82 ? 0.55 * eff : 0);
+        this.Gl[c.i] = snap[idx].Gl + (1.05 - snap[idx].Gl) * eff * 0.5;
+      });
+      // squeeze-out ring just outside the pressed area, taken from the rim
+      let ringPool = 0; const ringCol = [0, 0, 0];
+      for (const c of cells) {
+        if (c.d < rad * 0.9 || c.d > rad) continue;
+        const colBefore = [this.R[c.i], this.G[c.i], this.B[c.i]];
+        const rm = this._removePx(c.i, this.A[c.i] * 0.035 * strength, true);
+        if (rm > 0) { ringPool += rm; for (let k = 0; k < 3; k++) ringCol[k] += colBefore[k] * rm; }
+      }
+      let ringDep = 0;
+      if (ringPool > 0) {
+        for (let k = 0; k < 3; k++) ringCol[k] /= ringPool;
+        const outer = cells.filter(c => c.d > rad && c.d <= rad + 4);
+        if (outer.length) for (const c of outer) ringDep += this._depositPx(c.i, ringPool / outer.length, ringCol, 1.1, 0.3, 1.4);
+        else this._hold('mash', ringPool, ringCol);
+      }
+      return { tool: 'mash', moved, ring: ringDep, held: this.toolPaint.mash.amt };
+    }
+
     // ------------------------------------------------------------- rendering
     /** Render into an RGBA Uint8ClampedArray (e.g. ImageData.data) with impasto lighting. */
     renderTo(out) {
@@ -1111,7 +1687,7 @@
     replay(log, from, to) {
       for (let k = from || 0; k < (to == null ? log.length : to); k++) {
         const e = log[k];
-        if (e.dry) this.dry(); else if (e.wipe) this.wipe(); else this.stroke(e);
+        if (e.dry) this.dry(); else if (e.wipe) this.wipe(); else if (e.tool) this.applyTool(e); else this.stroke(e);
       }
     }
   }
