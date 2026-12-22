@@ -334,7 +334,10 @@
       // a veil as in v5, with only dark hex colours staining a little)
       const hidingOf = (spec, col) => { const k = pigmentKey(spec); return k && (SCATTER[k] != null || k === 'white' || k === 'black') ? scatterOf(spec) : 1 - 0.5 * clamp(1 - 2.2 * (0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]), 0, 1); };
       let scat;
-      if (comps) { let ws = 0, ss = 0; s.color.forEach((it) => { const sp = Array.isArray(it) ? it[0] : it, wv = Array.isArray(it) && it[1] != null ? it[1] : 1; if (wv > 0) { ws += wv; ss += wv * hidingOf(sp, parseColor(sp)); } }); scat = ss / ws; }
+      const speed = clamp(s.speed == null ? 140 : +s.speed || 140, 12, 900); // px/s, hand speed
+      const speedK = clamp(Math.pow(140 / speed, 0.42), 0.42, 2.1); // fast: less paint per distance; slow: paint pools
+      if (s.material && s.material.hiding != null) scat = clamp(+s.material.hiding, 0.02, 1);
+      else if (comps) { let ws = 0, ss = 0; s.color.forEach((it) => { const sp = Array.isArray(it) ? it[0] : it, wv = Array.isArray(it) && it[1] != null ? it[1] : 1; if (wv > 0) { ws += wv; ss += wv * hidingOf(sp, parseColor(sp)); } }); scat = ss / ws; }
       else scat = hidingOf(s.color, base);
       const stain = clamp(1.1 - scat * 1.15, 0, 1) * clamp((1 - opacity) * 2.5, 0, 1);
 
@@ -400,7 +403,7 @@
       const gKnots = 2 + Math.floor(nb / 4);
       const grooveNoise = (() => { const v = []; for (let k = 0; k <= gKnots; k++) v.push(rng() - 0.5);
         return (u) => { const t = (u + 0.5) * gKnots, k = Math.min(gKnots - 1, Math.floor(t)), f = t - k, e = f * f * (3 - 2 * f); return v[k] + (v[k + 1] - v[k]) * e; }; })();
-      const ragged = clamp(total / (size * 2.5), 0.35, 1); // short touches land almost whole
+      const ragged = clamp(total / (size * 2.5), 0.35, 1) * clamp(0.7 + speed / 300, 0.75, 1.8); // short touches land almost whole
       // double loading: the boundary between the two colours wanders and blurs as the hairs shuffle
       const c2wob = 0.07 + 0.06 * rng(), c2grow = size * (3 + 3 * rng());
       // gloss of this paint: oil-rich knife paint and glazes shine, scumbles and dry brush are matte
@@ -495,8 +498,8 @@
         }
       }
 
-      const rate = DEPK * this._rateMul * (isKnife ? 1.3 : 1) * (1 - thin * 0.4) * (scumble ? 0.55 : 1);
-      const pickRate = (isKnife ? 0.3 : 0.035 + thin * 0.03) / sc * (scumble ? 0.3 : 1);
+      const rate = DEPK * speedK * this._rateMul * (isKnife ? 1.3 : 1) * (1 - thin * 0.4) * (scumble ? 0.55 : 1);
+      const pickRate = clamp(speedK,0.55,1.5) * (isKnife ? 0.3 : 0.035 + thin * 0.03) / sc * (scumble ? 0.3 : 1);
       const W = this.W, A = this.A, R = this.R, G = this.G, B = this.B, gH = this.gH, Gl = this.Gl, Tn = this.Tn;
       const w = this.w, h = this.h;
       const fixedN = s.angle != null ? [Math.cos(s.angle), Math.sin(s.angle)] : null;
@@ -520,7 +523,7 @@
       const liftAmt = (isKnife ? 0.5 : 0.7) * body * shortK, liftLen = size * 0.3 + 2 * sc, tailT = (isKnife ? 0.9 : 0.8) * body;
       const edgeT = (isKnife ? 1.3 : 0.55) * clamp(load, 0, 1.2) * (1 - 0.6 * thin) * (scumble ? 0 : 1) * (opacity < 0.999 ? opacity : 1);
       // the hand never presses evenly: slow pulses in how much paint comes off
-      const pulseAmp = isKnife ? 0.08 : 0.22, pulseLen = size * (1.2 + rng()), pO = rng() * 400;
+      const pulseAmp = isKnife ? 0.08 : clamp(0.22 * (0.65 + speed / 260), 0.1, 0.42), pulseLen = size * (1.2 + rng()), pO = rng() * 400;
       // the body of the paint is lumpy: slow swells in thickness and relief (knife: chatter ridges across)
       const lumpT = (isKnife ? 0.3 : 0.22) * (0.3 + 0.7 * body), lumpD = size * (isKnife ? 0.1 : 0.5) + 3 * sc, lumpU = isKnife ? 0.6 : uF * 1.3, lO = rng() * 400;
       // glaze: transparent film strength per unit of paint laid

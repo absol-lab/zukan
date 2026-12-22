@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>絵の具試作 — 制作過程と特殊技法</title>
+<title>絵の具試作 — 制作判断と評価の循環</title>
 <style>
 :root{--bg:#241610;--card:#4a3421;--line:#6b4e2e;--text:#e9dcc2;--muted:#b8a888;--fab:#b08d57;--fabink:#241610}
 *{box-sizing:border-box}body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--text);font:16px/1.55 sans-serif;-webkit-text-size-adjust:100%}
@@ -14,7 +14,7 @@ h1{font-size:19px;letter-spacing:.12em;margin:6px 0 2px}
 .stage.on{color:var(--fabink);background:var(--fab);border-color:var(--fab);font-weight:700}
 .stage .n{opacity:.75;font-size:11.5px;margin-left:5px}
 .cvwrap{border-radius:14px;overflow:hidden;background:#100d0a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-canvas{display:block;width:100%;aspect-ratio:358/290;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;aspect-ratio:352/440;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .status{display:flex;align-items:baseline;gap:10px;margin:10px 2px 0;font-size:13.5px}
 .status b{font-size:15px}.status span{color:var(--muted)}.status .sp{flex:1}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;align-items:center}
@@ -34,7 +34,7 @@ a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9
 <p class="sub" id="subTitle">壺とりんごの制作過程 ・ 一筆ずつ再生、途中から指で分岐</p>
 <div class="row" id="motifs" style="margin-top:0"></div>
 <div class="stages" id="stages"></div>
-<div class="cvwrap"><canvas id="cv" width="358" height="290"></canvas></div>
+<div class="cvwrap"><canvas id="cv" width="352" height="440"></canvas></div>
 <div class="status"><b id="stStage">準備中</b><span id="stCount"></span><span class="sp"></span><span id="stMs"></span></div>
 <div class="scrub"><input type="range" id="scrub" min="0" max="0" value="0" step="1"></div>
 <div class="row">
@@ -56,20 +56,23 @@ a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9
 </div>
 <div class="group"><h3>見え方</h3>
   <div class="slider"><span>光の角度</span><input type="range" id="light" min="-80" max="80" value="-52"><output id="lightV"></output></div>
-  <div class="slider"><span>厚み</span><input type="range" id="impasto" min="0" max="250" value="140"><output id="impastoV"></output></div>
+  <div class="slider"><span>厚み</span><input type="range" id="impasto" min="0" max="250" value="35"><output id="impastoV"></output></div>
   <div class="row"><button id="presetSave">調整を保存</button><button id="ab">A/B</button><span id="abState" style="color:var(--muted);font-size:13px"></span></div>
 </div>
 <p class="note" id="note">制作過程を事前計算しています…</p>
 </div>
 <script src="oilpaint-stream.js"></script>
 <script src="paint-procedure.js"></script>
+<script src="paint-atelier.js"></script>
+<script src="paint-events.js"></script>
+<script src="kusakabe171.js"></script>
 <script>
 'use strict';
-const W = PaintProcedure.W, H = PaintProcedure.H;
+let W = 352, H = 440;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-const img = ctx.createImageData(W, H);
-let motif = 'still';
-let events = PaintProcedure.buildProcedure();
+let img = ctx.createImageData(W, H);
+let motif = 'contemporary';
+let events = [];
 let stageEnd = {}, stageCount = {};
 function recountStages() {
   stageEnd = {}; stageCount = {};
@@ -83,7 +86,7 @@ let p = null, pos = 0, playing = false, branchCount = 0, savedOriginal = null;
 const checkpoints = new Map(); // pos -> snapshot
 const CK_EVERY = 40;
 function newPainting() {
-  return new OilPaint.OilPainting(W, H, { seed: 7, ground: '#e9e2d3', light: lightVec(), impasto: impastoVal(), step: 1.5 });
+  return new OilPaint.OilPainting(W, H, { seed: motif==='still'?7:11, ground: motif==='mona'?'#c9b18c':motif==='contemporary'?'#8a7355':'#e9e2d3', light: lightVec(), impasto: impastoVal(), step: motif==='still'?1.5:2.1 });
 }
 function lightVec() {
   const a = +document.getElementById('light').value * Math.PI / 180;
@@ -125,6 +128,10 @@ function render() {
   const scrub = document.getElementById('scrub');
   scrub.max = events.length; if (+scrub.value !== pos) scrub.value = pos;
   document.querySelectorAll('.stage').forEach(el => el.classList.toggle('on', el.dataset.stage === st));
+  const ev = pos ? events[pos - 1] : null;
+  if (ev && ev.intention) document.getElementById('note').textContent = ev.intention +
+    (ev.spec && ev.spec.speed ? '（筆の速さ ' + Math.round(ev.spec.speed) + '）' : '') +
+    (window.Kusakabe171 ? ' ・ クサカベ171色データベース搭載（透明性・乾燥日数・顔料番号）' : '');
 }
 function seek(target) {
   target = Math.max(0, Math.min(events.length, target | 0));
@@ -152,10 +159,14 @@ for (const s of PaintProcedure.STAGES) {
 // precompute in chunks, then show final; replay from start on demand
 function startProcedure(nextMotif) {
   motif = nextMotif;
-  events = PaintProcedure.buildProcedure(undefined, motif === 'mona' ? 'mona' : undefined);
+  if (motif === 'still') { W = PaintProcedure.W; H = PaintProcedure.H; events = PaintProcedure.buildProcedure(); }
+  else { const d = PaintEvents[motif]; W = d.w; H = d.h; events = JSON.parse(JSON.stringify(d.events)); }
+  cv.width = W; cv.height = H; cv.style.aspectRatio = W + '/' + H; img = ctx.createImageData(W, H);
   recountStages();
   document.getElementById('subTitle').textContent = motif === 'mona'
-    ? 'モナ・リザの制作過程 ・ 地、下描き、面、明暗、スフマート、グレーズ'
+    ? 'モナ・リザ 縦長53.4×79.4cm比 ・ 地、下描き、面、明暗、スフマート、グレーズ'
+    : motif === 'contemporary'
+    ? '現代絵画 ・ お気に入り作家の原理、地と色面、見て直す循環'
     : '壺とりんごの制作過程 ・ 一筆ずつ再生、途中から指で分岐';
   document.querySelectorAll('#motifs button').forEach(b => b.classList.toggle('on', b.dataset.motif === motif));
   playing = false; syncPlay(); branchCount = 0; savedOriginal = null;
@@ -177,22 +188,32 @@ function startProcedure(nextMotif) {
   })();
 }
 const motifsEl = document.getElementById('motifs');
-[['still', '壺とりんご'], ['mona', 'モナ・リザ']].forEach(([id, label]) => {
+[['contemporary', '現代絵画'], ['mona', 'モナ・リザ'], ['still', '壺とりんご']].forEach(([id, label]) => {
   const b = document.createElement('button');
   b.textContent = label; b.dataset.motif = id; b.className = id === motif ? 'on' : '';
   b.onclick = () => { if (id !== motif) startProcedure(id); };
   motifsEl.appendChild(b);
 });
-startProcedure('still');
+startProcedure('contemporary');
 function syncPlay() { document.getElementById('play').textContent = playing ? '❚❚ 停止' : '▶ 再生'; }
 document.getElementById('play').onclick = () => {
   if (pos >= events.length) seek(0);
   playing = !playing; syncPlay();
   if (playing) (function tick() {
     if (!playing) return;
-    seek(Math.min(events.length, pos + 2));
-    if (pos >= events.length) { playing = false; syncPlay(); return; }
-    requestAnimationFrame(tick);
+    const ev = events[pos];
+    seek(Math.min(events.length, pos + 1));
+    // brush motion: handle + tip at the stroke's exit, angled by travel
+    const pts = ev && ev.spec && ev.spec.points;
+    if (pts && pts.length > 1) {
+      const a = pts[pts.length - 2], b = pts[pts.length - 1];
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      ctx.strokeStyle = 'rgba(233,220,194,.9)'; ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - Math.cos(ang - .5) * 46, b[1] - Math.sin(ang - .5) * 46); ctx.stroke();
+      ctx.fillStyle = 'rgba(176,141,87,.95)'; ctx.beginPath(); ctx.arc(b[0], b[1], 5, 0, 7); ctx.fill();
+    }
+    if (pos >= events.length) { playing = false; syncPlay(); render(); return; }
+    setTimeout(tick, 55);
   })();
 };
 document.getElementById('back').onclick = () => { playing = false; syncPlay(); seek(pos - 1); };
