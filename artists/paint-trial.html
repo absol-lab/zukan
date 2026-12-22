@@ -4,13 +4,13 @@
 <title>絵の具試作 — 制作過程と特殊技法</title>
 <style>
 :root{--bg:#241610;--card:#4a3421;--line:#6b4e2e;--text:#e9dcc2;--muted:#b8a888;--fab:#b08d57;--fabink:#241610}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 sans-serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--text);font:16px/1.55 sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:430px;margin:0 auto;padding:10px 14px 60px}
 h1{font-size:19px;letter-spacing:.12em;margin:6px 0 2px}
 .sub{font-size:12.5px;color:var(--muted);letter-spacing:.05em;margin:0 0 10px}
-.stages{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;-webkit-touch-callout:none;user-select:none}
+.stages{touch-action:manipulation;display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;-webkit-touch-callout:none;user-select:none}
 .stages::-webkit-scrollbar{display:none}
-.stage{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.stage{touch-action:manipulation;-webkit-user-select:none;flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;-webkit-touch-callout:none;user-select:none}
 .stage.on{color:var(--fabink);background:var(--fab);border-color:var(--fab);font-weight:700}
 .stage .n{opacity:.75;font-size:11.5px;margin-left:5px}
 .cvwrap{border-radius:14px;overflow:hidden;background:#100d0a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -18,11 +18,11 @@ canvas{display:block;width:100%;aspect-ratio:358/290;touch-action:none;-webkit-t
 .status{display:flex;align-items:baseline;gap:10px;margin:10px 2px 0;font-size:13.5px}
 .status b{font-size:15px}.status span{color:var(--muted)}.status .sp{flex:1}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px;align-items:center}
-button{font-size:16px;font-family:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;-webkit-touch-callout:none;user-select:none}
+button{touch-action:manipulation;-webkit-user-select:none;font-size:16px;font-family:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;-webkit-touch-callout:none;user-select:none}
 button.on{background:var(--fab);color:var(--fabink);border-color:var(--fab);font-weight:700}
-input[type=range]{width:100%;height:32px;font-size:16px;accent-color:var(--fab)}
+input[type=range]{touch-action:pan-y;width:100%;height:32px;font-size:16px;accent-color:var(--fab)}
 .scrub{display:grid;gap:2px;margin:8px 0 2px;font-size:13.5px}
-.colors{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 2px}
+a{touch-action:manipulation}.colors{touch-action:manipulation;display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 2px}
 .color{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.4);padding:0}
 .color.on{border-color:var(--fab);box-shadow:0 0 0 3px var(--fab)}
 .group{margin:18px 0 0}.group h3{font-size:12px;letter-spacing:.22em;color:var(--muted);margin:0 0 8px}
@@ -197,6 +197,24 @@ document.getElementById('play').onclick = () => {
 };
 document.getElementById('back').onclick = () => { playing = false; syncPlay(); seek(pos - 1); };
 document.getElementById('fwd').onclick = () => { playing = false; syncPlay(); seek(pos + 1); };
+// 連打・長押し: ダブルタップ拡大はCSS touch-action:manipulationで無効化済み。
+// 長押しで一筆ずつ連続送り（押して450ms後から90ms間隔）。長押し後のclickは二重送り防止で捨てる。
+for (const [id, dir] of [['back', -1], ['fwd', 1]]) {
+  const el = document.getElementById(id);
+  let holdTimer = null, holdTick = null, held = false;
+  const stopHold = () => { clearTimeout(holdTimer); clearInterval(holdTick); holdTimer = holdTick = null; };
+  el.addEventListener('pointerdown', (e) => {
+    held = false; stopHold();
+    holdTimer = setTimeout(() => {
+      held = true; playing = false; syncPlay(); seek(pos + dir);
+      holdTick = setInterval(() => seek(pos + dir), 90);
+    }, 450);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, stopHold);
+  el.addEventListener('click', (e) => { if (held) { e.stopImmediatePropagation(); e.preventDefault(); held = false; } }, true);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+document.addEventListener('dblclick', (e) => e.preventDefault());
 document.getElementById('restart').onclick = () => { playing = false; syncPlay(); seek(0); };
 document.getElementById('restore').onclick = () => {
   if (!savedOriginal) return;
