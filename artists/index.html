@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.384">
+<meta name="app-version" content="5.82.385">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/19FVFedBQpU8F_d98FDRly6Kynrx1CxHm=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1Wjx0CeuMlIqFUqv9rB45Tgtg_cdMdMPU=w180">
@@ -4156,6 +4156,29 @@ input.cplrange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;backgr
 .cplrevmatch em{font-style:normal;font-size:10.5px;line-height:1.35;color:var(--muted)}
 .cplministrip{display:flex;height:12px;border-radius:3px;overflow:hidden}
 .cplministrip i{display:block;min-width:0}
+/* v5.82.385 配色パレット: 絵・写真から抽出した配色カード */
+.scfilter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.scfilter button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.scfilter button.on{color:var(--fabink);background:var(--fab);border-color:var(--fab)}
+.scgrid{display:grid;gap:12px;margin:12px 0 0}
+.scgrid.m-wide{grid-template-columns:1fr}.scgrid.m-def{grid-template-columns:1fr 1fr}
+.scgrid.m-compact{grid-template-columns:repeat(3,1fr)}.scgrid.m-mini{grid-template-columns:repeat(4,1fr)}
+.scgrid.m-micro{grid-template-columns:repeat(5,1fr)}
+.sccard{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0}
+.sccard img{width:100%;height:150px;object-fit:cover;display:block;cursor:pointer}
+.scgrid.m-wide .sccard img{height:260px}.scgrid.m-compact .sccard img{height:100px}
+.scgrid.m-mini .sccard img,.scgrid.m-micro .sccard img{height:72px}
+.scstrip{display:flex;height:26px}.scstrip button{border:0;padding:0;min-width:0;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.scbody{padding:8px 9px 9px}.scbody b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scbody small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.scgrid.m-mini .scbody,.scgrid.m-micro .scbody{display:none}
+#scZoom{position:fixed;inset:0;z-index:90;background:rgba(10,8,6,.88);display:none;align-items:center;justify-content:center;padding:18px}
+#scZoom .sczbox{max-width:520px;width:100%;max-height:92vh;overflow:auto;background:var(--card,#2a1d12);border:1px solid var(--line);border-radius:12px;padding:12px}
+#scZoom img{width:100%;max-height:52vh;object-fit:contain;display:block;border-radius:8px;background:rgba(0,0,0,.3)}
+.sczcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sczcols button{border:0;background:none;color:var(--text);text-align:left;padding:0;cursor:pointer;min-width:0}
+.sczcols .sw{display:block;height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.16);margin-bottom:4px}
+.sczcols b{display:block;font-size:11.5px}.sczcols small{color:var(--muted);font-size:10px}
 /* v5.82.349: クサカベ171色は名前を1行固定＋横流れ（翔万 11:46
    「ガタガタしていやだから、文字横流れにして」）。カード高さを揃える。 */
 .cplchipname{height:15px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal}
@@ -30858,7 +30881,7 @@ function cplRevIndexKick(){
   const finish = ()=>{ if(++done < batch.length) return;
     cplRevBusy = false; cplRevSave();
     const el = $('cplReverseSec');
-    if(el && CPL.mode === 'photo'){ el.outerHTML = cplReverseHTML(); setTimeout(cplRevIndexKick, 1200); } };
+    if(el && CPL.mode === 'scheme'){ el.outerHTML = cplReverseHTML(); setTimeout(cplRevIndexKick, 1200); } };
   batch.forEach(item=>{
     const im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = ()=>{ try{
@@ -30903,7 +30926,7 @@ function cplOpenPhotoDetail(url, title, isRef, mat){
   im.onload = function(){
     try{
       const c = cplExtractColors(im);
-      if(c.length && CPL.photo && CPL.photo.dataUrl === src && CPL.mode === 'photo'){
+      if(c.length && CPL.photo && CPL.photo.dataUrl === src && CPL.mode === 'scheme'){
         CPL.photo.cols = c; CPL.photo.full = c.full || []; CPL.photo.adj = c.adj || [];
         CPL.photo.ratio = (im.naturalWidth || im.width) / Math.max(1, (im.naturalHeight || im.height));
         renderColors();
@@ -30964,6 +30987,62 @@ function cplSavedHTML(){
     + (p.ratios ? '<div class="cplphotostrip">' + p.cols.map((c, ci) => '<button style="background:' + c + ';flex:' + (p.ratios[ci] || 1) + '" aria-label="' + escA(c) + '" onclick="cplPick(\'' + c + '\',\'\')"></button>').join('') + '</div>' + (p.fullCols && p.fullCols.length ? '<div class="cplministrip" style="height:16px;margin-top:4px">' + p.fullCols.map((c, ci) => '<i style="background:' + c + ';flex:' + ((p.fullRatios || [])[ci] || 1) + '"></i>').join('') + '</div>' : '') : cplStripHTML(p.cols, p.mark)) + '</div>').join('');
 }
 
+
+/* v5.82.385: 色「配色パレット」（翔万 2026-12-26「色タブの絵の具と写真の間に
+   配色パレット」「いろんな絵や写真の配色を見れるやつ」「写真消して中身だけ
+   配色パレットに統合して」）。旧「写真」タブは廃止し、中身（写真から配色／
+   色から写真を逆引き／色の写真グリッド）はこの中へ統合。カードは図鑑の
+   絵452点・写真82点から実画像を抽出した6色＋面積比（schemes.json遅延読込）。 */
+const SC = { data:null, loading:false, err:false, kind:'all', mood:'all', hue:'all', shown:60, list:[] };
+function scLoad(){
+  if(SC.loading || SC.data) return; SC.loading = true;
+  fetch('schemes.json?v=' + APP_VERSION, { cache:'no-cache' }).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d=>{ SC.data = Array.isArray(d)? d: []; SC.loading = false; if(CPL.mode === 'scheme') renderColors(); })
+    .catch(()=>{ SC.err = true; SC.loading = false; if(CPL.mode === 'scheme') renderColors(); });
+}
+function scSet(k, v){ SC[k] = v; SC.shown = 60; renderColors(); }
+function scMore(){ SC.shown += 60; renderColors(); }
+function scCopy(hex){ gmCopy(hex.toUpperCase()); }
+function scZoom(i){
+  const x = SC.list[i]; if(!x) return;
+  let z = $('scZoom');
+  if(!z){ z = document.createElement('div'); z.id = 'scZoom'; z.onclick = function(){ z.style.display = 'none'; }; document.body.appendChild(z); }
+  z.innerHTML = '<div class="sczbox" onclick="event.stopPropagation()">'
+    + '<img src="https://lh3.googleusercontent.com/d/' + x.fid + '=w1200" alt="">'
+    + '<div class="scstrip" style="height:34px;border-radius:6px;overflow:hidden;margin-top:10px">'
+    + x.cols.map(c=>'<button style="background:' + c[0] + ';flex:' + c[1] + '" aria-label="' + escA(c[0]) + '" onclick="scCopy(\'' + c[0] + '\')"></button>').join('') + '</div>'
+    + '<div class="sczcols">' + x.cols.map(c=>'<button onclick="scCopy(\'' + c[0] + '\')"><span class="sw" style="background:' + c[0] + '"></span><b>' + esc(c[0].toUpperCase()) + '</b><small>面積 ' + c[1] + '%</small></button>').join('') + '</div>'
+    + '<b style="font-size:14px">' + esc(x.artist) + '</b>'
+    + '<p class="cplan-note" style="margin:4px 0 8px">' + esc(x.kind) + '・' + esc(x.mood) + '・主色相 ' + esc(x.hue) + (x.cap? '<br>' + esc(x.cap): '') + '</p>'
+    + '<div class="cpltoolrow" style="justify-content:flex-start"><button class="cplmini" onclick="document.getElementById(\'scZoom\').style.display=\'none\';openDetail(' + Number(x.aid) + ')">作家ページへ ›</button>'
+    + '<button class="cplmini" onclick="document.getElementById(\'scZoom\').style.display=\'none\'">閉じる</button></div></div>';
+  z.style.display = 'flex';
+}
+function cplSchemeHTML(){
+  let h = '<h3 class="cplh" style="margin-top:10px">配色パレット</h3>'
+    + '<p class="cplan-note">いろんな絵と写真から、そのまま抽出した配色。帯の幅が画面の中の面積比。色を押すとコードをコピー、絵を押すと拡大。</p>';
+  if(SC.err) return h + '<p class="cplan-note">配色一覧を読み込めませんでした。</p>' + cplPhotoHTML();
+  if(!SC.data){ scLoad(); return h + '<p class="cplan-note">読み込み中…</p>' + cplPhotoHTML(); }
+  const kinds = [['all','全部'],['絵','絵'],['写真','写真']];
+  const moods = ['all','ダルトーン','鮮やか','穏やか','明るい・白基調','暗い・黒基調'];
+  const hues = ['all','赤','橙・茶','黄','緑','青緑','青','紫','無彩色'];
+  const cnt = f => SC.data.filter(f).length;
+  h += '<div class="scfilter">' + kinds.map(k=>'<button class="' + (SC.kind===k[0]?'on':'') + '" onclick="scSet(\'kind\',\'' + k[0] + '\')">' + k[1] + ' ' + (k[0]==='all'? SC.data.length: cnt(x=>x.kind===k[0])) + '</button>').join('') + '</div>';
+  h += '<div class="scfilter">' + moods.map(m=>'<button class="' + (SC.mood===m?'on':'') + '" onclick="scSet(\'mood\',\'' + m + '\')">' + (m==='all'?'雰囲気全部':m) + ' ' + (m==='all'? SC.data.length: cnt(x=>x.mood===m)) + '</button>').join('') + '</div>';
+  h += '<div class="scfilter">' + hues.map(m=>'<button class="' + (SC.hue===m?'on':'') + '" onclick="scSet(\'hue\',\'' + m + '\')">' + (m==='all'?'色相全部':m) + ' ' + (m==='all'? SC.data.length: cnt(x=>x.hue===m)) + '</button>').join('') + '</div>';
+  const list = SC.data.filter(x=>(SC.kind==='all'||x.kind===SC.kind)&&(SC.mood==='all'||x.mood===SC.mood)&&(SC.hue==='all'||x.hue===SC.hue));
+  SC.list = list;
+  h += '<p class="cplan-note" style="margin-top:8px">' + list.length + '点</p>';
+  h += '<div class="scgrid m-' + MAT.mode + '">' + list.slice(0, SC.shown).map((x,i)=>
+    '<div class="sccard"><img src="https://lh3.googleusercontent.com/d/' + x.fid + '=w600" alt="" loading="lazy" onclick="scZoom(' + i + ')">'
+    + '<div class="scstrip">' + x.cols.map(c=>'<button style="background:' + c[0] + ';flex:' + c[1] + '" aria-label="' + escA(c[0]) + '" onclick="scCopy(\'' + c[0] + '\')"></button>').join('') + '</div>'
+    + '<div class="scbody"><b>' + esc(x.artist) + '</b><small>' + esc(x.kind) + '・' + esc(x.mood) + '・' + esc(x.hue) + '</small></div></div>').join('') + '</div>';
+  if(list.length > SC.shown) h += '<div class="cpltoolrow"><button class="cplmini" onclick="scMore()">もっと見る（残り' + (list.length - SC.shown) + '点）</button></div>';
+  if(!list.length) h += '<p class="cplan-note">該当する配色がありません。</p>';
+  h += '<h3 class="cplh">自分の写真から・色から逆引き（旧・写真タブの中身）</h3>' + cplPhotoHTML();
+  return h;
+}
+
 /* v5.82.327: ☆はお気に入りの場所（彼の指示 2026-12-21 20:53
    「写真の隣に星マークで、そこお気に入りね」）。保存した配色と
    お気に入り色をここへ集めた。 */
@@ -30979,6 +31058,7 @@ function cplFavPageHTML(){
    足し、写真グリッドは下部に残した。 */
 function renderColors(){
   const v = $('viewMaterials'); if(!v) return;
+  if(CPL.mode === 'photo') CPL.mode = 'scheme'; /* v5.82.385 旧・写真タブ統合 */
   const items = matList().filter(m=> (m.tags || []).indexOf('色') >= 0);
   MAT.items = items;
   let h = matHeadHTML(matSegHTML())
@@ -30987,9 +31067,9 @@ function renderColors(){
     + '<div class="cpltoprow"><span class="topsp"></span>'
     + '<button class="cplmode' + (CPL.mode === 'rgb' ? ' on' : '') + '" onclick="cplSetMode(\'rgb\')">光</button>'
     + '<button class="cplmode' + (CPL.mode === 'ryb' ? ' on' : '') + '" onclick="cplSetMode(\'ryb\')">絵の具</button>'
-    + '<button class="cplmode' + (CPL.mode === 'photo' ? ' on' : '') + '" onclick="cplSetMode(\'photo\')">写真</button>'
+    + '<button class="cplmode' + (CPL.mode === 'scheme' ? ' on' : '') + '" onclick="cplSetMode(\'scheme\')">配色パレット</button>'
     + '<button class="cplmode' + (CPL.mode === 'fav' ? ' on' : '') + '" onclick="cplSetMode(\'fav\')" aria-label="お気に入り">☆</button></div>'
-    + (CPL.mode === 'photo' ? cplPhotoHTML() + '</div>'
+    + (CPL.mode === 'scheme' ? cplSchemeHTML() + '</div>'
       : CPL.mode === 'fav' ? cplFavPageHTML() + '</div>' : cplDiscHTML()
     + '<div class="cplselrow"><span class="cplselname" id="cplSelName">' + esc(CPL.name) + '</span>'
     + '<span class="cplselhex" id="cplSelHex">' + esc(CPL.sel.toUpperCase()) + '</span>'
@@ -31039,7 +31119,7 @@ function renderColors(){
   v.innerHTML = h;
   mtJustifyAll(v);
   cplDrawDisc(); cplDiscArm();
-  if(CPL.mode === 'photo') setTimeout(cplRevIndexKick, 600);
+  if(CPL.mode === 'scheme') setTimeout(cplRevIndexKick, 600);
 }
 let RATIO_CACHE = null, ratioSaveTimer = null;
 function ratioCache(){ if(RATIO_CACHE) return RATIO_CACHE; try{ RATIO_CACHE = JSON.parse(storeGet('zukan.ratios') || '{}'); }catch(e){ RATIO_CACHE = {}; } if(!RATIO_CACHE || typeof RATIO_CACHE !== 'object') RATIO_CACHE = {}; return RATIO_CACHE; }
@@ -36165,7 +36245,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.384'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.385'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
