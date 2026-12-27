@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.405">
+<meta name="app-version" content="5.82.406">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -30156,7 +30156,7 @@ function cmpDia(code, stretch){
    どちらも無い実例には重ねず「模式図は概念図」と明記する。 */
 const CMP_FIXED = {thirds:1, golden:1, fib:1, rootrect:1, diagmethod:1, diag:1, center:1, symmetry:1, grid:1, xshape:1, splitview:1};
 const CMP_ANN = {
- '1SRwid2RBt30iyJ5NTTCtBWbdC7uOz51Q': [['e',70,39,11,37],['e',91,54,10,43],['l',0,72,62,44],['l',12,100,84,56],['l',0,54,48,34]],
+ '1SRwid2RBt30iyJ5NTTCtBWbdC7uOz51Q': [['e',70,39,11,37],['e',91,54,10,43],['l',0,77,62,48],['l',0,88,64,58],['l',1,100,83,59],['l',39,59,83,83],['l',14,58,83,97]],
  '1bfdojwoIEMCQXBPjIbwJTKNVuda8MDmZ': [['e',30,40,26,32],['e',70,74,26,20],['c',73,47,7]],
  '1K_QoyQSlkLCBMIzugNWuILU5V07jXlbG': [['l',4,74,98,47],['e',42,37,16,5],['e',50,24,44,18]],
  '1wJR7zieOS73kUuwwvPPmXRVHWMp5tVrg': [['c',13,34,12],['p','38,78 56,24 74,78'],['c',86,30,7],['c',70,86,8]],
@@ -30413,7 +30413,7 @@ const RC_ITEMS=[["配置","対角線・反射","アンリ・カルティエ＝�
 function rcSetCat(c){ MAT.rcCat=c; window.scrollTo(0,0); pillKeepRender(); }
 function rcSetMode(m){ if(MODES.indexOf(m)<0) return; SURF.rc=m; storeSet('zukan.smode.rc',m);
   document.querySelectorAll('.rclist').forEach(g=>{ g.className='gwlist rclist m-'+m; }); syncSurfBar('rc'); }
-const RC_ANN={'1SyuLj4u4Jv3T49WemnUWOA-CdtLsMSjY':[['l',84,40,62,61],['l',84,40,87,67],['l',62,68,76,92],['l',87,68,76,92],['l',0,42,58,42],['l',10,67,67,64]]};
+const RC_ANN={'1SyuLj4u4Jv3T49WemnUWOA-CdtLsMSjY':[['l',84,39,61,61],['l',84,39,84,68],['l',60,73,80,92],['l',84,68,80,92],['l',0,42,58,42],['l',12,65,66,67]]};
 function rcOverlay(pat,fileId){
   if(fileId && RC_ANN[fileId]) return '<svg class="rcov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+cmpAnnSVG(RC_ANN[fileId]).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</svg>';
   let lines='';
@@ -36822,7 +36822,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.405'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.406'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
