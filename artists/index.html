@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.417">
+<meta name="app-version" content="5.82.418">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4006,12 +4006,15 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .dtlabels span.on{color:var(--fab);font-weight:700}
 /* v5.82.415: クロッキー categories */
 .dtcats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dtcats::-webkit-scrollbar{display:none}.dtcats button{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14.5px;font-family:inherit;cursor:pointer;white-space:nowrap}.dtcats button.on{background:var(--fab);color:var(--fabink);font-weight:700;border-color:transparent}.dtcats button small{opacity:.75;font-size:12px;margin-left:4px}
-/* v5.82.415: 資料選択は全部表示・横3列グリッド（ホイール廃止、本人指定） */
+/* v5.82.415: 資料選択は全部表示・横3列グリッド（ホイール廃止、本人指定）。v5.82.418: 箱がデカすぎ（本人）→コンパクト化（高さ56→38px・文字14→12.5px・隙間9→6px）。選択グリッドの箱はコンパクトに（恒常ルール） */
 #matgrid{position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
-#matgrid .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:10px 16px 28px;box-sizing:border-box;animation:cmpdUp .24s ease-out}
-.matgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
-.matgrid3 button{min-height:56px;padding:8px 4px;border-radius:12px;border:1px solid var(--line,#6b5138);background:transparent;color:inherit;font-size:14px;font-family:inherit;cursor:pointer;line-height:1.35;overflow-wrap:anywhere}
+#matgrid .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:6px 12px 16px;box-sizing:border-box;animation:cmpdUp .24s ease-out}
+#matgrid .cmpdgrab{margin:0 auto 6px;padding:6px 60px}
+#matgrid .cmpdhead b{font-size:16px}
+.matgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.matgrid3 button{min-height:38px;padding:4px 2px;border-radius:9px;border:1px solid var(--line,#6b5138);background:transparent;color:inherit;font-size:12.5px;font-family:inherit;cursor:pointer;line-height:1.25;overflow-wrap:anywhere}
 .matgrid3 button.on{background:var(--fab);color:var(--fabink);font-weight:700;border-color:transparent}
+.matgrid3 button small{opacity:.7;font-size:11px;margin-left:2px}
 /* v5.82.415: iPhone時計アプリ風 分/秒ホイール */
 .dtwheelwrap{position:relative;display:flex;justify-content:center;gap:6px;margin:2px 0 4px}
 .dtwheel{height:144px;width:104px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
@@ -28045,11 +28048,20 @@ function matGridPick(t){ matGridClose(); matSetTab(t); }
 function matSetTab(t){ if(t==='paintsim'){ location.href='paint-trial.html?v='+APP_VERSION; return; } if(t==='drawtrain') DT.browse=false; MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
 function matTagSet(t){ MAT.tag = t; renderMaterials(); }
 function matTagWheel(){
+  /* v5.82.418: タグもホイール廃止、全表示・横3列コンパクトグリッド（本人指定。全表示はいつもまず横3列） */
   const names = MAT.tagNames || [], all = MAT.allTags || {};
   const items = [{v: null, label: '全部', n: (MAT.items && !MAT.tag)? MAT.items.length: null}]
     .concat(names.map(t => ({v: t, label: '#' + t, n: all[t]})));
-  pkOpen('タグ', items, Math.max(0, items.findIndex(it => it.v === (MAT.tag || null))), v => matTagSet(v));
+  MAT._tagGridItems = items;
+  let z=document.getElementById('matgrid');
+  if(!z){ z=document.createElement('div'); z.id='matgrid'; document.body.appendChild(z);
+    z.addEventListener('click',e=>{ if(e.target===z) matGridClose(); }); }
+  z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="タグを選ぶ"><div class="cmpdgrab"></div>'
+    +'<div class="cmpdhead"><b>タグ</b></div>'
+    +'<div class="matgrid3">'+items.map((it,i)=>'<button class="'+((MAT.tag||null)===it.v?'on':'')+'" aria-pressed="'+((MAT.tag||null)===it.v)+'" onclick="matTagGridPick('+i+')">'+esc(it.label)+(it.n!=null?' <small>'+it.n+'</small>':'')+'</button>').join('')+'</div></div>';
+  z.style.display='flex'; document.body.style.overflow='hidden';
 }
+function matTagGridPick(i){ const it=(MAT._tagGridItems||[])[i]; matGridClose(); if(it) matTagSet(it.v); }
 function matTagToggle(){ MAT.tagOpen = !MAT.tagOpen; renderMaterials(); }
 function matZoomTag(t){ const z = $('mtZoom'); if(z) z.style.display = 'none'; MAT.tag = t; MAT.tab = 'photos'; MAT.tagOpen = false; renderMaterials(); window.scrollTo(0, 0); }
 function matSelectOn(){ MAT.select = true; MAT.sel = {}; renderMaterials(); }
@@ -37272,7 +37284,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.417'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.418'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
