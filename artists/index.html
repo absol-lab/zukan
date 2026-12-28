@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.418">
+<meta name="app-version" content="5.82.419">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4015,6 +4015,15 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .matgrid3 button{min-height:38px;padding:4px 2px;border-radius:9px;border:1px solid var(--line,#6b5138);background:transparent;color:inherit;font-size:12.5px;font-family:inherit;cursor:pointer;line-height:1.25;overflow-wrap:anywhere}
 .matgrid3 button.on{background:var(--fab);color:var(--fabink);font-weight:700;border-color:transparent}
 .matgrid3 button small{opacity:.7;font-size:11px;margin-left:2px}
+/* v5.82.419: 視点シミュレーター */
+.vpsimcard{margin:4px 0 20px}
+.vpsimsvg{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line,#6b5138)}
+.vpwhere{font-size:13px;color:var(--mut);margin:8px 2px 2px;line-height:1.6}
+.vppresets{margin:2px 0 10px}
+.vpslider{display:flex;align-items:center;gap:10px;margin:2px 0}
+.vpslider span{flex:0 0 64px;font-size:13px;color:var(--mut)}
+.vpslider input{flex:1;height:36px;accent-color:var(--fab);margin:0}
+.vpslider small{flex:0 0 14px;color:var(--mut)}
 /* v5.82.415: iPhone時計アプリ風 分/秒ホイール */
 .dtwheelwrap{position:relative;display:flex;justify-content:center;gap:6px;margin:2px 0 4px}
 .dtwheel{height:144px;width:104px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
@@ -28020,8 +28029,8 @@ function matList(){
    and ランダム (the random-photo draw, moved in from its own
    view at his call). One shared header builder keeps the three
    tabs on the same scaffold. */
-const MAT_TABS = [['photos','写真'],['kono','今ここ'],['textures','テクスチャ'],['colors','色'],['drawtrain','クロッキー'],['viewpoint','視点'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品'],['hadairo','色彩トレーニング'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']];
-const MAT_COLOR_GROUP=[['colors','色'],['gradmap','グラデーション'],['palette','パレット']];
+const MAT_TABS = [['photos','写真'],['textures','テクスチャ'],['colors','色'],['drawtrain','クロッキー'],['viewpoint','視点'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']]; /* v5.82.419: 今ここタブ削除（写真は写真タブの#今ここタグへ、言葉カード削除）、色彩トレーニングは色タブへ統合 */
+const MAT_COLOR_GROUP=[['colors','色'],['gradmap','グラデーション'],['palette','パレット'],['hadairo','色彩トレーニング']];
 function matColorSubHTML(){
   if(!MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)) return '';
   return '<div class="gwfilter" role="tablist" aria-label="色の種類">'+MAT_COLOR_GROUP.map(t=>'<button role="tab" aria-selected="'+(MAT.tab===t[0])+'" class="'+(MAT.tab===t[0]?'on':'')+'" onclick="matSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
@@ -30551,17 +30560,140 @@ function vpDetail(i){
     +'<a href="https://x.com/filmartsha/status/2136871782758207906" target="_blank" rel="noopener">出典Xを開く ›</a></div></div>';
   z.style.display='flex'; document.body.style.overflow='hidden';
 }
+/* v5.82.419: 資料「視点」作り直し（GPT協議 2026-12-28＋本人
+   「視点が違うだけで対象が人である必要はない」「どこからの
+   視点なのかってのが大事」）。棒人間48パターンは非表示にし
+   （データは残置）、12プリセット＋可変3Dシミュレーターへ。
+   対象は椅子／箱／部屋／人。視点＝観察者がどこにいて、
+   どちらを向き、どの範囲を見るか（高さ・水平方向・距離・
+   画角・傾き）。 */
+const VP2_SUBJS=[['chair','椅子'],['box','箱'],['room','部屋'],['person','人']];
+const VP2_PRESETS=[
+ ['真上',35,82,6.5],['俯瞰',35,45,6],['アイレベル',35,8,6],['あおり',35,-18,6],['地面すれすれ',35,-38,6],
+ ['正面',0,10,6],['斜め前',40,14,6],['真横',90,10,6],['背後',180,14,6],
+ ['寄り',35,12,3.2],['標準',35,14,6],['引き',35,16,10]];
+const VP2={subj:'chair',az:35,el:18,dist:6,fov:50,roll:0,preset:null};
+function vp2Box(faces,cx,cy,cz,w,h,d,col){
+  const x0=cx-w/2,x1=cx+w/2,y0=cy,y1=cy+h,z0=cz-d/2,z1=cz+d/2;
+  const V=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  [[0,1,2,3,.72],[5,4,7,6,1],[4,0,3,7,.85],[1,5,6,2,.6],[3,2,6,7,1.12],[4,5,1,0,.45]]
+    .forEach(f=>faces.push({pts:f.slice(0,4).map(i=>V[i]),col:col,sh:f[4]}));
+}
+function vp2Shade(hex,sh){
+  const n=parseInt(hex.slice(1),16);
+  const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*sh))));
+  return 'rgb('+c.join(',')+')';
+}
+function vp2SVG(){
+  const az=VP2.az*Math.PI/180, el=VP2.el*Math.PI/180;
+  const target=[0,0.75,0];
+  const cam=[target[0]+VP2.dist*Math.cos(el)*Math.sin(az),
+             target[1]+VP2.dist*Math.sin(el),
+             target[2]+VP2.dist*Math.cos(el)*Math.cos(az)];
+  let fwd=target.map((v,i)=>v-cam[i]); const fl=Math.hypot(...fwd); fwd=fwd.map(v=>v/fl);
+  let right=[-fwd[2],0,fwd[0]]; const rl=Math.hypot(...right)||1; right=right.map(v=>v/rl);
+  if(Math.abs(fwd[1])>0.98) right=[Math.cos(az),0,-Math.sin(az)];
+  const up=[right[1]*fwd[2]-right[2]*fwd[1],right[2]*fwd[0]-right[0]*fwd[2],right[0]*fwd[1]-right[1]*fwd[0]];
+  const roll=VP2.roll*Math.PI/180, cr=Math.cos(roll), sr=Math.sin(roll);
+  const focal=180/Math.tan(VP2.fov*Math.PI/360);
+  const proj=p=>{
+    const d=p.map((v,i)=>v-cam[i]);
+    const z=d[0]*fwd[0]+d[1]*fwd[1]+d[2]*fwd[2];
+    if(z<0.25) return null;
+    let x=(d[0]*right[0]+d[1]*right[1]+d[2]*right[2])*focal/z;
+    let y=(d[0]*up[0]+d[1]*up[1]+d[2]*up[2])*focal/z;
+    const rx=x*cr-y*sr, ry=x*sr+y*cr;
+    return [180+rx,135-ry,z];
+  };
+  let s='<svg viewBox="0 0 360 270" class="vpsimsvg" role="img" aria-label="視点シミュレーター">';
+  s+='<rect x="0" y="0" width="360" height="270" fill="#efe6d0"/>';
+  /* ground grid */
+  for(let i=-4;i<=4;i++){
+    [[[i,0,-4],[i,0,4]],[[-4,0,i],[4,0,i]]].forEach(seg=>{
+      const a=proj(seg[0]),b=proj(seg[1]);
+      if(a&&b) s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#b09a72" stroke-width="1" opacity=".55"/>';
+    });
+  }
+  const faces=[];
+  if(VP2.subj==='chair'){
+    vp2Box(faces,0,0.85,0,1.1,0.12,1.0,'#8a4b2a');           /* seat */
+    vp2Box(faces,0,0.97,-0.46,1.1,1.15,0.1,'#a05a33');       /* back */
+    [[-0.48,-0.42],[0.48,-0.42],[-0.48,0.42],[0.48,0.42]].forEach(l=>vp2Box(faces,l[0],0,l[1],0.09,0.85,0.09,'#6e3a20'));
+  }else if(VP2.subj==='box'){
+    vp2Box(faces,0,0,0,1.5,1.1,1.1,'#b08d57');
+    vp2Box(faces,0.25,1.1,0,0.9,0.55,0.8,'#8a4b2a');
+  }else if(VP2.subj==='room'){
+    vp2Box(faces,0,0,-1.6,3.4,2.6,0.12,'#c9b48c'); /* back wall */
+    vp2Box(faces,-1.7,0,0,0.12,2.6,3.2,'#bfa87e');
+    vp2Box(faces,1.7,0,0,0.12,2.6,3.2,'#a8905f');
+    vp2Box(faces,-0.7,1.15,-1.52,1.0,1.1,0.06,'#7d94a8');    /* window */
+    vp2Box(faces,0.55,0,0.2,1.0,0.75,0.7,'#8a4b2a');         /* table */
+    vp2Box(faces,0.55,0.75,0.2,0.5,0.4,0.45,'#5d6e4e');      /* object on table */
+  }else{
+    vp2Box(faces,-0.22,0,0,0.3,0.95,0.34,'#3d4a63');
+    vp2Box(faces,0.22,0,0,0.3,0.95,0.34,'#46536e');
+    vp2Box(faces,0,0.95,0,0.85,0.85,0.45,'#8a4b2a');
+    vp2Box(faces,-0.58,0.95,0,0.24,0.8,0.3,'#7a4023');
+    vp2Box(faces,0.58,0.95,0,0.24,0.8,0.3,'#7a4023');
+  }
+  const drawn=[];
+  faces.forEach(f=>{
+    const ps=f.pts.map(proj);
+    if(ps.some(p=>!p)) return;
+    drawn.push({ps:ps,z:ps.reduce((a,p)=>a+p[2],0)/ps.length,col:vp2Shade(f.col,f.sh)});
+  });
+  drawn.sort((a,b)=>b.z-a.z);
+  drawn.forEach(d=>{
+    s+='<polygon points="'+d.ps.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+d.col+'" stroke="#3a2a1a" stroke-width="1.2" stroke-linejoin="round"/>';
+  });
+  if(VP2.subj==='person'){
+    const c=proj([0,2.08,0]);
+    if(c) s+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+Math.max(4,focal*0.27/c[2]).toFixed(1)+'" fill="#d9b48f" stroke="#3a2a1a" stroke-width="1.2"/>';
+  }
+  /* frame thirds, faint */
+  s+='<path d="M120 0V270M240 0V270M0 90H360M0 180H360" stroke="#3a2a1a" stroke-width="1" opacity=".12"/>';
+  s+='</svg>';
+  return s;
+}
+function vp2Where(){
+  const el=VP2.el, az=((VP2.az%360)+360)%360;
+  const h=el>=65?'真上から':el>=30?'上から見下ろして':el>=2?'ほぼ同じ高さから':el>=-25?'下から見上げて':'地面すれすれから見上げて';
+  const dir=az<25||az>335?'正面':az<70?'斜め前':az<115?'真横':az<160?'斜め後ろ':az<205?'背後':az<250?'斜め後ろ（反対側）':az<295?'真横（反対側）':'斜め前（反対側）';
+  const dist=VP2.dist<=3.8?'寄って':VP2.dist<=7.5?'標準の距離で':'引いて';
+  return h+'・'+dir+'・'+dist+'見る';
+}
+function vp2Refresh(){
+  const box=$('vpSimBox'); if(box) box.innerHTML=vp2SVG();
+  const w=$('vpWhere'); if(w) w.textContent='どこから：'+vp2Where()+'（高さ '+Math.round(VP2.el)+'°／方向 '+Math.round(VP2.az)+'°／距離 '+VP2.dist.toFixed(1)+'／画角 '+Math.round(VP2.fov)+'°／傾き '+Math.round(VP2.roll)+'°）';
+  document.querySelectorAll('.vppreset').forEach((b,i)=>b.classList.toggle('on',VP2.preset===i));
+  document.querySelectorAll('.vpsubj').forEach(b=>b.classList.toggle('on',b.dataset.s===VP2.subj));
+}
+function vp2Set(k,v){ VP2[k]=parseFloat(v); VP2.preset=null; vp2Refresh(); }
+function vp2Subj(s){ VP2.subj=s; vp2Refresh(); }
+function vp2Preset(i){
+  const p=VP2_PRESETS[i]; if(!p) return;
+  VP2.az=p[1]; VP2.el=p[2]; VP2.dist=p[3]; VP2.preset=i;
+  [['vpAz',VP2.az],['vpEl',VP2.el],['vpDist',VP2.dist]].forEach(([id,v])=>{ const e=$(id); if(e) e.value=v; });
+  vp2Refresh();
+}
+function vp2Slider(id,label,k,min,max,step,val,unit){
+  return '<div class="vpslider"><span>'+label+'</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" aria-label="'+label+'" oninput="vp2Set(\''+k+'\',this.value)"><small>'+unit+'</small></div>';
+}
 function renderViewpoint(){
   const v=$('viewMaterials'); if(!v) return;
-  const cat=MAT.vpCat||'全部';
-  let h=matHeadHTML(surfModebarHTML('vp','vpSetMode'));
-  h+='<div class="gwfilter">'+VP_CATS.map(c=>'<button class="'+(cat===c?'on':'')+'" aria-pressed="'+(cat===c)+'" onclick="vpSetCat(\''+c+'\')">'+c+' '+(c==='全部'?VP_PATTERNS.length:VP_PATTERNS.filter(p=>p[0]===c).length)+'</button>').join('')+'</div>';
-  const items=VP_PATTERNS.map((p,i)=>({p:p,i:i})).filter(o=>cat==='全部'||o.p[0]===cat);
-  h+='<div class="gwlist vplist m-'+SURF.vp+'">'+items.map(o=>{ const p=o.p;
-    return '<div class="cmpcard" role="button" tabindex="0" aria-label="'+escA(p[1]+'の詳細を開く')+'" onclick="vpDetail('+o.i+')"><div class="cmpdia">'+vpDia(p)+'</div>'
-      +'<span class="cmpname"><span class="cmptitle">'+esc(p[1])+'</span><span class="cmpcatrow"><span class="cmpcat">'+esc(p[0])+'</span></span></span></div>';
-  }).join('')+'</div>';
+  let h=matHeadHTML('');
+  h+='<div class="vpsimcard"><div id="vpSimBox">'+vp2SVG()+'</div>'
+    +'<div class="vpwhere" id="vpWhere"></div>'
+    +'<div class="gwfilter">'+VP2_SUBJS.map(s=>'<button class="vpsubj'+(VP2.subj===s[0]?' on':'')+'" data-s="'+s[0]+'" aria-pressed="'+(VP2.subj===s[0])+'" onclick="vp2Subj(\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>'
+    +'<div class="matgrid3 vppresets">'+VP2_PRESETS.map((p,i)=>'<button class="vppreset'+(VP2.preset===i?' on':'')+'" onclick="vp2Preset('+i+')">'+p[0]+'</button>').join('')+'</div>'
+    +vp2Slider('vpEl','高さ','el',-45,85,1,VP2.el,'°')
+    +vp2Slider('vpAz','水平方向','az',-180,180,1,VP2.az,'°')
+    +vp2Slider('vpDist','距離','dist',2.6,11,0.1,VP2.dist,'')
+    +vp2Slider('vpFov','画角','fov',28,95,1,VP2.fov,'°')
+    +vp2Slider('vpRoll','傾き','roll',-30,30,1,VP2.roll,'°')
+    +'</div>';
   v.innerHTML=h;
+  vp2Refresh();
 }
 
 
@@ -30923,7 +31055,7 @@ function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
   if(MAT.tab === 'random'){ renderRandom(); return; }
   if(MAT.tab === 'textures'){ renderTextures(); return; }
-  if(MAT.tab === 'kono'){ renderKono(); return; }
+  if(MAT.tab === 'kono'){ MAT.tab='photos'; MAT.tag='今ここ'; } /* v5.82.419 今ここタブ削除 */
   if(MAT.tab === 'rooms'){ renderRooms(); return; }
   if(MAT.tab === 'colors'){ renderColors(); return; }
   if(MAT.tab === 'hadairo'){ renderHadairo(); return; }
@@ -37284,7 +37416,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.418'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.419'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
