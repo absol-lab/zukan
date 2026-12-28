@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.416">
+<meta name="app-version" content="5.82.417">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -3972,7 +3972,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 #gwysheet .gwypick{background:var(--card);color:var(--text);width:100%;border-top:3px solid var(--accent);box-shadow:0 -12px 34px rgba(0,0,0,.5);border-radius:18px 18px 0 0;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:gwyUp .24s ease-out}
 @keyframes gwyUp{from{transform:translateY(46px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#gwysheet{animation:none}#gwysheet .gwypick{animation:none}}
-#gwysheet .gwygrab{width:40px;height:4px;border-radius:999px;background:var(--muted);opacity:.7;margin:2px auto 6px}
+#gwysheet .gwygrab{width:40px;height:4px;border-radius:999px;background:var(--muted);opacity:.7;margin:2px auto 6px;touch-action:none;cursor:grab;padding:10px 60px;background-clip:content-box;box-sizing:content-box}
 #gwysheet .gwyhead{display:flex;align-items:center;justify-content:space-between}
 #gwysheet .gwyhead h3{margin:2px 0 4px;font-size:14px}
 #gwysheet .gwydone{background:none;border:none;font:inherit;font-size:14px;font-weight:800;color:color-mix(in srgb,var(--accent) 55%,var(--text));cursor:pointer;padding:10px 6px;margin:-6px -6px -6px 0;min-height:44px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -4071,7 +4071,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 #cmpdetail .cmpdsheet,#vpdetail .cmpdsheet,#rcdetail .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:10px 18px 28px;box-sizing:border-box;animation:cmpdUp .24s ease-out}
 @keyframes cmpdUp{from{transform:translateY(46px);opacity:.4}to{transform:translateY(0);opacity:1}}
 @media (prefers-reduced-motion:reduce){#cmpdetail .cmpdsheet{animation:none}}
-.cmpdgrab{width:44px;height:5px;border-radius:99px;background:var(--mut,#a08b6d);margin:2px auto 12px;opacity:.7}
+.cmpdgrab{width:44px;height:5px;border-radius:99px;background:var(--mut,#a08b6d);margin:2px auto 12px;opacity:.7;touch-action:none;cursor:grab;padding:10px 60px;background-clip:content-box;box-sizing:content-box}
 .cmpdhead{display:flex;align-items:center;gap:8px}
 .cmpdhead b{font-size:19px}
 .cmpdclose{margin-left:auto;background:none;border:1px solid var(--line,#6b5138);color:inherit;border-radius:999px;padding:6px 14px;font-family:inherit;cursor:pointer}
@@ -28017,7 +28017,7 @@ function matList(){
    and ランダム (the random-photo draw, moved in from its own
    view at his call). One shared header builder keeps the three
    tabs on the same scaffold. */
-const MAT_TABS = [['photos','写真'],['kono','今ここ'],['textures','テクスチャ'],['colors','色'],['drawtrain','クロッキー'],['viewpoint','視点'],['faded','色褪せたポスター'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品'],['hadairo','色彩トレーニング'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']];
+const MAT_TABS = [['photos','写真'],['kono','今ここ'],['textures','テクスチャ'],['colors','色'],['drawtrain','クロッキー'],['viewpoint','視点'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品'],['hadairo','色彩トレーニング'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']];
 const MAT_COLOR_GROUP=[['colors','色'],['gradmap','グラデーション'],['palette','パレット']];
 function matColorSubHTML(){
   if(!MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)) return '';
@@ -28036,7 +28036,7 @@ function matTabWheel(){
   if(!z){ z=document.createElement('div'); z.id='matgrid'; document.body.appendChild(z);
     z.addEventListener('click',e=>{ if(e.target===z) matGridClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="資料の種類を選ぶ"><div class="cmpdgrab"></div>'
-    +'<div class="cmpdhead"><b>資料</b><button class="cmpdclose" onclick="matGridClose()">閉じる</button></div>'
+    +'<div class="cmpdhead"><b>資料</b></div>'
     +'<div class="matgrid3">'+MAT_TABS.map(t=>'<button class="'+(MAT.tab===t[0]?'on':'')+'" aria-pressed="'+(MAT.tab===t[0])+'" onclick="matGridPick(\''+t[0]+'\')">'+esc(t[1])+(t[0]==='paintsim'?' ↗':'')+'</button>').join('')+'</div></div>';
   z.style.display='flex'; document.body.style.overflow='hidden';
 }
@@ -30020,7 +30020,7 @@ function palDetail(i){
   if(!z){ cmpDetail(0); z = document.getElementById('cmpdetail'); }
   const meta = [c.t? c.t + '型': '', c.k || ''].filter(Boolean).join('・');
   z.innerHTML = '<div class="cmpdsheet" role="dialog" aria-label="' + escA(c.a) + '"><div class="cmpdgrab"></div>'
-    + '<div class="cmpdhead"><b>' + esc(c.a) + '</b><button class="cmpdclose" onclick="cmpDetailClose()">閉じる</button></div>'
+    + '<div class="cmpdhead"><b>' + esc(c.a) + '</b></div>'
     + (meta? '<p class="cmpdline">' + esc(meta) + '</p>': '')
     + '<img src="https://lh3.googleusercontent.com/d/' + c.f + '=w600" alt="' + escA(c.a + ' パレット') + '" style="width:100%;border-radius:8px;display:block;cursor:zoom-in" onclick="gwZoom(\'' + c.f + '\')">'
     + (c.n? '<p class="cmpdline">' + esc(c.n) + '</p>': '')
@@ -30401,7 +30401,7 @@ function cmpDetail(i){
   }
   z.innerHTML = '<div class="cmpdsheet" role="dialog" aria-label="' + escA(p.n) + '"><div class="cmpdgrab"></div>'
     + '<div class="cmpdhead"><b>' + esc(p.n) + '</b><span class="cmpcat">' + esc(p.cat) + '</span>'
-    + '<button class="cmpdclose" onclick="cmpDetailClose()">閉じる</button></div>'
+    + '</div>'
     + '<div class="cmpddia">' + cmpDia(p.d) + '<span class="cmpconcept">模式図（概念図）</span></div>'
     + '<p class="cmpdline"><b>原則</b>　' + esc(p.p) + '</p>'
     + '<p class="cmpdline"><b>効く場面</b>　' + esc(p.e) + '</p>'
@@ -30442,7 +30442,7 @@ function fdpDetail(i){
   const did = FDP_DESIGNERS[x[1]];
   z.innerHTML = '<div class="fdpsheet" role="dialog" aria-label="' + escA(x[0]) + '"><div class="cmpdgrab"></div>'
     + '<div class="cmpdhead"><b>' + esc(x[0]) + '</b><span class="cmpcat">' + esc(x[3]) + '</span>'
-    + '<button class="cmpdclose" onclick="fdpDetailClose()">閉じる</button></div>'
+    + '</div>'
     + '<img class="fdpdimg" src="https://lh3.googleusercontent.com/d/' + x[4] + '=w600" alt="' + escA(x[0]) + '" decoding="async" onclick="gwZoom(\'' + x[4] + '\')">'
     + '<p class="fdpdmeta"><b>作家</b>　' + esc(x[1] || '作家未確認') + '<br><b>年</b>　' + esc(x[2] || '年未確認')
     + '<br><b>出典</b>　' + esc(x[5]) + '</p>'
@@ -30527,7 +30527,7 @@ function vpDetail(i){
     z.addEventListener('click',e=>{ if(e.target===z) vpDetailClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="'+escA(p[1])+'"><div class="cmpdgrab"></div>'
     +'<div class="cmpdhead"><b>'+esc(p[1])+'</b><span class="cmpcat">'+esc(p[0])+'</span>'
-    +'<button class="cmpdclose" onclick="vpDetailClose()">閉じる</button></div>'
+    +'</div>'
     +'<div class="cmpddia">'+vpDia(p)+'<span class="cmpconcept">模式図（概念図）</span></div>'
     +'<p class="cmpdline"><b>原則</b>　'+esc(p[2])+'</p>'
     +'<p class="cmpdline"><b>効く場面</b>　'+esc(p[3])+'</p>'
@@ -30600,7 +30600,7 @@ function rcDetail(i){
     z.addEventListener('click',e=>{ if(e.target===z) rcDetailClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="'+escA(x[1])+'"><div class="cmpdgrab"></div>'
     +'<div class="cmpdhead"><b>'+esc(x[1])+'</b><span class="cmpcat">'+esc(x[0])+'</span>'
-    +'<button class="cmpdclose" onclick="rcDetailClose()">閉じる</button></div>'
+    +'</div>'
     +'<div class="rcimgwrap"><img class="fdpdimg" src="https://lh3.googleusercontent.com/d/'+x[5]+'=w600" alt="'+escA(x[2]+' '+x[4])+'" decoding="async" onclick="gwZoom(\''+x[5]+'\')">'+rcOverlay(x[1],x[5])+'</div>'
     +'<p class="cmpdline"><b>なぜ効くか</b>　'+esc(x[6])+'</p>'
     +'<p class="cmpovnote">'+(RC_ANN[x[5]]?'線は実物の軸と辺を測って引いたもの':'線は画面の幾何の基準線。被写体をなぞった線ではない')+'</p>'
@@ -30692,7 +30692,7 @@ function dtDetail(i){
     z.addEventListener('click',e=>{ if(e.target===z) dtDetailClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="'+escA(x.title)+'"><div class="cmpdgrab"></div>'
     +'<div class="cmpdhead"><b>'+esc(x.cat)+'</b><span class="cmpcat">'+esc(x.artist)+'</span>'
-    +'<button class="cmpdclose" onclick="dtDetailClose()">閉じる</button></div>'
+    +'</div>'
     +'<div class="rcimgwrap"><img class="fdpdimg" src="https://lh3.googleusercontent.com/d/'+x.file+'=w600" alt="'+escA(x.artist+' '+x.cap)+'" decoding="async" onclick="gwZoom(\''+x.file+'\')"></div>'
     +'<p class="cmpdline"><b>骨</b>　'+esc(DT_BONE[x.cat])+'</p>'
     +'<p class="cmpovnote">'+esc(x.artist)+'　'+esc(x.cap)+'</p>'
@@ -30868,6 +30868,44 @@ function dtClose(){
   const z=document.getElementById('dtstage'); if(z) z.style.display='none';
   document.body.style.overflow='';
 }
+
+/* v5.82.417: 下シートは上部ハンドルを下に引っ張って閉じる（全シート共通、
+   本人恒常ルール）。閉じるボタンは置かない。背景タップでも閉じる。 */
+(function(){
+  let drag=null;
+  document.addEventListener('pointerdown',e=>{
+    const grab=e.target.closest('.cmpdgrab,.gwygrab'); if(!grab) return;
+    const sheet=grab.closest('.cmpdsheet,.fdpsheet,.gwypick'); if(!sheet) return;
+    drag={sheet:sheet,y0:e.clientY,dy:0};
+    sheet.style.transition='none';
+    try{grab.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  },{passive:false});
+  document.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    drag.dy=Math.max(0,e.clientY-drag.y0);
+    drag.sheet.style.transform='translateY('+drag.dy+'px)';
+  },{passive:true});
+  const end=()=>{
+    if(!drag) return;
+    const sheet=drag.sheet,dy=drag.dy; drag=null;
+    sheet.style.transition='transform .22s ease-out';
+    if(dy>80){
+      sheet.style.transform='translateY(110%)';
+      setTimeout(()=>{ const back=sheet.parentElement;
+        if(back){ back.style.display='none'; }
+        sheet.style.transform=''; sheet.style.transition='';
+        document.body.style.overflow='';
+        if(typeof pkItems!=='undefined'){ pkItems=null; pkCb=null; }
+      },220);
+    }else{
+      sheet.style.transform='';
+      setTimeout(()=>{ sheet.style.transition=''; },240);
+    }
+  };
+  document.addEventListener('pointerup',end);
+  document.addEventListener('pointercancel',end);
+})();
 
 function renderMaterials(){
   const v = $('viewMaterials'); if(!v) return;
@@ -37234,7 +37272,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.416'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.417'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 function isEditing(){ return !!document.getElementById('ef_name'); }
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
