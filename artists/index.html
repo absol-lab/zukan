@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.426">
+<meta name="app-version" content="5.82.427">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4424,12 +4424,15 @@ input.cplrange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;backgr
 .sczcols button{border:0;background:none;color:var(--text);text-align:left;padding:0;cursor:pointer;min-width:0}
 .sczcols .sw{display:block;height:34px;border-radius:6px;border:1px solid rgba(255,255,255,.16);margin-bottom:4px}
 .sczcols b{display:block;font-size:11.5px}.sczcols small{color:var(--muted);font-size:10px}
-/* v5.82.426 色から探す */
-.csdots{display:grid;grid-template-columns:repeat(8,1fr);gap:8px 6px;margin:12px 0 4px}
-.csdot{border:0;background:none;padding:0;cursor:pointer;color:var(--muted);font-size:8px;letter-spacing:-.04em;line-height:1.2;white-space:nowrap;overflow:hidden;-webkit-touch-callout:none;user-select:none}
-.csdot i{display:block;width:32px;height:32px;margin:0 auto 3px;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+/* v5.82.426 色から探す / v5.82.427 選択枠切れ修正: overflow:hiddenがbox-shadowの丸枠を切っていた */
+.csdots{display:grid;grid-template-columns:repeat(8,1fr);gap:10px 6px;margin:8px 0 4px;padding:6px 3px 2px}
+.csdot{border:0;background:none;padding:5px 0 0;cursor:pointer;color:var(--muted);font-size:8px;letter-spacing:-.04em;line-height:1.2;white-space:nowrap;overflow:visible;-webkit-touch-callout:none;user-select:none;min-width:0}
+.csdot i{display:block;width:30px;height:30px;margin:0 auto 3px;border-radius:50%;border:1px solid rgba(255,255,255,.22);box-sizing:border-box}
 .csdot.on{color:var(--text)}
 .csdot.on i{box-shadow:0 0 0 2px var(--bg,#241610),0 0 0 4px var(--fab)}
+.csdot:disabled{opacity:.28;cursor:default}
+.csgrid{columns:2;column-gap:12px;margin:12px 0 0}.csgrid.m-wide{columns:1}.csgrid.m-compact{columns:3}.csgrid.m-mini{columns:4}.csgrid.m-micro{columns:5}
+.csgrid .sccard{break-inside:avoid;margin:0 0 12px}.csgrid .sccard img{width:100%;height:auto;object-fit:contain}
 .csrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
 .cshex{width:118px;font-size:16px;padding:6px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text)}
 .cssel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
@@ -32629,31 +32632,53 @@ function csLab(hex){
   const t=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116; x=t(x);y=t(y);z=t(z);
   return [116*y-16,500*(x-y),200*(y-z)];
 }
+function csMatch(L,tg){
+  const d=Math.hypot(L[0]-tg.lab[0],L[1]-tg.lab[1],L[2]-tg.lab[2]);
+  if(d>tg.thr) return null;
+  const pc=Math.hypot(L[1],L[2]);
+  if(tg.chroma>=18){
+    if(pc<tg.chroma*0.35) return null;
+    let diff=Math.abs((Math.atan2(L[2],L[1])-Math.atan2(tg.lab[2],tg.lab[1]))*180/Math.PI);
+    if(diff>180) diff=360-diff;
+    if(diff>38) return null;
+  }else if(Math.abs(L[0]-tg.lab[0])>10) return null;
+  return d;
+}
 function csScore(x,targets){
-  const used={}; let total=0;
-  for(const tg of targets){
-    let best=null,bi=-1;
-    x.cols.forEach((c,i)=>{ if(used[i])return; const L=csLab(c[0]);
-      const d=Math.hypot(L[0]-tg.lab[0],L[1]-tg.lab[1],L[2]-tg.lab[2]);
-      const sc=d-c[1]*0.15; if(best===null||sc<best){best=sc;bi=i;} });
-    if(best===null||best>tg.thr) return null;
-    used[bi]=1; total+=best;
-  }
-  return total;
+  const cols=x.cols.map(c=>({lab:csLab(c[0]),area:c[1]}));
+  let best=null;
+  const rec=(ti,used,total)=>{
+    if(best!==null&&total>=best) return;
+    if(ti===targets.length){best=total;return;}
+    cols.forEach((c,i)=>{ if(used[i])return; const d=csMatch(c.lab,targets[ti]); if(d===null)return;
+      used[i]=1; rec(ti+1,used,total+d-Math.min(c.area,30)*0.08); used[i]=0; });
+  };
+  rec(0,{},0);
+  return best;
 }
-function csTargets(){
-  return CS.sel.map(hex=>{ const lab=csLab(hex);
+function csCountFor(sel,favOnly){
+  if(!SC.data) return null;
+  let list=SC.data; if(favOnly) list=list.filter(x=>isFavPerson('artists',x.aid));
+  if(!sel.length) return list.length;
+  const tg=csTargetsFor(sel);
+  return list.reduce((n,x)=>n+(csScore(x,tg)!==null?1:0),0);
+}
+function csTargetsFor(sel){
+  return sel.map(hex=>{ const lab=csLab(hex);
     const chroma=Math.hypot(lab[1],lab[2]);
-    return {hex,lab,thr:11+Math.min(chroma,64)*0.30}; });
+    return {hex,lab,chroma,thr:12+Math.min(chroma,64)*0.32}; });
 }
+function csTargets(){ return csTargetsFor(CS.sel); }
 function csToggle(hex){
   const i=CS.sel.indexOf(hex);
-  if(i>=0) CS.sel.splice(i,1); else CS.sel.push(hex);
+  if(i>=0) CS.sel.splice(i,1);
+  else { if(SC.data&&csCountFor(CS.sel.concat([hex]),CS.favOnly)===0){ toast('その色を含む絵はないよ',1800); return; } CS.sel.push(hex); }
   CS.shown=60; renderColorSearch();
 }
 function csClear(){ CS.sel=[]; CS.shown=60; renderColorSearch(); }
 function csSurprise(){
-  const c=CS_COLORS[Math.floor(Math.random()*CS_COLORS.length)][1];
+  const pool=CS_COLORS.map(c=>c[1]).filter(hex=>!SC.data||csCountFor([hex],CS.favOnly)>0);
+  const c=pool[Math.floor(Math.random()*pool.length)];
   CS.sel=[c]; CS.shown=60; renderColorSearch();
 }
 function csHexAdd(){
@@ -32662,7 +32687,7 @@ function csHexAdd(){
   if(/^[0-9a-fA-F]{3}$/.test(v)) v=v.split('').map(c=>c+c).join('');
   if(!/^[0-9a-fA-F]{6}$/.test(v)){ toast('HEXは6桁で入れてね',1800); return; }
   const hex='#'+v.toUpperCase();
-  if(CS.sel.indexOf(hex)<0) CS.sel.push(hex);
+  if(CS.sel.indexOf(hex)<0){ if(SC.data&&csCountFor(CS.sel.concat([hex]),CS.favOnly)===0){ toast('その色を含む絵はないよ',1800); return; } CS.sel.push(hex); }
   CS.shown=60; renderColorSearch();
 }
 function csFavToggle(){ CS.favOnly=!CS.favOnly; CS.shown=60; renderColorSearch(); }
@@ -32671,7 +32696,7 @@ function renderColorSearch(){
   const v=$('viewMaterials'); if(!v) return;
   let h=matHeadHTML(matSegHTML())+'<div id="matflushslot">'+matFlushLineHTML()+'</div><div class="cplwrap">'
     +'<h3 class="cplh" style="margin-top:10px">色から探す</h3>'
-    +'<div class="csdots">'+CS_COLORS.map(c=>'<button class="csdot'+(CS.sel.indexOf(c[1])>=0?' on':'')+'" aria-pressed="'+(CS.sel.indexOf(c[1])>=0)+'" onclick="csToggle(\''+c[1]+'\')"><i style="background:'+c[1]+'"></i>'+c[0]+'</button>').join('')+'</div>'
+    +'<div class="csdots">'+CS_COLORS.map(c=>{const on=CS.sel.indexOf(c[1])>=0;const none=!on&&SC.data&&csCountFor(CS.sel.concat([c[1]]),CS.favOnly)===0;return '<button class="csdot'+(on?' on':'')+'" aria-pressed="'+on+'"'+(none?' disabled title="該当なし"':'')+' onclick="csToggle(\''+c[1]+'\')"><i style="background:'+c[1]+'"></i>'+c[0]+'</button>';}).join('')+'</div>'
     +'<div class="csrow"><input class="cshex" id="csHexIn" type="text" inputmode="text" placeholder="#0E7C7B" aria-label="HEXコード">'
     +'<button class="cplmini" onclick="csHexAdd()">この色を足す</button>'
     +'<button class="cplmini" onclick="csSurprise()">ランダム</button>'
@@ -32691,7 +32716,7 @@ function renderColorSearch(){
   }
   SC.list=list; CS.list=list;
   h+='<p class="cplan-note" style="margin-top:8px">'+list.length+'点 / 配色パレット'+SC.data.length+'点'+(CS.sel.length>1?'（選んだ色を全部含む絵）':'')+'</p>';
-  h+='<div class="scgrid m-'+MAT.mode+'">'+list.slice(0,CS.shown).map((x,i)=>
+  h+='<div class="csgrid m-'+MAT.mode+'">'+list.slice(0,CS.shown).map((x,i)=>
     '<div class="sccard"><img src="https://lh3.googleusercontent.com/d/'+x.fid+'=w400" alt="" loading="lazy" decoding="async" fetchpriority="low" onclick="scZoom('+i+')">'
     +'<div class="scstrip">'+x.cols.map(c=>'<button style="background:'+c[0]+';flex:'+c[1]+'" aria-label="'+escA(c[0])+'" onclick="scCopy(\''+c[0]+'\')"></button>').join('')+'</div>'
     +'<div class="scbody"><b>'+esc(x.artist)+'</b><small>'+esc(x.kind)+'・'+esc(x.mood)+'・'+esc(x.hue)+'</small></div></div>').join('')+'</div>';
@@ -37941,7 +37966,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.426'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.427'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
