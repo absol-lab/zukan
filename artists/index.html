@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.492">
+<meta name="app-version" content="5.82.493">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4114,13 +4114,12 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvselchips{display:flex; gap:3px; overflow-x:auto; padding:0 0 5px; scrollbar-width:none; align-items:center}
 .pinvselchips::-webkit-scrollbar{display:none}
 .pinvselchips button{flex:0 0 auto; line-height:1.3; font-size:12.5px; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid var(--accent); background:var(--accent); color:var(--bg,#241610); font-family:inherit; cursor:pointer; -webkit-touch-callout:none; user-select:none}
-.pinvfsec{margin-top:12px}
-.pinvfseclab{font-size:12.5px; font-weight:700; color:var(--muted); letter-spacing:.08em; margin-bottom:4px}
-.pinvfilters.wrap,.pinvcats.wrap{flex-wrap:wrap; overflow:visible; padding-bottom:0}
-.pinvfilters.wrap button,.pinvcats.wrap button{padding:4px 10px; font-size:13.5px}
-.pinvfhead{display:flex; align-items:center; gap:8px}
-.pinvfhead .pinvfresult{font-size:13px; color:var(--muted)}
-.pinvfclear{margin-left:auto; font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; cursor:pointer; -webkit-touch-callout:none; user-select:none}
+/* v5.82.493: 選抜シートはトップにあった絞り込みと同じ形
+   （本人「トップにある感じと同じで良かったのに」「横並びで
+   横スクの感じね」「コンパクトに頼む」）。見出しは左に小さく
+   添えて、各節は横並び1行・横スクロール。箱はトップの
+   .pinvfilters/.pinvcats の寸法そのまま。 */
+.pinvfsec{display:flex; align-items:center; gap:6px; margin-top:5px} .pinvlfstars{letter-spacing:1px} .pinvlfstars .on{color:var(--accent)} .pinvlfstars .half{color:var(--accent); opacity:.55} .pinvlfstars .off{color:var(--muted); opacity:.55} .pinvfseclab{flex:0 0 54px; font-size:12px; color:var(--muted)} .pinvfsec>.pinvfilters,.pinvfsec>.pinvcats{flex:1 1 auto; min-width:0; padding-bottom:0} .pinvfhead{display:flex; align-items:center; gap:8px} .pinvfhead b{font-size:15px} .pinvfhead .pinvfresult{font-size:12.5px; color:var(--muted)} .pinvfclear{margin-left:auto; font-size:12.5px; font-weight:700; padding:1px 8px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvbadge{padding:0 4px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); border:1px solid var(--line)}
 .pinvbadge.want{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
 .pinvbadge.low{color:#e08a5a; border-color:#e08a5a}
@@ -32565,7 +32564,7 @@ function paintClearFilters(){
    位置を保持して中身だけ差し替える）。 */
 function paintAfterFilterChange(){
   renderPaints();
-  if(PAINTUI.sheet === 'filters') paintShowSheet(gazaiFilterSheetHTML());
+  if(PAINTUI.sheet === 'filters') paintShowSheet(gazaiFilterSheetHTML(), true);
 }
 function paintsKey(){ return isFriendMode()? 'zukan.paints.friend': 'zukan.paints'; }
 function paintNow(){ return new Date().toISOString(); }
@@ -33318,8 +33317,30 @@ function paintOpenDetail(id, keepStack){
     : [p.maker, (p.line && p.line !== '油絵具' && p.line !== '油彩')? p.line: '',
        (p.type && p.type !== '油絵具' && p.type !== '油彩')? p.type: '',
        p.code? gazaiCodeLabel(p.code): ''].filter(Boolean).join(' ・ ');
-  const starRow = v => (v == null || v === '' || v === 0)? '未確認'
-    : (typeof v === 'number'? '★'.repeat(Math.max(0, Math.min(5, v))) + '☆'.repeat(Math.max(0, 5 - v)): esc(String(v)));
+  /* v5.82.493: 耐光性は全ブランド星で統一（本人「たいこうせいの
+     ところなにあれ」「統一して」）。満点は☆の数で分かる形。
+     クサカベ5段階／ホルベイン＊4段階（＊＊＊＊絶対堅牢〜＊変化
+     しやすい）／マツダ・マイメリ3段階／ヌーベルLF5段階（0.5刻み）
+     ／W&N AA・A・B・Cの4段階。 */
+  const starRow = v => {
+    if(v == null || v === '' || v === 0) return '未確認';
+    const stars = (n, max) => '<span class="pinvlfstars">'
+      + '<span class="on">' + '★'.repeat(Math.max(0, Math.min(max, Math.floor(n)))) + '</span>'
+      + (n % 1 >= 0.5 && Math.floor(n) < max? '<span class="half">◐</span>': '')
+      + '<span class="off">' + '☆'.repeat(Math.max(0, max - Math.ceil(n))) + '</span></span>';
+    if(typeof v === 'number') return stars(v, 5);
+    const t = String(v).trim();
+    let m;
+    if((m = /^(\*+)\s*(?:\((\d+)\))?$/.exec(t))) return stars(m[1].length, 4);
+    if((m = /^LF\s*([0-9.]+)$/i.exec(t))) return stars(parseFloat(m[1]), 5);
+    if(/^[★☆]+/.test(t)){
+      const n = (t.match(/★/g) || []).length;
+      return stars(n, (p.maker === 'マツダ' || p.maker === 'マイメリ')? 3: Math.max(3, n));
+    }
+    if((m = /^(AA|A|B|C)(?:\(|\s|\/)/.exec(t + ' ')))
+      return stars({ AA: 4, A: 3, B: 2, C: 1 }[m[1]], 4);
+    return esc(t);
+  };
   const firmRow = v => (v == null || v === '' || v === 0)? '未確認'
     : (typeof v === 'number'? '☆'.repeat(v): esc(String(v)));
   const axisBox = (axis, label) => {
@@ -33466,7 +33487,7 @@ function gazaiSeriesChipsHTML(all){
   const vals = Object.keys(n).sort((a, b) =>
     rank(a) - rank(b) || a.localeCompare(b, 'ja', { numeric: true }));
   if(!vals.length) return '';
-  return '<div class="pinvfilters wrap" role="group" aria-label="シリーズで選ぶ（複数選択、全部外すと全部表示）">'
+  return '<div class="pinvfilters" role="group" aria-label="シリーズで選ぶ（複数選択、全部外すと全部表示）">'
     + vals.map(v => '<button type="button" aria-pressed="' + (PAINTUI.series.indexOf(v) >= 0)
       + '" aria-label="シリーズ' + escA(v) + ' ' + n[v] + '色" class="'
       + (PAINTUI.series.indexOf(v) >= 0? 'on': '')
@@ -33484,9 +33505,9 @@ function gazaiFilterSheetHTML(){
     + (paintFilterActiveCount()
       ? '<button type="button" class="pinvfclear" onclick="paintClearFilters()">全部外す</button>' : '')
     + '</div>';
-  h += sec('ブランド', gazaiBrandChipsHTML(all, true, true));
+  h += sec('ブランド', gazaiBrandChipsHTML(all, true, false));
   if(isPaint){
-    h += sec('色', '<div class="pinvfilters wrap" role="group" aria-label="色で選ぶ（複数選択）">'
+    h += sec('色', '<div class="pinvfilters" role="group" aria-label="色で選ぶ（複数選択）">'
       + GAZAI_HUES.filter(x => all.some(p => gazaiHueOf(p) === x[0]))
         .map(x => '<button type="button" class="pinvhuedot' + (PAINTUI.hues.indexOf(x[0]) >= 0? ' on': '')
           + '" style="background:' + x[2] + '" aria-pressed="' + (PAINTUI.hues.indexOf(x[0]) >= 0)
@@ -33499,20 +33520,20 @@ function gazaiFilterSheetHTML(){
       + (PAINTUI.wheel? '<div class="pinvwheelchip" style="margin-top:4px"><span class="sw" style="background:'
         + PAINTUI.wheel.css + '"></span><span>色相環で選んだ色に近い順</span>'
         + '<button type="button" onclick="paintClearWheel()">外す</button></div>' : ''));
-    h += sec('透明度', '<div class="pinvfilters wrap" role="group" aria-label="透明度で選ぶ（複数選択）">'
+    h += sec('透明度', '<div class="pinvfilters" role="group" aria-label="透明度で選ぶ（複数選択）">'
       + ['透明','半透明','不透明'].filter(t => all.some(p => gazaiTransOf(p) === t))
         .map(t => '<button type="button" aria-pressed="' + (PAINTUI.transs.indexOf(t) >= 0)
           + '" class="' + (PAINTUI.transs.indexOf(t) >= 0? 'on': '')
           + '" onclick="paintToggleTrans(\'' + t + '\')">' + t + ' '
           + all.filter(p => gazaiTransOf(p) === t).length + '</button>').join('')
       + '</div>');
-    h += sec('隠蔽力', '<div class="pinvfilters wrap" role="group" aria-label="隠蔽力で選ぶ（複数選択）">'
+    h += sec('隠蔽力', '<div class="pinvfilters" role="group" aria-label="隠蔽力で選ぶ（複数選択）">'
       + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.covers.indexOf(v) >= 0)
         + '" aria-label="隠蔽力 星' + v + '" class="' + (PAINTUI.covers.indexOf(v) >= 0? 'on': '')
         + '" onclick="paintToggleAxisFilter(\'cover\',' + v + ')">' + '☆'.repeat(v) + ' '
         + all.filter(p => gazaiAxisOf(p, 'cover') === v).length + '</button>').join('')
       + '</div>');
-    h += sec('着色力', '<div class="pinvfilters wrap" role="group" aria-label="着色力で選ぶ（複数選択）">'
+    h += sec('着色力', '<div class="pinvfilters" role="group" aria-label="着色力で選ぶ（複数選択）">'
       + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.blends.indexOf(v) >= 0)
         + '" aria-label="着色力 星' + v + '" class="' + (PAINTUI.blends.indexOf(v) >= 0? 'on': '')
         + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '☆'.repeat(v) + ' '
@@ -33526,7 +33547,7 @@ function gazaiFilterSheetHTML(){
 }
 function paintOpenFilterSheet(){
   PAINTUI.sheet = 'filters';
-  paintShowSheet(gazaiFilterSheetHTML());
+  paintShowSheet(gazaiFilterSheetHTML(), true);
 }
 /* 選択中の選抜は検索欄の下にチップで残す（何で絞ってるか
    分からなくならないため）。押すとその条件だけ外れる。 */
@@ -33705,7 +33726,7 @@ function paintCloseSheet(){
   if(stack.length){
     const prev = stack.pop();
     if(prev.sheet === 'detail' && prev.detailId){ paintOpenDetail(prev.detailId, true); return; }
-    if(prev.sheet === 'filters'){ PAINTUI.sheet = 'filters'; renderPaints(); paintShowSheet(gazaiFilterSheetHTML()); return; }
+    if(prev.sheet === 'filters'){ PAINTUI.sheet = 'filters'; renderPaints(); paintShowSheet(gazaiFilterSheetHTML(), true); return; }
   }
   const z = document.getElementById('paintsheet');
   if(z) z.style.display = 'none';
@@ -40656,7 +40677,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.492'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.493'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
