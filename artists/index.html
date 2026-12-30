@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.464">
+<meta name="app-version" content="5.82.465">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4235,13 +4235,17 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pigfamchips button{flex:0 0 auto; font-size:13px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; cursor:pointer; min-height:34px; -webkit-touch-callout:none; user-select:none}
 .pigfamchips button.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent); font-weight:700}
 .matheadbtns{display:flex; gap:5px; flex:none; align-items:center}
-.mattabs.hasright .mattabbtn{padding:6px 10px}
-.mattabs.hasright .matpricebtn{padding:6px 10px}
+.tlhead.hasright{flex-wrap:nowrap; gap:5px}
+.tlhead.hasright h2{flex:none}
+.tlhead.hasright .mattabbtn{padding:6px 8px; flex:none}
+.tlhead.hasright .matpricebtn{padding:6px 8px}
+.tlhead.hasright .matownbtn{padding:6px 6px}
 .matownbtn{flex:none; display:inline-flex; align-items:center; gap:3px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:6px 8px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer; min-height:40px; font-variant-numeric:tabular-nums; -webkit-touch-callout:none; user-select:none}
 .matownbtn .pinvownicon{width:16px; height:16px; margin-top:0}
 .matownbtn.on{color:var(--text); background:color-mix(in srgb,var(--accent) 24%,var(--card)); border-color:var(--accent)}
 #paintsheet{position:fixed; inset:0; z-index:215; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55)}
 #paintsheet .cmpdsheet{background:var(--card2,#33261b); color:var(--text,#e9dcc2); width:100%; max-width:560px; max-height:88dvh; overflow-y:auto; border-radius:18px 18px 0 0; padding:3px 8px max(28px, calc(14px + env(safe-area-inset-bottom,0px))); box-sizing:border-box; animation:cmpdUp .24s ease-out}
+#paintsheet .cmpdsheet.noanim{animation:none}
 #paintsheet .cmpdhead{gap:10px}
 #paintsheet .cmpdhead b{font-size:16px; letter-spacing:.04em}
 .pinvfsw{flex:none; width:34px; height:34px; border-radius:9px; border:1px solid var(--line)}
@@ -18273,7 +18277,7 @@ t = t.replace(/([オコソトノホモヨロヲゴゾドボポ])ウ/g, '$1').rep
 /* v8.5: the ヴ fold must catch ヴ + LARGE vowel too (ヴイ for
    ヴィ) — the small-only patterns let ブイ through (audit V5c). */
 t = t.replace(/ヴ[ァア]/g, 'バ').replace(/ヴ[ィイ]/g, 'ビ').replace(/ヴ[ェエ]/g, 'ベ').replace(/ヴ[ォオ]/g, 'ボ').replace(/ヴ/g, 'ブ');
-t = t.replace(/ヂ/g, 'ジ').replace(/ヅ/g, 'ズ');
+t = t.replace(/ヂ/g, 'ジ').replace(/ヅ/g, 'ズ').replace(/ヰ/g, 'イ').replace(/ヱ/g, 'エ').replace(/ヲ/g, 'オ');
 t = t.replace(/[ァィゥェォャュョッヮヵヶ]/g, c => SMALL_KANA[c] || c);
 /* v8.5: ＝ and ＆ join the stripped separators (audit V1b:
    14 names could not be hit with the separators dropped). */
@@ -28373,8 +28377,15 @@ function matHeadHTML(segHTML, rightHTML){
   const cur = MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)? ['colors','色']
     : MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)? ['photos','写真']
     : (MAT_TABS.find(t => t[0] === MAT.tab) || MAT_TABS[0]);
-  return '<div class="mathead"><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
-    + '<div class="mattabs' + (rightHTML? ' hasright': '') + '"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ" onclick="matTabWheel()">資料：<b>' + cur[1] + '</b><span class="gcaret">▾</span></button>' + (rightHTML || '') + '</div>' + matColorSubHTML() + matPhotoSubHTML() + '</div>';
+  /* v5.82.465: 「資料」タイトルの右に種類ドロップダウンを入れて
+     1行にし、縦幅を節約する（本人 2026-12-31「資料：画材ってやつ
+     資料ってタイトルの右に入れられない？そしたら縦幅節約できる」）。
+     ドロップダウンの表示は「画材 ▾」に短縮。画材では同じ行の右に
+     チューブ2つ・価格表・顔料表が並ぶ。 */
+  return '<div class="mathead"><div class="tlhead' + (rightHTML? ' hasright': '') + '"><h2>資料</h2>'
+    + '<button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ（現在：' + cur[1] + '）" onclick="matTabWheel()"><b>' + cur[1] + '</b><span class="gcaret">▾</span></button>'
+    + '<span class="topsp"></span>' + (rightHTML || '') + (segHTML || '') + '</div>'
+    + matColorSubHTML() + matPhotoSubHTML() + '</div>';
 }
 /* v5.82.398: 資料タブはホイールで選ぶ（14タブの横スクロール帯は
    画面を占めて探しにくい。回して中央が選択中、右上完了、背景取消）。 */
@@ -32303,8 +32314,29 @@ function paintSetEven(id, v){
       evenUser: next, hidingUser: null };
     paintTouch(rec); arr.push(rec); paintsSave(arr);
   }
+  if(PAINTUI.sheet === 'detail' && PAINTUI.detailId === id){
+    /* シートを作り直さない。星・目安/本人評価・「外す」だけその場で
+       更新し、要素の位置とスクロールを一切動かさない。 */
+    const item2 = gazaiFindItem(id);
+    const user2 = item2? gazaiEvenUserOf(item2): null;
+    const est2 = item2? (()=>{ const q = Object.assign({}, item2); delete q.evenUser; delete q.hidingUser; return gazaiEvenEstOf(q); })(): null;
+    const shown2 = user2 != null? user2: est2;
+    document.querySelectorAll('#paintsheet .pinvhidestars button[aria-label*="星"]').forEach((b, i) => {
+      b.classList.toggle('on', shown2 != null && shown2 >= i + 1);
+      b.setAttribute('aria-pressed', String(user2 === i + 1));
+    });
+    const clearBtn = document.querySelector('#paintsheet .pinvhideclear');
+    if(clearBtn){
+      clearBtn.style.visibility = user2 != null? 'visible': 'hidden';
+      clearBtn.setAttribute('aria-hidden', String(user2 == null));
+      clearBtn.tabIndex = user2 != null? 0: -1;
+      clearBtn.setAttribute('onclick', "paintSetEven('" + id + "'," + (user2 != null? user2: 0) + ")");
+    }
+    const def = document.querySelector('#paintsheet .pinvevendef');
+    if(def) def.textContent = user2 != null? '本人評価': '目安';
+    return;
+  }
   renderPaints();
-  if(PAINTUI.sheet === 'detail' && PAINTUI.detailId === id) paintOpenDetail(id);
 }
 async function paintToggleOwned(id){
   const item = gazaiFindItem(id); if(!item) return;
@@ -32332,7 +32364,7 @@ async function paintToggleOwned(id){
   renderPaints();
   if(PAINTUI.sheet === 'detail') paintOpenDetail(id);
 }
-let PAINTUI = { q: '', hues: [], transs: [], owns: [], limit: 120, sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brands: [], wheel: null, wheelL: 0.60 };
+let PAINTUI = { q: '', hues: [], transs: [], evens: [], owns: [], limit: 120, sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brands: [], wheel: null, wheelL: 0.60 };
 function paintSetCat(cat){ const keepBrands = (cat === 'price' || PAINTUI.cat === 'price'); PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; if(!keepBrands) PAINTUI.brands = []; PAINTUI.wheel = null; PAINTUI.limit = 120; renderPaints(); }
 /* v5.82.449: brand tabs (his order 2026-12-30 「それぞれブランド
    ごとにタブ作って入れといて」). Brands present in the current
@@ -32365,6 +32397,7 @@ function gazaiBrandChipsHTML(list, showCount){
 /* 色・透明度は複数選択。全部外した状態が全部表示（本人 2026-12-30）。 */
 function paintToggleHue(h){ const i = PAINTUI.hues.indexOf(h); if(i >= 0) PAINTUI.hues.splice(i, 1); else PAINTUI.hues.push(h); PAINTUI.limit = 120; renderPaints(); }
 function paintToggleTrans(t){ const i = PAINTUI.transs.indexOf(t); if(i >= 0) PAINTUI.transs.splice(i, 1); else PAINTUI.transs.push(t); PAINTUI.limit = 120; renderPaints(); }
+function paintToggleEvenFilter(v){ const i = PAINTUI.evens.indexOf(v); if(i >= 0) PAINTUI.evens.splice(i, 1); else PAINTUI.evens.push(v); PAINTUI.limit = 120; renderPaints(); }
 function paintsKey(){ return isFriendMode()? 'zukan.paints.friend': 'zukan.paints'; }
 function paintNow(){ return new Date().toISOString(); }
 function paintId(){ return 'pt' + Date.now().toString(36) + Math.floor(Math.random()*1e9).toString(36); }
@@ -32451,14 +32484,85 @@ function paintClearSearch(){
   const el = document.getElementById('pinvlist'); if(el) el.innerHTML = paintListHTML();
   gazaiEnsureSwatches();
 }
+/* 音のゆれ（本人 2026-12-31「インディゴとかいんでぃごでも出て
+   欲しい。許容範囲広めで」）：ジ/ヂ/ディ、ズ/ヅ/ドゥ、チ/ティ、
+   ツ/トゥを同じ音として寄せる。normSearch の小さいかな展開後の
+   形（ディ→デイ等）で置換する。 */
+function gazaiFoldSound(t){
+  return t.replace(/デイ/g, 'ジ').replace(/テイ/g, 'チ')
+    .replace(/ドウ/g, 'ズ').replace(/トウ/g, 'ツ')
+    .replace(/ヂ/g, 'ジ').replace(/ヅ/g, 'ズ');
+}
+function gazaiStripDakuten(t){
+  const map = {'ガ':'カ','ギ':'キ','グ':'ク','ゲ':'ケ','ゴ':'コ','ザ':'サ','ジ':'シ','ズ':'ス','ゼ':'セ','ゾ':'ソ','ダ':'タ','ヂ':'チ','ヅ':'ツ','デ':'テ','ド':'ト','バ':'ハ','ビ':'ヒ','ブ':'フ','ベ':'ヘ','ボ':'ホ','パ':'ハ','ピ':'ヒ','プ':'フ','ペ':'ヘ','ポ':'ホ','ヴ':'ウ'};
+  return t.replace(/[ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴ]/g, c => map[c] || c);
+}
+/* 編集距離（入れ替えも1と数える）。多少の誤字でも当てるため
+   （本人 2026-12-31「多少誤字っても出るように」）。 */
+function gazaiEditDist(a, b, cap){
+  const la = a.length, lb = b.length;
+  if(Math.abs(la - lb) > cap) return cap + 1;
+  let prev2 = null, prev = [];
+  for(let j = 0; j <= lb; j++) prev[j] = j;
+  for(let i = 1; i <= la; i++){
+    const cur = [i];
+    let rowMin = i;
+    for(let j = 1; j <= lb; j++){
+      let v = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1]? 0: 1));
+      if(prev2 && i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1])
+        v = Math.min(v, prev2[j-2] + 1);
+      cur[j] = v;
+      if(v < rowMin) rowMin = v;
+    }
+    if(rowMin > cap) return cap + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[lb];
+}
+/* 検索スコア：3=正規化一致、2=音ゆれ・濁点なし・ローマ字一致、
+   1=誤字一致（編集距離）。完全一致を上位に置くための順位付け。 */
+function gazaiSearchScore(hay, name, qRaw){
+  const q = normSearch(qRaw);
+  if(!q) return 3;
+  const h = normSearch(hay);
+  if(h.indexOf(q) >= 0) return 3;
+  const qf = gazaiFoldSound(q), hf = gazaiFoldSound(h);
+  if(hf.indexOf(qf) >= 0) return 2;
+  if(gazaiStripDakuten(hf).indexOf(gazaiStripDakuten(qf)) >= 0) return 2;
+  if(/^[a-z]+$/.test(q) && typeof romajiToKanaVariants === 'function'){
+    if(romajiToKanaVariants(q).some(k => hf.indexOf(gazaiFoldSound(normSearch(k))) >= 0)) return 2;
+  }
+  if(qf.length >= 3){
+    const cap = qf.length >= 6? 2: 1;
+    const target = gazaiFoldSound(normSearch(name || hay));
+    for(let len = Math.max(1, qf.length - cap); len <= qf.length + cap; len++){
+      for(let i = 0; i + len <= target.length; i++){
+        if(gazaiEditDist(qf, target.substr(i, len), cap) <= cap) return 1;
+      }
+    }
+  }
+  return 0;
+}
+function gazaiSearchMatch(hay, qRaw){
+  return gazaiSearchScore(hay, hay, qRaw) > 0;
+}
 function paintFiltered(){
-  const q = (PAINTUI.q || '').trim().toLowerCase();
+  const q = (PAINTUI.q || '').trim();
   let list = gazaiAllItems().filter(p => gazaiCatOf(p) === PAINTUI.cat);
   if(PAINTUI.brands.length) list = list.filter(p => PAINTUI.brands.indexOf(p.maker || '不明') >= 0);
   if(PAINTUI.owns.length) list = list.filter(p => PAINTUI.owns.indexOf(p.owned? 'owned': 'not') >= 0);
   if(PAINTUI.hues.length) list = list.filter(p => PAINTUI.hues.indexOf(gazaiHueOf(p)) >= 0);
   if(PAINTUI.transs.length) list = list.filter(p => PAINTUI.transs.indexOf(gazaiTransOf(p)) >= 0);
-  if(q) list = list.filter(p => [p.name, p.nameEn, p.maker, p.line, p.type, p.code, p.pigment, p.memo].join(' ').toLowerCase().indexOf(q) >= 0);
+  if(PAINTUI.evens.length) list = list.filter(p => PAINTUI.evens.indexOf(gazaiEvenOf(p)) >= 0);
+  let qScore = null;
+  if(q){
+    qScore = new Map();
+    list = list.filter(p => {
+      const sc = gazaiSearchScore([p.name, p.nameEn, p.maker, p.line, p.type, p.code, p.pigment, p.memo].join(' '), p.name, q);
+      if(sc > 0) qScore.set(p, sc);
+      return sc > 0;
+    });
+  }
   if(PAINTUI.wheel){
     const scored = list.map(p => [gazaiWheelDist(p, PAINTUI.wheel), p]).sort((a, b) => a[0] - b[0]);
     const near = scored.filter(x => x[0] <= 0.20);
@@ -32466,6 +32570,7 @@ function paintFiltered(){
     return list;
   }
   list.sort(gazaiItemSort);
+  if(qScore) list.sort((a, b) => (qScore.get(b) || 0) - (qScore.get(a) || 0));
   return list;
 }
 /* v5.82.455: 所持表示は文字ラベルをやめ、名前の左のチューブ型
@@ -32647,13 +32752,12 @@ function paintPigToPaints(code){
 
 
 function pigTableHTML(){
-  const q = String(PAINTUI.pigQ || '').trim().toLowerCase()
-    .replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const q = String(PAINTUI.pigQ || '').trim();
   const fam = PAINTUI.pigFam || '';
   const codes = Object.keys(PIGMENT_DICT).filter(code => {
     const e = PIGMENT_DICT[code];
     if(fam && pigFamilyOf(code) !== fam) return false;
-    if(q && (code + ' ' + e[0] + ' ' + e[1]).toLowerCase().indexOf(q) < 0) return false;
+    if(q && !gazaiSearchMatch(code + ' ' + e[0] + ' ' + e[1], q)) return false;
     return true;
   }).sort((a,b) => pigFamilyRank(a) - pigFamilyRank(b) || a.localeCompare(b, 'en', { numeric: true }));
   const rows = codes.map(code => { const e = PIGMENT_DICT[code];
@@ -32725,12 +32829,14 @@ function paintOpenDetail(id){
     + [1,2,3].map(n => '<button type="button" class="' + (evenShown != null && evenShown >= n? 'on': '')
       + '" aria-label="均一さ 星' + n + '" aria-pressed="' + (evenUser === n)
       + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + n + ')">★</button>').join('')
-    + (evenUser != null? '<button type="button" class="pinvhideclear" onclick="paintSetEven(\'' + escA(p.id) + '\',' + evenUser + ')">外す</button>': '')
+    + '<button type="button" class="pinvhideclear" style="visibility:' + (evenUser != null? 'visible': 'hidden')
+    + '" aria-hidden="' + (evenUser == null) + '" tabindex="' + (evenUser != null? '0': '-1')
+    + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + (evenUser != null? evenUser: 0) + ')">外す</button>'
     + '</span>';
   const props = isPaint? '<div class="pinvprops">'
     + '<div class="pinvprop"><small>透明性</small><b>' + esc(gazaiTransOf(p) || '未確認') + '</b></div>'
     + '<div class="pinvprop"><small class="pinvevenlab">均一さ（隠蔽力・濁りにくさ）</small>' + evenStars
-    + '<span class="pinvpropdef">' + (evenUser != null? '本人評価': '目安')
+    + '<span class="pinvpropdef pinvevendef">' + (evenUser != null? '本人評価': '目安')
     + (gazaiEvenMigrated(p)? '（星は旧・隠蔽力から引き継ぎ）': '') + '</span></div>'
     + '<div class="pinvprop"><small>耐光性</small><b>' + starRow(p.lightfast) + '</b></div>'
     + '<div class="pinvprop"><small>堅牢性</small><b>' + firmRow(p.firmness) + '</b></div>'
@@ -32863,6 +32969,9 @@ function renderPaints(){
     + '<div class="pinvfilters" role="group" aria-label="透明度で選ぶ（複数選択）"><span class="pinvflab">透明度</span>'
     + ['透明','半透明','不透明'].filter(t => all.some(p => gazaiTransOf(p) === t))
       .map(t => '<button type="button" aria-pressed="' + (PAINTUI.transs.indexOf(t) >= 0) + '" class="' + (PAINTUI.transs.indexOf(t) >= 0? 'on': '') + '" onclick="paintToggleTrans(\'' + t + '\')">' + t + ' ' + all.filter(p => gazaiTransOf(p) === t).length + '</button>').join('')
+    + '</div>'
+    + '<div class="pinvfilters" role="group" aria-label="均一さ（隠蔽力・濁りにくさ）で選ぶ（複数選択）"><span class="pinvflab">均一さ</span>'
+    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.evens.indexOf(v) >= 0) + '" aria-label="均一さ 星' + v + '" class="' + (PAINTUI.evens.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleEvenFilter(' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiEvenOf(p) === v).length + '</button>').join('')
     + '</div>': '';
   const catRow = '<div class="pinvcats" id="pinvcats" role="tablist" aria-label="画材の種類">'
     + GAZAI_CATS.map(c => '<button role="tab" aria-selected="' + (PAINTUI.cat === c[0]) + '" class="' + (PAINTUI.cat === c[0]? 'on': '') + '" onclick="paintSetCat(\'' + c[0] + '\')">' + esc(c[1]) + ' ' + items.filter(p => gazaiCatOf(p) === c[0]).length + '</button>').join('')
@@ -32957,8 +33066,19 @@ function paintCloseSheet(){
 }
 function paintShowSheet(html){
   const z = paintSheetEl();
-  z.innerHTML = '<div class="cmpdsheet" role="dialog"><div class="cmpdgrab"></div>' + html + '</div>';
+  /* v5.82.465: 開いているシートの中身の差し替え（星タップ等）で
+     cmpdUp アニメーションを再生しない・スクロール位置を戻さない。
+     再生と先頭戻りが「星の位置変えたらガタガタする」の真因だった
+     （本人 2026-12-31 動画）。初回に開く時だけアニメーションする。 */
+  const wasOpen = z.style.display === 'flex';
+  const prevSheet = z.querySelector('.cmpdsheet');
+  const prevScroll = (wasOpen && prevSheet)? prevSheet.scrollTop: 0;
+  z.innerHTML = '<div class="cmpdsheet' + (wasOpen? ' noanim': '') + '" role="dialog"><div class="cmpdgrab"></div>' + html + '</div>';
   z.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  if(wasOpen && prevScroll){
+    const sheet = z.querySelector('.cmpdsheet');
+    if(sheet) sheet.scrollTop = prevScroll;
+  }
 }
 /* 追加はプラスの箱ひとつにまとめる（本人 2026-12-30）。 */
 function paintOpenAddMenu(){
@@ -32988,11 +33108,11 @@ function paintCatSearch(v){
 function paintCatListHTML(){
   if(typeof CPL_COLORS === 'undefined') return '<div class="mtmsg">色カタログを読み込めませんでした。</div>';
   gazaiEnsureSwatches();
-  const q = (PAINTUI.catQ || '').trim().toLowerCase();
+  const q = (PAINTUI.catQ || '').trim();
   const have = {};
   paintsAlive().forEach(p => { if(paintIsOwned(p) && p.maker === 'クサカベ' && p.code) have[p.code] = p; });
   let list = CPL_COLORS;
-  if(q) list = list.filter(c => (c[0] + ' ' + c[2] + ' ' + c[3]).toLowerCase().indexOf(q) >= 0);
+  if(q) list = list.filter(c => gazaiSearchMatch(c[0] + ' ' + c[2] + ' ' + c[3], q));
   const shown = list.slice(0, 80);
   let h = '<div class="pinvgrid">' + shown.map(c => {
     const ex = have[c[2]];
@@ -39790,7 +39910,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.464'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.465'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -39800,6 +39920,86 @@ document.addEventListener('selectstart', e=>{
   if(t.closest('#viewer,#gwzoom,#txZoom,#mtZoom,#cmpzoom,#portraitbox,button,[role="button"],header.top,#pillnav,.zoomgrab,.cmpdgrab')) e.preventDefault();
 });
 function isEditing(){ return !!document.getElementById('ef_name'); }
+/* v5.82.465: 更新適用の再読み込みで見ていた画面に戻る。
+   再読み込み直前に画面状態（表示中の画面・作家ページとタブ・
+   資料カテゴリ・画材の絞り込み・スクロール位置）を端末内に保存し、
+   起動後に復元する。保存は30分で失効し、形が壊れていれば捨てる。 */
+const UPD_RESTORE_KEY = 'zukan.updateRestore';
+function captureUpdateRestore(){
+  try{
+    const snap = {
+      at: Date.now(), view: view, ds: DS,
+      detailId: (state && state.detailId != null)? String(state.detailId): null,
+      detailTab: (state && state.tab) || null,
+      query: (state && state.query) || '',
+      matTab: (typeof MAT !== 'undefined' && MAT.tab) || null,
+      paint: (typeof PAINTUI !== 'undefined')? {
+        cat: PAINTUI.cat, q: PAINTUI.q || '', brands: PAINTUI.brands || [],
+        owns: PAINTUI.owns || [], hues: PAINTUI.hues || [],
+        transs: PAINTUI.transs || [], evens: PAINTUI.evens || [],
+        pigQ: PAINTUI.pigQ || '', pigFam: PAINTUI.pigFam || ''
+      }: null,
+      scrollY: window.scrollY || 0
+    };
+    localStorage.setItem(UPD_RESTORE_KEY, JSON.stringify(snap));
+  }catch(e){}
+}
+let updRestoreTries = 0;
+function applyUpdateRestore(){
+  let snap = null;
+  try{ snap = JSON.parse(localStorage.getItem(UPD_RESTORE_KEY) || 'null'); }catch(e){}
+  if(!snap || typeof snap !== 'object'){ return; }
+  if(!snap.at || Date.now() - snap.at > 30*60*1000){
+    try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
+    return;
+  }
+  if(!firstRendered){
+    if(++updRestoreTries <= 20) setTimeout(applyUpdateRestore, 500);
+    return;
+  }
+  const views = ['list','detail','materials','ex','timeline','makers','media','news','cal','insta','random','size'];
+  if(views.indexOf(snap.view) < 0 || snap.view === 'list'){
+    try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
+    if(snap.view === 'list' && snap.scrollY > 0) window.scrollTo(0, snap.scrollY);
+    return;
+  }
+  if(snap.view === 'detail'){
+    const a = (snap.detailId != null)? artistById(snap.detailId): null;
+    if(!a){
+      if(++updRestoreTries <= 8){ setTimeout(applyUpdateRestore, 700); return; }
+      try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
+      return;
+    }
+    try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
+    openDetail(a.id);
+    if(snap.detailTab && snap.detailTab !== 'works') setTab(snap.detailTab);
+    if(snap.scrollY > 0) setTimeout(()=>window.scrollTo(0, snap.scrollY), 350);
+    return;
+  }
+  try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
+  if(snap.view === 'materials'){
+    const tabs = MAT_TABS.map(t => t[0]).concat(MAT_PHOTO_GROUP.map(t => t[0]), MAT_COLOR_GROUP.map(t => t[0]));
+    if(snap.matTab && tabs.indexOf(snap.matTab) >= 0) MAT.tab = snap.matTab;
+    if(snap.paint && typeof PAINTUI !== 'undefined'){
+      const cats = ['oil','water','brush','knife','other','price','pigments'];
+      if(cats.indexOf(snap.paint.cat) >= 0) PAINTUI.cat = snap.paint.cat;
+      PAINTUI.q = String(snap.paint.q || '');
+      PAINTUI.brands = Array.isArray(snap.paint.brands)? snap.paint.brands.filter(x => typeof x === 'string').slice(0, 12): [];
+      PAINTUI.owns = Array.isArray(snap.paint.owns)? snap.paint.owns.filter(x => x === 'owned' || x === 'not'): [];
+      PAINTUI.hues = Array.isArray(snap.paint.hues)? snap.paint.hues.filter(x => typeof x === 'string').slice(0, 16): [];
+      PAINTUI.transs = Array.isArray(snap.paint.transs)? snap.paint.transs.filter(x => ['透明','半透明','不透明'].indexOf(x) >= 0): [];
+      PAINTUI.evens = Array.isArray(snap.paint.evens)? snap.paint.evens.filter(x => [1,2,3].indexOf(x) >= 0): [];
+      PAINTUI.pigQ = String(snap.paint.pigQ || '');
+      PAINTUI.pigFam = String(snap.paint.pigFam || '');
+    }
+  }
+  showView(snap.view);
+  if(snap.scrollY > 0){
+    const y = snap.scrollY;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0, y)));
+    setTimeout(()=>{ if(view === snap.view) window.scrollTo(0, y); }, 800);
+  }
+}
 function checkForUpdate(){
   if(location.hash && location.hash.indexOf('access_token')>=0) return; /* 認証戻りの時は触らない */
   try{
@@ -39829,6 +40029,7 @@ function checkForUpdate(){
         try{ rec = JSON.parse(localStorage.getItem(tryKey) || 'null'); }catch(e){}
         if(rec && rec.v===latest && Date.now() - (rec.at||0) < 15*60*1000) return; /* ループ防止：同じ版への再読み込みは15分に1回まで */
         try{ localStorage.setItem(tryKey, JSON.stringify({ v: latest, at: Date.now() })); }catch(e){}
+        captureUpdateRestore(); /* 見ていた画面を保存してから読み直す */
         location.replace(location.pathname+'?u='+Date.now()+location.hash); /* hash（#designers等）を保持する */
       })
       .catch(()=>{});
@@ -40726,6 +40927,7 @@ function maybeFirstRender(){
   if(!CTX.designers.loadedFromStore && !CTX.designers.hasMirror) loadDesignersSeed();
   maybeFirstRender();
   checkForUpdate();
+  applyUpdateRestore();
   try{ migrateHiddenToHold(); }catch(e){}
   /* v27.18: the boot gate's no-hang guarantee — if no verified
      copy and no landed sync materialize (offline on the
