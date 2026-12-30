@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.466">
+<meta name="app-version" content="5.82.467">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -39918,7 +39918,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.466'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.467'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -39927,7 +39927,11 @@ document.addEventListener('selectstart', e=>{
   if(t.closest('input,textarea,select,[contenteditable="true"]')) return;
   if(t.closest('#viewer,#gwzoom,#txZoom,#mtZoom,#cmpzoom,#portraitbox,button,[role="button"],header.top,#pillnav,.zoomgrab,.cmpdgrab')) e.preventDefault();
 });
-function isEditing(){ return !!document.getElementById('ef_name'); }
+function isEditing(){
+  if(document.getElementById('ef_name')) return true;
+  const a = document.activeElement;
+  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable));
+}
 /* v5.82.465: 更新適用の再読み込みで見ていた画面に戻る。
    再読み込み直前に画面状態（表示中の画面・作家ページとタブ・
    資料カテゴリ・画材の絞り込み・スクロール位置）を端末内に保存し、
@@ -39945,7 +39949,8 @@ function captureUpdateRestore(){
         cat: PAINTUI.cat, q: PAINTUI.q || '', brands: PAINTUI.brands || [],
         owns: PAINTUI.owns || [], hues: PAINTUI.hues || [],
         transs: PAINTUI.transs || [], evens: PAINTUI.evens || [],
-        pigQ: PAINTUI.pigQ || '', pigFam: PAINTUI.pigFam || ''
+        pigQ: PAINTUI.pigQ || '', pigFam: PAINTUI.pigFam || '',
+        sheet: PAINTUI.sheet || null, detailId: PAINTUI.detailId || null
       }: null,
       scrollY: window.scrollY || 0
     };
@@ -40002,6 +40007,9 @@ function applyUpdateRestore(){
     }
   }
   showView(snap.view);
+  if(snap.view === 'materials' && snap.paint && snap.paint.sheet === 'detail' && snap.paint.detailId){
+    setTimeout(()=>{ try{ paintOpenDetail(snap.paint.detailId); }catch(e){} }, 600);
+  }
   if(snap.scrollY > 0){
     const y = snap.scrollY;
     requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0, y)));
@@ -40036,6 +40044,10 @@ function checkForUpdate(){
         let rec = null;
         try{ rec = JSON.parse(localStorage.getItem(tryKey) || 'null'); }catch(e){}
         if(rec && rec.v===latest && Date.now() - (rec.at||0) < 15*60*1000) return; /* ループ防止：同じ版への再読み込みは15分に1回まで */
+        /* 記録・入力の途中では読み直さない（本人 2026-12-31
+           「君が作業してアプデしてる時も俺はアプリに色々記録
+           してるから」）。1分後にまた確認する。 */
+        if(isEditing()){ setTimeout(checkForUpdate, 60000); return; }
         try{ localStorage.setItem(tryKey, JSON.stringify({ v: latest, at: Date.now() })); }catch(e){}
         captureUpdateRestore(); /* 見ていた画面を保存してから読み直す */
         location.replace(location.pathname+'?u='+Date.now()+location.hash); /* hash（#designers等）を保持する */
