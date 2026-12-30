@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.487">
+<meta name="app-version" content="5.82.488">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4264,7 +4264,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 /* 詳細ポップアップはスクロールなしで1画面に収める（本人 2026-12-31） */
 #paintzoom{position:fixed; inset:0; z-index:320; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.88); touch-action:none}
 #paintzoom img{max-width:94vw; max-height:88dvh; object-fit:contain; border-radius:10px; background:#f5f1e8; will-change:transform}
-#paintsheet .cmpdsheet.pinvfit{overflow:hidden; max-height:calc(100dvh - 18px); padding-bottom:max(14px, calc(8px + env(safe-area-inset-bottom,0px)))}
+#paintsheet .cmpdsheet.pinvfit{overflow:hidden; height:auto; flex:none; align-self:flex-end; max-height:calc(100dvh - 18px); padding-bottom:max(14px, calc(8px + env(safe-area-inset-bottom,0px)))}
 #paintsheet .cmpdhead{gap:10px}
 #paintsheet .cmpdgrab{position:sticky; top:0; z-index:3}
 #paintsheet .cmpdhead b{font-size:16px; letter-spacing:.04em}
@@ -32267,7 +32267,7 @@ function gazaiCatalogItems(){
       const ser = pr? String(pr[0]).replace(/[Ａ-Ｈ]/g, x => String.fromCharCode(x.charCodeAt(0) - 0xFEE0)): '';
       const prc = GAZAI_PRICES[ser];
       items.push({ catalogId: 'cat:クサカベ:' + c[2], maker: 'クサカベ', line: '油絵具',
-        name: c[0], code: c[2], hex: c[1], pigment: String(c[3] || '').replace(/,?N\/A/g, ''),
+        name: c[0], code: c[2], hex: c[1], pigment: String(c[3] || ''),
         type: '油彩', cat: 'oil', trans: pr? pr[1]: '', series: pr? pr[0]: '',
         lightfast: pr? pr[2]: null, drying: pr? pr[3]: null,
         firmness: pr2? pr2[0]: null, mix: pr2? pr2[1]: '',
@@ -32337,7 +32337,7 @@ function gazaiAllItems(){
       id: rec.id, recordId: rec.id, catalogId: c? c.catalogId: (rec.catalogId || ''),
       name: rec.name, maker: rec.maker || base.maker || '', line: rec.line || base.line || '',
       type: rec.type || base.type || '', cat: gazaiCatOf(rec),
-      code: rec.code || base.code || '', pigment: rec.pigment || base.pigment || '',
+      code: rec.code || base.code || '', pigment: (rec.pigment || base.pigment || '') + ((/N\/A/.test(base.pigment || '') && !/N\/A/.test(rec.pigment || ''))? ',N/A': ''),
       hex: rec.hex || base.hex || '#888888', trans: rec.trans || base.trans || '',
       memo: rec.memo || '', count: rec.count, owned: true, fav: !!rec.fav,
       hidingUser: (typeof rec.hidingUser === 'number'? rec.hidingUser: null),
@@ -32895,20 +32895,23 @@ function pigEntry(tok){ return PIGMENT_DICT[pigNorm(tok)] || null; }
 function pigIsWhite(tok){ return /^PW/.test(pigNorm(tok)); }
 function pigChipsHTML(p){
   const toks = pigTokens(p.pigment);
-  if(!toks.length) return '<div class="pigread">顔料：未記載</div>';
+  const melamine = /N\/A/.test(String(p.pigment || ''));
+  if(!toks.length && !melamine) return '<div class="pigread">顔料：未記載</div>';
   return '<div class="pigchips" role="group" aria-label="顔料辞書">'
     + toks.map(t => { const e = pigEntry(t);
         return '<button type="button" class="pigchip" onclick="paintOpenPigment(\'' + pigNorm(t) + '\',\'' + escA(p.id) + '\')">'
           + esc(pigNorm(t)) + (e? '<small>' + esc(e[0].split('（')[0]) + '</small>': '<small>未収録</small>') + '</button>';
-      }).join('') + '</div>'
+      }).join('') + (melamine? '<span class="pigchip">メラミン系<small>記号なし</small></span>': '') + '</div>'
     + pigReadingHTML(p, toks);
 }
 function pigReadingHTML(p, toks){
   toks = toks || pigTokens(p.pigment);
   if(!toks.length) return '';
   const whites = toks.filter(pigIsWhite);
+  const melamine = /N\/A/.test(String(p.pigment || ''));
+  const total = toks.length + (melamine? 1: 0);
   const parts = [];
-  parts.push(toks.length === 1? '<b>単一顔料</b>': '顔料<b>' + toks.length + '種</b>');
+  parts.push(total === 1? '<b>単一顔料</b>': '顔料<b>' + total + '種</b>' + (melamine? '（メラミン系含む）': ''));
   parts.push(whites.length? '<b>白入り</b>（' + whites.map(pigNorm).join('・') + '）': '<b>白なし</b>');
   /* 読みは星の表示値（本人の星＞引き継ぎ＞目安）と一致させる。
      目安だけで書くと、本人の星☆1の横で「着色力が強い」と
@@ -33500,6 +33503,17 @@ function paintShowSheet(html, fit){
   const prevScroll = (wasOpen && prevSheet)? prevSheet.scrollTop: 0;
   z.innerHTML = '<div class="cmpdsheet' + (wasOpen? ' noanim': '') + (fit? ' pinvfit': '') + '" role="dialog"><div class="cmpdgrab"></div>' + html + '</div>';
   z.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  if(fit){
+    /* シートの高さは中身に合わせる（本人 2026-12-31「なんか
+       おかしい高さが」中身の下に大きな空白が残っていた）。
+       実測して明示し、色ごとに中身が変わっても空白を残さない。 */
+    const sheet = z.querySelector('.cmpdsheet');
+    if(sheet){
+      sheet.style.height = 'auto';
+      const h = Math.min(sheet.scrollHeight, Math.max(120, window.innerHeight - 18));
+      sheet.style.height = h + 'px';
+    }
+  }
   if(wasOpen && prevScroll){
     const sheet = z.querySelector('.cmpdsheet');
     if(sheet) sheet.scrollTop = prevScroll;
@@ -40335,7 +40349,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.487'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.488'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
