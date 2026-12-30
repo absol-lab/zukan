@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.467">
+<meta name="app-version" content="5.82.468">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4234,7 +4234,13 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pigfamchips::-webkit-scrollbar{display:none}
 .pigfamchips button{flex:0 0 auto; font-size:13px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; cursor:pointer; min-height:34px; -webkit-touch-callout:none; user-select:none}
 .pigfamchips button.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent); font-weight:700}
-.matheadbtns{display:flex; gap:5px; flex:none; align-items:center}
+.matheadbtns{display:flex; gap:5px; flex:none; align-items:stretch}
+.matheadrow{display:flex; gap:5px; align-items:stretch; margin-top:6px}
+.matheadrow .mattabbtn{min-height:24px; padding:2px 12px; font-size:13px}
+.matheadrow .matpricebtn{min-height:24px; padding:2px 10px; font-size:13px}
+.matheadrow .matownbtn{flex-direction:column; gap:0; padding:2px 9px; min-height:30px; line-height:1.1}
+.matheadrow .matownbtn .pinvownicon{width:14px; height:14px}
+.matownnum{font-size:10px; font-weight:700}
 .tlhead.hasright{flex-wrap:nowrap; gap:5px}
 .tlhead.hasright h2{flex:none}
 .tlhead.hasright .mattabbtn{padding:6px 8px; flex:none}
@@ -28382,9 +28388,10 @@ function matHeadHTML(segHTML, rightHTML){
      資料ってタイトルの右に入れられない？そしたら縦幅節約できる」）。
      ドロップダウンの表示は「画材 ▾」に短縮。画材では同じ行の右に
      チューブ2つ・価格表・顔料表が並ぶ。 */
-  return '<div class="mathead"><div class="tlhead' + (rightHTML? ' hasright': '') + '"><h2>資料</h2>'
-    + '<button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ（現在：' + cur[1] + '）" onclick="matTabWheel()"><b>' + cur[1] + '</b><span class="gcaret">▾</span></button>'
-    + '<span class="topsp"></span>' + (rightHTML || '') + (segHTML || '') + '</div>'
+  return '<div class="mathead"><div class="tlhead"><h2>資料</h2>'
+    + '<span class="topsp"></span>' + (segHTML || '') + '</div>'
+    + '<div class="matheadrow"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ（現在：' + cur[1] + '）" onclick="matTabWheel()"><b>' + cur[1] + '</b><span class="gcaret">▾</span></button>'
+    + (rightHTML || '') + '</div>'
     + matColorSubHTML() + matPhotoSubHTML() + '</div>';
 }
 /* v5.82.398: 資料タブはホイールで選ぶ（14タブの横スクロール帯は
@@ -32333,7 +32340,7 @@ function paintSetEven(id, v){
       clearBtn.setAttribute('onclick', "paintSetEven('" + id + "'," + (user2 != null? user2: 0) + ")");
     }
     const def = document.querySelector('#paintsheet .pinvevendef');
-    if(def) def.textContent = user2 != null? '本人評価': '目安';
+    if(def) def.textContent = user2 != null? '': '目安';
     return;
   }
   renderPaints();
@@ -32640,7 +32647,7 @@ function gazaiPricesHTML(p){
   };
   return '<div class="pinvprices">' + rows.map(r =>
     '<div class="pinvpricerow"><span>' + esc(r[0]) + '</span><b>' + fmt(r) + '</b></div>').join('')
-    + '</div>' + (()=>{const pn=String(p.priceNote||'').replace(/\s*\d{4}-\d{2}-\d{2}取得/g,'').trim(); return pn? '<div class="pinvdmeta" style="margin-top:3px">' + esc(pn) + '</div>': '';})();
+    + '</div>'; /* 価格の出所メモは表示しない（本人 2026-12-31「いらないかな」）。データは残す。 */
 }
 
 /* v5.82.464: 顔料辞書（本人 2026-12-31「つけてほしい」）。
@@ -32837,15 +32844,11 @@ function paintOpenDetail(id){
     + [1,2,3].map(n => '<button type="button" class="' + (evenShown != null && evenShown >= n? 'on': '')
       + '" aria-label="均一さ 星' + n + '" aria-pressed="' + (evenUser === n)
       + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + n + ')">★</button>').join('')
-    + '<button type="button" class="pinvhideclear" style="visibility:' + (evenUser != null? 'visible': 'hidden')
-    + '" aria-hidden="' + (evenUser == null) + '" tabindex="' + (evenUser != null? '0': '-1')
-    + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + (evenUser != null? evenUser: 0) + ')">外す</button>'
     + '</span>';
   const props = isPaint? '<div class="pinvprops">'
     + '<div class="pinvprop"><small>透明性</small><b>' + esc(gazaiTransOf(p) || '未確認') + '</b></div>'
     + '<div class="pinvprop"><small class="pinvevenlab">均一さ（隠蔽力・濁りにくさ）</small>' + evenStars
-    + '<span class="pinvpropdef pinvevendef">' + (evenUser != null? '本人評価': '目安')
-    + (gazaiEvenMigrated(p)? '（星は旧・隠蔽力から引き継ぎ）': '') + '</span></div>'
+    + (evenUser == null? '<span class="pinvpropdef pinvevendef">目安</span>': '') + '</div>'
     + '<div class="pinvprop"><small>耐光性</small><b>' + starRow(p.lightfast) + '</b></div>'
     + '<div class="pinvprop"><small>堅牢性</small><b>' + firmRow(p.firmness) + '</b></div>'
     + '<div class="pinvprop"><small>乾燥日数</small><b>' + (p.drying? esc(String(p.drying)) + '日': '未確認') + '</b></div>'
@@ -32866,7 +32869,7 @@ function paintOpenDetail(id){
     + '<div class="pinvdmeta">' + paintOwnIconHTML(p) + '</div>'
     + '</div></div>'
     + props
-    + (()=>{const cn=String(p.catalogNote||'').replace(/hexは[^。]*。?/g,'').replace(/色見本・チューブ画像は[^。]*。?/g,'').trim(); return cn? '<div class="pinvmemo">' + esc(cn) + '</div>': '';})()
+    + '' /* カタログ照合メモは表示しない（同上）。本人のメモは下の行で出す。 */
     + (memo? '<div class="pinvmemo">' + esc(memo) + '</div>': '')
     + (p.sourceUrl? '<div class="pinvdmeta" style="margin-top:4px"><a href="' + escA(p.sourceUrl)
         + '" target="_blank" rel="noopener">出典（公式カタログ）</a></div>': '')
@@ -32997,7 +33000,7 @@ function renderPaints(){
     + '" aria-pressed="' + (PAINTUI.owns.indexOf(o[0]) >= 0) + '" aria-label="' + o[1] + 'だけ表示（複数選択、全部外すと全部表示）" title="' + o[1]
     + '" onclick="paintToggleOwn(\'' + o[0] + '\')">'
     + paintOwnIconHTML({ owned: o[0] === 'owned' })
-    + ownBase.filter(p => (p.owned? 'owned': 'not') === o[0]).length + '</button>').join('');
+    + '<span class="matownnum">' + ownBase.filter(p => (p.owned? 'owned': 'not') === o[0]).length + '</span></button>').join('');
   const priceBtn = '<span class="matheadbtns">' + ownBtns + '<button type="button" class="matpricebtn' + (PAINTUI.cat === 'price'? ' on': '')
     + '" aria-pressed="' + (PAINTUI.cat === 'price') + '" onclick="paintSetCat(\''
     + (PAINTUI.cat === 'price'? 'oil': 'price') + '\')">価格表</button>'
@@ -39918,7 +39921,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.467'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.468'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
