@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.451">
+<meta name="app-version" content="5.82.452">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4128,12 +4128,18 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvwheelchip{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text); padding:0 0 4px}
 .pinvwheelchip .sw{width:18px; height:18px; border-radius:50% !important; border:1px solid var(--line); flex:none}
 .pinvwheelchip button{font-size:12.5px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; cursor:pointer}
-.gazaiwheels{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:2px 0 6px}
-.gazaiwheel{width:min(44vw,240px); text-align:center}
+.gazaiwheelwrap{padding:2px 0 6px}
+.gazaiwheel{width:min(88vw,350px); margin:0 auto; text-align:center}
 .gazaiwheel svg{width:100%; height:auto; display:block; touch-action:manipulation}
-.gazaiwheel path{cursor:pointer; stroke:var(--card2,#33261b); stroke-width:1.4}
-.gazaiwheel path:active{opacity:.75}
-.gazaiwheellab{font-size:12.5px; color:var(--muted); margin-top:2px}
+.gazaiwheel path,.gazaiwheel circle{cursor:pointer; stroke:var(--card2,#33261b); stroke-width:1.2}
+.gazaiwheel path:active,.gazaiwheel circle:active{opacity:.75}
+.gazaiwheellab{font-size:12px; color:var(--muted); text-align:center; margin-top:1px}
+.gazaiwheellight{display:flex; align-items:center; gap:8px; max-width:350px; margin:0 auto; font-size:12px; color:var(--muted)}
+.gazaiwheellight input{flex:1 1 auto; min-width:0; -webkit-appearance:none; appearance:none; height:36px; background:transparent; cursor:pointer}
+.gazaiwheellight input::-webkit-slider-runnable-track{height:12px; border-radius:99px; border:1px solid var(--line); background:linear-gradient(90deg,#000,#3d3d3d,#7a7a7a,#bcbcbc,#fff)}
+.gazaiwheellight input::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:28px; height:28px; margin-top:-9px; border-radius:50% !important; background:var(--accent); border:2px solid var(--card); box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.gazaiwheellight input::-moz-range-track{height:12px; border-radius:99px; border:1px solid var(--line); background:linear-gradient(90deg,#000,#3d3d3d,#7a7a7a,#bcbcbc,#fff)}
+.gazaiwheellight input::-moz-range-thumb{width:24px; height:24px; border-radius:50% !important; background:var(--accent); border:2px solid var(--card)}
 /* v5.82.451: 上の棒（ハンドル）の角は Windows風テーマでも丸く（本人「上の棒も角取れて欲しい」） */
 :root[data-win="1"] .cmpdgrab{border-radius:99px !important}
 :root[data-win="1"] .pinvwheelbtn,:root[data-win="1"] .pinvwheelchip .sw{border-radius:50% !important}
@@ -32200,19 +32206,29 @@ function gazaiHueOf(p){
   if(h < 322) return 'violet';
   return l > 0.42? 'pink': 'violet';
 }
-/* v5.82.451: 色相環（本人指定）。色丸の一番右の色相環ボタンを押すと
-   明度版・彩度版の2つの環が下シートに出て、環の色を押すとその色に
-   近い絵の具が近い順に出る。環は24色相×10段階で、本人が合格を
-   出した図（明度版は完璧・彩度版は外周が最大彩度）と同じ作り。 */
+/* 色相環（本人指定 2026-12-30）。色丸の一番右の色相環ボタンを押すと
+   下シートに大きな環が1つ出て、環の色を押すとその色に近い絵の具が
+   近い順に出る。最初は明度版・彩度版の2環だったが、横並びで小さく
+   押しづらいのと、低彩度かつ低明度（暗く鈍い色）がどちらにも
+   入らないため、本人の決定で「明度スライダー＋彩度環」にした。
+   環は角度=色相（24）・半径=彩度（10段階、中心の丸=無彩色、
+   外周=その明度で画面に出せる最大彩度）。明度はスライダーで
+   動かし、環の色がその明度で全部描き直される。これで
+   明度×彩度の全域（明るく鈍い・暗く鈍い含む）が選べる。 */
 const GAZAI_WHEEL_CUSP = [[0.628,0.258],[0.698,0.203],[0.753,0.178],[0.803,0.170],[0.859,0.175],[0.931,0.196],[0.942,0.221],[0.897,0.257],[0.873,0.246],[0.885,0.189],[0.895,0.164],[0.905,0.155],[0.845,0.146],[0.787,0.148],[0.722,0.163],[0.633,0.201],[0.462,0.305],[0.500,0.294],[0.548,0.294],[0.615,0.304],[0.700,0.321],[0.668,0.285],[0.649,0.263],[0.637,0.254]];
-const GAZAI_WHEEL_LRINGS = [0.94,0.86,0.78,0.70,0.62,0.54,0.46,0.38,0.29,0.20];
-const GAZAI_WHEEL_SFRAC = [0.02,0.08,0.15,0.23,0.32,0.43,0.55,0.68,0.83,1.00];
-function gazaiWheelCell(mode, hi, ri){
+const GAZAI_WHEEL_SFRAC = [0.05,0.14,0.24,0.35,0.46,0.57,0.68,0.79,0.90,1.00];
+/* その色相・明度で出せる最大彩度。色相ごとの頂点（cusp＝最大彩度が
+   出る明度とその彩度）から、明度が頂点より暗い側・明るい側へ
+   離れるほど彩度上限が下がる形で近似する。 */
+function gazaiWheelMaxC(hi, L){
+  const cusp = GAZAI_WHEEL_CUSP[hi], cl = cusp[0], cc = cusp[1];
+  if(L <= cl) return cc * Math.pow(Math.max(L, 0.001) / cl, 0.85);
+  return cc * Math.pow(Math.max(1 - L, 0.001) / (1 - cl), 0.75);
+}
+function gazaiWheelCell(hi, ri, L){
   const h = 29 + hi * 15;
-  let L, C;
-  if(mode === 'lightness'){ L = GAZAI_WHEEL_LRINGS[ri]; C = 0.24; }
-  else { L = GAZAI_WHEEL_CUSP[hi][0]; C = GAZAI_WHEEL_CUSP[hi][1] * GAZAI_WHEEL_SFRAC[ri]; }
-  return { L: L, C: C, h: h, css: 'oklch(' + L + ' ' + C.toFixed(3) + ' ' + h + ')' };
+  const C = gazaiWheelMaxC(hi, L) * GAZAI_WHEEL_SFRAC[ri];
+  return { L: L, C: C, h: h, css: 'oklch(' + L.toFixed(2) + ' ' + C.toFixed(3) + ' ' + h + ')' };
 }
 function gazaiHexOklab(hex){
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex || ''); if(!m) return null;
@@ -32232,32 +32248,53 @@ function gazaiWheelDist(p, w){
   const a = w.C * Math.cos(w.h * Math.PI / 180), b = w.C * Math.sin(w.h * Math.PI / 180);
   return Math.hypot(lab[0] - w.L, lab[1] - a, lab[2] - b);
 }
-function gazaiWheelSVG(mode){
-  const cx = 100, cy = 100, rOut = 97, rHole = 15, ringW = (rOut - rHole) / 10;
-  let out = '<svg viewBox="0 0 200 200" role="group" aria-label="' + (mode === 'lightness'? '明度の色相環': '彩度の色相環') + '">';
+function gazaiWheelSVG(L){
+  const cx = 100, cy = 100, rOut = 97, rHole = 16, ringW = (rOut - rHole) / 10;
+  let out = '<svg viewBox="0 0 200 200" role="group" aria-label="色相環（中心ほど灰色、外ほど鮮やか）">';
   for(let ri = 9; ri >= 0; ri--){
     const r1 = rHole + ringW * ri, r2 = rHole + ringW * (ri + 1);
     for(let hi = 0; hi < 24; hi++){
       const a0 = (hi * 15 - 90 - 7.5) * Math.PI / 180, a1 = (hi * 15 - 90 + 7.5) * Math.PI / 180;
       const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
-      const cell = gazaiWheelCell(mode, hi, ri);
-      out += '<path d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
+      const cell = gazaiWheelCell(hi, ri, L);
+      out += '<path data-hi="' + hi + '" data-ri="' + ri + '" d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
         + ' L' + pt(r1, a1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + pt(r1, a0) + ' Z" fill="' + cell.css
-        + '" onclick="paintPickWheel(\'' + mode + '\',' + hi + ',' + ri + ')"><title>この色の絵の具</title></path>';
+        + '" onclick="paintPickWheel(' + hi + ',' + ri + ')"><title>この色の絵の具</title></path>';
     }
   }
+  out += '<circle cx="100" cy="100" r="' + rHole + '" fill="oklch(' + L.toFixed(2) + ' 0 0)" onclick="paintPickWheelGrey()"><title>灰色・黒・白の絵の具</title></circle>';
   return out + '</svg>';
 }
 function paintOpenWheel(){
   PAINTUI.sheet = 'wheel';
-  paintShowSheet('<div class="gazaiwheels">'
-    + '<div class="gazaiwheel">' + gazaiWheelSVG('lightness') + '<div class="gazaiwheellab">明度</div></div>'
-    + '<div class="gazaiwheel">' + gazaiWheelSVG('saturation') + '<div class="gazaiwheellab">彩度</div></div>'
+  const L = PAINTUI.wheel? PAINTUI.wheel.L: (typeof PAINTUI.wheelL === 'number'? PAINTUI.wheelL: 0.60);
+  PAINTUI.wheelL = L;
+  paintShowSheet('<div class="gazaiwheelwrap">'
+    + '<div class="gazaiwheel" id="gazaiwheelbox">' + gazaiWheelSVG(L) + '</div>'
+    + '<div class="gazaiwheellight"><span>暗い</span>'
+    + '<input id="gazaiwheell" type="range" min="10" max="95" step="1" value="' + Math.round(L * 100) + '" aria-label="明度" oninput="paintWheelLight(this.value)">'
+    + '<span>明るい</span></div>'
+    + '<div class="gazaiwheellab">中心ほど灰色、外ほど鮮やか</div>'
     + '</div>');
 }
-function paintPickWheel(mode, hi, ri){
-  const cell = gazaiWheelCell(mode, hi, ri);
-  PAINTUI.wheel = { mode: mode, hi: hi, ri: ri, L: cell.L, C: cell.C, h: cell.h, css: cell.css };
+function paintWheelLight(v){
+  const L = Math.min(0.95, Math.max(0.10, Number(v) / 100));
+  PAINTUI.wheelL = L;
+  const box = document.getElementById('gazaiwheelbox');
+  if(box) box.innerHTML = gazaiWheelSVG(L);
+  const slider = document.getElementById('gazaiwheell');
+  if(slider && Number(slider.value) !== Math.round(L * 100)) slider.value = Math.round(L * 100);
+}
+function paintPickWheel(hi, ri){
+  const L = typeof PAINTUI.wheelL === 'number'? PAINTUI.wheelL: 0.60;
+  const cell = gazaiWheelCell(hi, ri, L);
+  PAINTUI.wheel = { hi: hi, ri: ri, L: cell.L, C: cell.C, h: cell.h, css: cell.css };
+  paintCloseSheet();
+  renderPaints();
+}
+function paintPickWheelGrey(){
+  const L = typeof PAINTUI.wheelL === 'number'? PAINTUI.wheelL: 0.60;
+  PAINTUI.wheel = { hi: -1, ri: -1, L: L, C: 0, h: 0, css: 'oklch(' + L.toFixed(2) + ' 0 0)' };
   paintCloseSheet();
   renderPaints();
 }
@@ -32326,7 +32363,7 @@ function gazaiCatOf(p){
 }
 function gazaiCatLabel(cat){ const c = GAZAI_CATS.find(x => x[0] === cat); return c? c[1]: 'その他画材'; }
 function gazaiIsPaintCat(cat){ return cat === 'oil' || cat === 'water' || cat === 'other'; }
-let PAINTUI = { q: '', hues: [], transs: [], sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brand: '', wheel: null };
+let PAINTUI = { q: '', hues: [], transs: [], sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brand: '', wheel: null, wheelL: 0.60 };
 function paintSetCat(cat){ PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; PAINTUI.brand = ''; PAINTUI.wheel = null; renderPaints(); }
 /* v5.82.449: brand tabs (his order 2026-12-30 「それぞれブランド
    ごとにタブ作って入れといて」). Brands present in the current
@@ -39255,7 +39292,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.451'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.452'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
