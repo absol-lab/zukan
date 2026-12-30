@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.450">
+<meta name="app-version" content="5.82.451">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4119,9 +4119,25 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvpricerow{display:flex; justify-content:space-between; gap:8px; padding:1px 3px; font-size:13.5px}
 .pinvpricerow + .pinvpricerow{border-top:1px solid var(--line)}
 .pinvpricerow small{color:var(--muted); font-size:11px; letter-spacing:.06em}
-.pinvhuedot{flex:none; width:30px; height:30px; border-radius:50%; border:2px solid transparent; padding:0; cursor:pointer; -webkit-touch-callout:none; user-select:none}
+.pinvhuedot{flex:none; width:27px; height:27px; border-radius:50%; border:2px solid transparent; padding:0; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvhuedot.on{border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--card)}
 :root[data-win="1"] .pinvhuedot{border-radius:50% !important}
+.pinvwheelbtn{flex:none; width:29px; height:29px; margin-left:2px; border-radius:50% !important; border:2px solid var(--line); padding:0; cursor:pointer; -webkit-touch-callout:none; user-select:none; background:conic-gradient(#e33 0deg,#e80 45deg,#ec0 90deg,#3a3 140deg,#09c 190deg,#33c 235deg,#93c 285deg,#e36 330deg,#e33 360deg)}
+.pinvfilters .pinvwheelbtn{background:conic-gradient(#e33 0deg,#e80 45deg,#ec0 90deg,#3a3 140deg,#09c 190deg,#33c 235deg,#93c 285deg,#e36 330deg,#e33 360deg)}
+.pinvwheelbtn.on{border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--card),0 0 0 1px var(--accent)}
+.pinvwheelchip{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text); padding:0 0 4px}
+.pinvwheelchip .sw{width:18px; height:18px; border-radius:50% !important; border:1px solid var(--line); flex:none}
+.pinvwheelchip button{font-size:12.5px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; cursor:pointer}
+.gazaiwheels{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:2px 0 6px}
+.gazaiwheel{width:min(44vw,240px); text-align:center}
+.gazaiwheel svg{width:100%; height:auto; display:block; touch-action:manipulation}
+.gazaiwheel path{cursor:pointer; stroke:var(--card2,#33261b); stroke-width:1.4}
+.gazaiwheel path:active{opacity:.75}
+.gazaiwheellab{font-size:12.5px; color:var(--muted); margin-top:2px}
+/* v5.82.451: 上の棒（ハンドル）の角は Windows風テーマでも丸く（本人「上の棒も角取れて欲しい」） */
+:root[data-win="1"] .cmpdgrab{border-radius:99px !important}
+:root[data-win="1"] .pinvwheelbtn,:root[data-win="1"] .pinvwheelchip .sw{border-radius:50% !important}
+.cmpdsheet{transform-origin:50% 0}
 .pinvplus{flex:none; width:44px; min-height:44px; font-size:22px; font-weight:700; line-height:1; border-radius:10px; border:1px solid var(--lineStrong,var(--line)); color:var(--bg,#241610); background:var(--accent); cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvaddrow{display:block; width:100%; text-align:left; padding:3px 3px; margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font-size:15px; font-weight:700; font-family:inherit; cursor:pointer}
 .pinvprop small{display:block; font-size:11px; letter-spacing:.06em; color:var(--muted)}
@@ -32025,41 +32041,80 @@ function dtClose(){
 }
 
 /* v5.82.417: 下シートは上部ハンドルを下に引っ張って閉じる（全シート共通、
-   本人恒常ルール）。閉じるボタンは置かない。背景タップでも閉じる。 */
+   本人恒常ルール）。閉じるボタンは置かない。背景タップでも閉じる。
+   v5.82.451: 本人が動画で示した Apple Music 式にした。指に付いて
+   下がりながら少し縮み、四隅が丸くなって左右に余白が出る。
+   勢いよく引けばそのまま閉じ、浅ければ戻る。ハンドルだけでなく
+   シート上部（スクロールが一番上の時）からも引ける。 */
 (function(){
   let drag=null;
+  const apply=(sheet,dy)=>{
+    const t=Math.min(dy,340)/340;
+    const scale=1-t*0.085;
+    const rad=18+t*14;
+    sheet.style.transform='translateY('+dy+'px) scale('+scale.toFixed(4)+')';
+    sheet.style.borderRadius=rad+'px';
+    const back=sheet.parentElement;
+    if(back&&back.style) back.style.background='rgba(0,0,0,'+(0.55*(1-t*0.75)).toFixed(3)+')';
+  };
+  const reset=(sheet)=>{
+    sheet.style.transform=''; sheet.style.borderRadius='';
+    const back=sheet.parentElement;
+    if(back&&back.style) back.style.background='';
+  };
   document.addEventListener('pointerdown',e=>{
-    const grab=e.target.closest('.cmpdgrab,.gwygrab'); if(!grab) return;
-    const sheet=grab.closest('.cmpdsheet,.fdpsheet,.gwypick'); if(!sheet) return;
-    drag={sheet:sheet,y0:e.clientY,dy:0};
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    const grab=e.target.closest('.cmpdgrab,.gwygrab');
+    const sheet=(grab&&grab.closest('.cmpdsheet,.fdpsheet,.gwypick'))
+      || (e.target.closest&&e.target.closest('.cmpdsheet,.fdpsheet,.gwypick'));
+    if(!sheet) return;
+    if(!grab){
+      if(e.target.closest('button,input,textarea,select,a,path')) return;
+      const r=sheet.getBoundingClientRect();
+      if(e.clientY-r.top>72||sheet.scrollTop>0) return;
+    }
+    drag={sheet:sheet,y0:e.clientY,dy:0,t0:Date.now(),active:!!grab};
     sheet.style.transition='none';
-    try{grab.setPointerCapture(e.pointerId);}catch(err){}
-    e.preventDefault();
+    try{(grab||sheet).setPointerCapture(e.pointerId);}catch(err){}
+    if(grab) e.preventDefault();
   },{passive:false});
   document.addEventListener('pointermove',e=>{
     if(!drag) return;
-    drag.dy=Math.max(0,e.clientY-drag.y0);
-    drag.sheet.style.transform='translateY('+drag.dy+'px)';
-  },{passive:true});
-  const end=()=>{
+    const dy=e.clientY-drag.y0;
+    if(!drag.active){
+      if(dy>7) drag.active=true;
+      else if(dy<-7){ drag.sheet.style.transition=''; drag=null; return; }
+      else return;
+    }
+    drag.dy=Math.max(0,dy);
+    apply(drag.sheet,drag.dy);
+    if(e.cancelable) e.preventDefault();
+  },{passive:false});
+  const end=(cancelled)=>{
     if(!drag) return;
-    const sheet=drag.sheet,dy=drag.dy; drag=null;
-    sheet.style.transition='transform .22s ease-out';
-    if(dy>80){
-      sheet.style.transform='translateY(110%)';
-      setTimeout(()=>{ const back=sheet.parentElement;
-        if(back){ back.style.display='none'; }
-        sheet.style.transform=''; sheet.style.transition='';
+    const sheet=drag.sheet,dy=drag.dy,was=drag.active;
+    const vel=dy/Math.max(1,Date.now()-drag.t0);
+    drag=null;
+    sheet.style.transition='transform .26s cubic-bezier(.32,.72,.24,1), border-radius .26s ease-out';
+    if(!cancelled&&was&&(dy>76||(dy>30&&vel>0.5))){
+      sheet.style.transform='translateY(112%) scale(.9)';
+      sheet.style.borderRadius='32px';
+      const back=sheet.parentElement;
+      if(back&&back.style) back.style.background='rgba(0,0,0,0)';
+      setTimeout(()=>{
+        if(back) back.style.display='none';
+        reset(sheet); sheet.style.transition='';
         document.body.style.overflow='';
         if(typeof pkItems!=='undefined'){ pkItems=null; pkCb=null; }
-      },220);
+        if(typeof PAINTUI!=='undefined'&&back&&back.id==='paintsheet'){ PAINTUI.sheet=null; PAINTUI.editId=null; PAINTUI.detailId=null; }
+      },260);
     }else{
-      sheet.style.transform='';
-      setTimeout(()=>{ sheet.style.transition=''; },240);
+      reset(sheet);
+      setTimeout(()=>{ sheet.style.transition=''; },280);
     }
   };
-  document.addEventListener('pointerup',end);
-  document.addEventListener('pointercancel',end);
+  document.addEventListener('pointerup',()=>end(false));
+  document.addEventListener('pointercancel',()=>end(true));
 })();
 
 /* v5.82.440: 絵の具管理（本人の指示 2026-12-30「絵の具の管理がしたい」）。
@@ -32100,37 +32155,113 @@ function gazaiMixLabel(m){
 /* 色のジャンル分け（本人「色で選べるジャンル分け」2026-12-30）。
    クサカベは品番帯がそのまま色系統（公式チャートの並び）。他は色相で判定。 */
 const GAZAI_HUES = [['red','赤','#c0392b'],['orange','橙','#e07b24'],['yellow','黄','#e3b505'],['green','緑','#3d7a44'],['blue','青','#2b50aa'],['violet','紫','#7a4a9e'],['pink','桃','#e58bb1'],['brown','茶','#7a4a2b'],['grey','灰','#8a8a8a'],['black','黒','#1c1c1c'],['white','白','#f3ead8']]; /* v5.82.450: 色丸の順番は赤橙黄緑青紫桃茶灰黒白（本人承認） */
+/* v5.82.451: 色丸の分類を直した（本人「色丸の分類おかしいから
+   ちゃんと直して」）。品番帯だけで分けると、アイボリーホワイトが
+   黄・チタニウムホワイトとアイボリーブラックが灰・クロムイエロー
+   オレンジとインディアンイエローが黄、という具合にずれる。
+   色名を第一に、クサカベは帯と見た目がずれる品番を明示し、
+   残りは色相で判定する。 */
 function gazaiHueOf(p){
-  const code = parseInt(p && p.code, 10);
-  if(p && p.maker === 'クサカベ' && code){
-    if(code <= 12) return 'violet';
-    if(code <= 42) return 'blue';
-    if(code <= 92) return 'green';
-    if(code <= 145) return 'yellow';
-    if(code <= 188) return 'red';
-    if(code <= 216) return 'brown';
-    if(code <= 264){ /* grey/black/white split by lightness below */ }
-    else return 'grey';
+  const name = String((p && p.name) || '');
+  const code = String((p && p.code) || '');
+  if(p && p.maker === 'クサカベ'){
+    const ex = {'008':'pink','009':'pink','010':'violet','012':'brown','111':'orange','118':'orange','122':'orange','126':'orange','131':'pink','134':'white','136':'orange','137':'brown','138':'pink','139':'brown','140':'brown','141':'brown','142':'brown','143':'brown','144':'orange','165':'orange','168':'orange','178':'brown','179':'orange','181':'orange','182':'pink','183':'pink','184':'pink','185':'pink','186':'orange','187':'pink','188':'pink','201':'red','202':'brown','203':'red','214':'orange','215':'brown','216':'brown','261':'black','262':'black','263':'black','264':'black','271':'white','272':'white','274':'white','275':'white','277':'white','278':'white','279':'white','280':'white','322':'green','331':'orange','332':'yellow','335':'yellow'};
+    if(ex[code]) return ex[code];
   }
-  const m = /^#([0-9a-fA-F]{6})$/.exec(p && p.hex || '');
+  const rules = [
+    [/グレー|グレイ/, 'grey'], [/ホワイト/, 'white'], [/ブラック/, 'black'],
+    [/ブラウンピンク|ブラウンマダー/, 'brown'], [/ピンクベージュ/, 'pink'],
+    [/ベージュ/, 'brown'], [/ピンク|マゼンタ|オペラ/, 'pink'],
+    [/ガーネット/, 'red'], [/ローズド/, 'pink'],
+    [/テールベルト|ヴェール|グリーン|ビリジャン|エメラルド|オリーブ|サップ/, 'green'],
+    [/インディアンイエロー/, 'orange'], [/オレンジ/, 'orange'],
+    [/イエロー|オーレオリン|ジョンブリアン/, 'yellow'],
+    [/ブラウン|アンバー|シェンナ|セピア|テラローザ|バンダイク/, 'brown'],
+    [/レッド|バーミリオン|スカーレット|クリムゾン|マルーン|ローズマダー|アリザリン/, 'red'],
+    [/バイオレット|モーブ|パープル/, 'violet'],
+    [/ブルー|インジゴ|インディゴ|シアニン|ウルトラマリン/, 'blue']];
+  for(const r of rules) if(r[0].test(name)) return r[1];
+  const m = /^#([0-9a-fA-F]{6})$/.exec((p && p.hex) || '');
   if(!m) return 'grey';
   const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
   const sat = d === 0? 0: d / (1 - Math.abs(2 * l - 1));
-  if(l < 0.16) return 'black';
-  if(l > 0.87) return 'white';
-  if(sat < 0.14) return 'grey';
+  if(l < 0.10) return 'black';
+  if(sat < 0.12) return l > 0.85? 'white': l < 0.22? 'black': 'grey';
+  if(l > 0.92) return 'white';
   let h = 0;
   if(mx === r) h = ((g - b) / d) % 6; else if(mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
   h = h * 60; if(h < 0) h += 360;
-  if(h < 15 || h >= 345) return (l < 0.34 && sat < 0.62)? 'brown': (l > 0.62? 'pink': 'red');
-  if(h < 45) return (l < 0.38 && sat < 0.7)? 'brown': 'orange';
+  if(h < 12 || h >= 348) return (l < 0.32 && sat < 0.55)? 'brown': (l > 0.60? 'pink': 'red');
+  if(h < 38) return (l < 0.36 && sat < 0.65)? 'brown': 'orange';
   if(h < 72) return 'yellow';
-  if(h < 168) return 'green';
+  if(h < 175) return 'green';
   if(h < 262) return 'blue';
-  if(h < 320) return 'violet';
-  return l > 0.45? 'pink': 'violet';
+  if(h < 322) return 'violet';
+  return l > 0.42? 'pink': 'violet';
 }
+/* v5.82.451: 色相環（本人指定）。色丸の一番右の色相環ボタンを押すと
+   明度版・彩度版の2つの環が下シートに出て、環の色を押すとその色に
+   近い絵の具が近い順に出る。環は24色相×10段階で、本人が合格を
+   出した図（明度版は完璧・彩度版は外周が最大彩度）と同じ作り。 */
+const GAZAI_WHEEL_CUSP = [[0.628,0.258],[0.698,0.203],[0.753,0.178],[0.803,0.170],[0.859,0.175],[0.931,0.196],[0.942,0.221],[0.897,0.257],[0.873,0.246],[0.885,0.189],[0.895,0.164],[0.905,0.155],[0.845,0.146],[0.787,0.148],[0.722,0.163],[0.633,0.201],[0.462,0.305],[0.500,0.294],[0.548,0.294],[0.615,0.304],[0.700,0.321],[0.668,0.285],[0.649,0.263],[0.637,0.254]];
+const GAZAI_WHEEL_LRINGS = [0.94,0.86,0.78,0.70,0.62,0.54,0.46,0.38,0.29,0.20];
+const GAZAI_WHEEL_SFRAC = [0.02,0.08,0.15,0.23,0.32,0.43,0.55,0.68,0.83,1.00];
+function gazaiWheelCell(mode, hi, ri){
+  const h = 29 + hi * 15;
+  let L, C;
+  if(mode === 'lightness'){ L = GAZAI_WHEEL_LRINGS[ri]; C = 0.24; }
+  else { L = GAZAI_WHEEL_CUSP[hi][0]; C = GAZAI_WHEEL_CUSP[hi][1] * GAZAI_WHEEL_SFRAC[ri]; }
+  return { L: L, C: C, h: h, css: 'oklch(' + L + ' ' + C.toFixed(3) + ' ' + h + ')' };
+}
+function gazaiHexOklab(hex){
+  const m = /^#([0-9a-fA-F]{6})$/.exec(hex || ''); if(!m) return null;
+  const n = parseInt(m[1], 16);
+  const lin = c => { c = c / 255; return c <= 0.04045? c / 12.92: Math.pow((c + 0.055) / 1.055, 2.4); };
+  const r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
+  let l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+  let mm = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+  let s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+  l = Math.cbrt(l); mm = Math.cbrt(mm); s = Math.cbrt(s);
+  return [0.2104542553 * l + 0.7936177850 * mm - 0.0040720468 * s,
+          1.9779984951 * l - 2.4285922050 * mm + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * mm - 0.8086757660 * s];
+}
+function gazaiWheelDist(p, w){
+  const lab = gazaiHexOklab(p && p.hex); if(!lab || !w) return 9;
+  const a = w.C * Math.cos(w.h * Math.PI / 180), b = w.C * Math.sin(w.h * Math.PI / 180);
+  return Math.hypot(lab[0] - w.L, lab[1] - a, lab[2] - b);
+}
+function gazaiWheelSVG(mode){
+  const cx = 100, cy = 100, rOut = 97, rHole = 15, ringW = (rOut - rHole) / 10;
+  let out = '<svg viewBox="0 0 200 200" role="group" aria-label="' + (mode === 'lightness'? '明度の色相環': '彩度の色相環') + '">';
+  for(let ri = 9; ri >= 0; ri--){
+    const r1 = rHole + ringW * ri, r2 = rHole + ringW * (ri + 1);
+    for(let hi = 0; hi < 24; hi++){
+      const a0 = (hi * 15 - 90 - 7.5) * Math.PI / 180, a1 = (hi * 15 - 90 + 7.5) * Math.PI / 180;
+      const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+      const cell = gazaiWheelCell(mode, hi, ri);
+      out += '<path d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
+        + ' L' + pt(r1, a1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + pt(r1, a0) + ' Z" fill="' + cell.css
+        + '" onclick="paintPickWheel(\'' + mode + '\',' + hi + ',' + ri + ')"><title>この色の絵の具</title></path>';
+    }
+  }
+  return out + '</svg>';
+}
+function paintOpenWheel(){
+  PAINTUI.sheet = 'wheel';
+  paintShowSheet('<div class="gazaiwheels">'
+    + '<div class="gazaiwheel">' + gazaiWheelSVG('lightness') + '<div class="gazaiwheellab">明度</div></div>'
+    + '<div class="gazaiwheel">' + gazaiWheelSVG('saturation') + '<div class="gazaiwheellab">彩度</div></div>'
+    + '</div>');
+}
+function paintPickWheel(mode, hi, ri){
+  const cell = gazaiWheelCell(mode, hi, ri);
+  PAINTUI.wheel = { mode: mode, hi: hi, ri: ri, L: cell.L, C: cell.C, h: cell.h, css: cell.css };
+  paintCloseSheet();
+  renderPaints();
+}
+function paintClearWheel(){ PAINTUI.wheel = null; renderPaints(); }
 function gazaiTransOf(p){
   const pr = (p && p.maker === 'クサカベ' && p.code)? GAZAI_PROPS[p.code]: null;
   return pr? pr[1]: ((p && p.trans) || '');
@@ -32195,8 +32326,8 @@ function gazaiCatOf(p){
 }
 function gazaiCatLabel(cat){ const c = GAZAI_CATS.find(x => x[0] === cat); return c? c[1]: 'その他画材'; }
 function gazaiIsPaintCat(cat){ return cat === 'oil' || cat === 'water' || cat === 'other'; }
-let PAINTUI = { q: '', hues: [], transs: [], sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brand: '' };
-function paintSetCat(cat){ PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; PAINTUI.brand = ''; renderPaints(); }
+let PAINTUI = { q: '', hues: [], transs: [], sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brand: '', wheel: null };
+function paintSetCat(cat){ PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; PAINTUI.brand = ''; PAINTUI.wheel = null; renderPaints(); }
 /* v5.82.449: brand tabs (his order 2026-12-30 「それぞれブランド
    ごとにタブ作って入れといて」). Brands present in the current
    category, most-owned first; 全部 = no brand filter. */
@@ -32292,6 +32423,12 @@ function paintFiltered(){
   if(PAINTUI.brand) list = list.filter(p => (p.maker || '不明') === PAINTUI.brand);
   if(PAINTUI.hues.length) list = list.filter(p => PAINTUI.hues.indexOf(gazaiHueOf(p)) >= 0);
   if(PAINTUI.transs.length) list = list.filter(p => PAINTUI.transs.indexOf(gazaiTransOf(p)) >= 0);
+  if(PAINTUI.wheel){
+    const scored = list.map(p => [gazaiWheelDist(p, PAINTUI.wheel), p]).sort((a, b) => a[0] - b[0]);
+    const near = scored.filter(x => x[0] <= 0.20);
+    list = (near.length >= 3? near.slice(0, 12): scored.slice(0, 6)).map(x => x[1]);
+    return list;
+  }
   if(q) list = list.filter(p => [p.name, p.maker, p.type, p.code, p.pigment, p.memo].join(' ').toLowerCase().indexOf(q) >= 0);
   const brandRank = m => m === 'クサカベ'? 0: 1;
   list.sort((a, b) => brandRank(a.maker) - brandRank(b.maker)
@@ -32314,7 +32451,7 @@ function paintCardHTML(p){
 }
 function paintListHTML(){
   const list = paintFiltered();
-  if(!list.length && !PAINTUI.q && !PAINTUI.hues.length && !PAINTUI.transs.length && !PAINTUI.brand) return '<div class="mtmsg">まだ' + esc(gazaiCatLabel(PAINTUI.cat)) + 'が登録されていません。<br>右上の＋から入れてください。</div>';
+  if(!list.length && !PAINTUI.q && !PAINTUI.hues.length && !PAINTUI.transs.length && !PAINTUI.brand && !PAINTUI.wheel) return '<div class="mtmsg">まだ' + esc(gazaiCatLabel(PAINTUI.cat)) + 'が登録されていません。<br>右上の＋から入れてください。</div>';
   if(!list.length) return '<div class="mtmsg">この条件の' + esc(gazaiCatLabel(PAINTUI.cat)) + 'はありません。</div>';
   return '<div class="pinvgrid">' + list.map(paintCardHTML).join('') + '</div>';
 }
@@ -32363,7 +32500,9 @@ function renderPaints(){
   const hueChips = isPaint? '<div class="pinvfilters" role="group" aria-label="色で選ぶ（複数選択）"><span class="pinvflab">色</span>'
     + GAZAI_HUES.filter(h => all.some(p => gazaiHueOf(p) === h[0]))
       .map(h => '<button type="button" class="pinvhuedot' + (PAINTUI.hues.indexOf(h[0]) >= 0? ' on': '') + '" style="background:' + h[2] + '" aria-pressed="' + (PAINTUI.hues.indexOf(h[0]) >= 0) + '" aria-label="' + h[1] + ' ' + all.filter(p => gazaiHueOf(p) === h[0]).length + '色" title="' + h[1] + '" onclick="paintToggleHue(\'' + h[0] + '\')"></button>').join('')
+    + '<button type="button" class="pinvwheelbtn' + (PAINTUI.wheel? ' on': '') + '" aria-label="色相環から選ぶ" title="色相環" onclick="paintOpenWheel()"></button>'
     + '</div>'
+    + (PAINTUI.wheel? '<div class="pinvwheelchip"><span class="sw" style="background:' + PAINTUI.wheel.css + '"></span><span>色相環で選んだ色に近い順</span><button type="button" onclick="paintClearWheel()">外す</button></div>': '')
     + '<div class="pinvfilters" role="group" aria-label="透明度で選ぶ（複数選択）"><span class="pinvflab">透明度</span>'
     + ['透明','半透明','不透明'].filter(t => all.some(p => gazaiTransOf(p) === t))
       .map(t => '<button type="button" aria-pressed="' + (PAINTUI.transs.indexOf(t) >= 0) + '" class="' + (PAINTUI.transs.indexOf(t) >= 0? 'on': '') + '" onclick="paintToggleTrans(\'' + t + '\')">' + t + ' ' + all.filter(p => gazaiTransOf(p) === t).length + '</button>').join('')
@@ -39116,7 +39255,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.450'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.451'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
