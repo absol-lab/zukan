@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.483">
+<meta name="app-version" content="5.82.484">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4091,7 +4091,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvswgrad{display:block; flex:none; width:58px; height:58px; border-radius:8px}
 .pinvsw.tool{display:flex; flex:none; align-items:center; justify-content:center; width:58px; height:58px; border-radius:8px; font-size:12px; font-weight:700; color:var(--muted); background:var(--bg2,var(--card))}
 .pinvcardbody{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 auto}
-.pinvname{line-break:strict; font-size:15.5px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.pinvname{line-break:strict; text-wrap:balance; font-size:15.5px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .pinvnamerow{display:flex; align-items:flex-start; gap:5px; min-width:0}
 .pinvnamerow .pinvname{flex:1 1 auto; min-width:0}
 .pinvownicon{flex:none; width:15px; height:15px; margin-top:3px}
@@ -4122,7 +4122,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvdhead .pinvsw.tool{width:118px; height:118px; border-radius:8px; font-size:15px}
 .pinvdheadbody{min-width:0; flex:1 1 auto; padding-top:2px}
 .pinvdname{margin-top:0; font-size:15px; font-weight:700; line-height:1.3; display:flex; align-items:flex-start; gap:6px}
-.pinvdnametext{flex:1 1 auto; min-width:0; overflow-wrap:break-word; line-break:strict}
+.pinvdnametext{flex:1 1 auto; min-width:0; overflow-wrap:break-word; line-break:strict; text-wrap:balance}
 .pinvnowrap{white-space:nowrap}
 .pinvstar{flex:none; width:40px; height:44px; margin-left:auto; padding:0; border:none; background:transparent; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvstar.on{color:#e8b93c}
@@ -4205,7 +4205,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .matpricebtn{flex:none; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:6px 16px; font-size:13.5px; font-weight:700; font-family:inherit; cursor:pointer; min-height:40px; -webkit-touch-callout:none; user-select:none}
 .matpricebtn.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
 .pigchips{display:flex; flex-wrap:wrap; gap:3px; margin-top:2px}
-.pigchip{border:1px solid var(--accent); background:transparent; color:var(--text); border-radius:999px; padding:0 6px; font-size:11.5px; line-height:1.35; font-weight:700; font-family:inherit; cursor:pointer; min-height:24px; -webkit-touch-callout:none; user-select:none}
+.pigchip{border:1px solid var(--accent); background:transparent; color:var(--text); border-radius:14px; padding:1px 7px; font-size:11px; line-height:1.35; text-wrap:balance; word-break:keep-all; max-width:100%; font-weight:700; font-family:inherit; cursor:pointer; min-height:24px; -webkit-touch-callout:none; user-select:none}
 .pigchip small{font-weight:600; color:var(--muted); margin-left:4px}
 .pigread{margin-top:2px; font-size:12px; line-height:1.3; color:var(--muted)}
 .pigread b{color:var(--text)}
@@ -4258,6 +4258,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 #paintsheet .cmpdsheet{background:var(--card2,#33261b); color:var(--text,#e9dcc2); width:100%; max-width:560px; max-height:88dvh; overflow-y:auto; border-radius:18px 18px 0 0; padding:3px 8px max(28px, calc(14px + env(safe-area-inset-bottom,0px))); box-sizing:border-box; animation:cmpdUp .24s ease-out}
 #paintsheet .cmpdsheet.noanim{animation:none}
 /* 詳細ポップアップはスクロールなしで1画面に収める（本人 2026-12-31） */
+#paintzoom{position:fixed; inset:0; z-index:320; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.88); touch-action:none}
+#paintzoom img{max-width:94vw; max-height:88dvh; object-fit:contain; border-radius:10px; background:#f5f1e8; will-change:transform}
 #paintsheet .cmpdsheet.pinvfit{overflow:hidden; max-height:calc(100dvh - 18px); padding-bottom:max(14px, calc(8px + env(safe-area-inset-bottom,0px)))}
 #paintsheet .cmpdhead{gap:10px}
 #paintsheet .cmpdgrab{position:sticky; top:0; z-index:3}
@@ -32722,10 +32724,28 @@ function gazaiPaintSearchScore(p, qRaw){
   if(qf.length >= 3){
     const cap = qf.length >= 6? 2: 1;
     const target = gazaiFoldSound(name);
+    let bestDist = 99, bestAt = 99;
     for(let len = Math.max(1, qf.length - cap); len <= qf.length + cap; len++){
       for(let i = 0; i + len <= target.length; i++){
-        if(gazaiEditDist(qf, target.substr(i, len), cap) <= cap) return 3;
+        const d = gazaiEditDist(qf, target.substr(i, len), cap);
+        if(d <= cap && (d < bestDist || (d === bestDist && i < bestAt))){ bestDist = d; bestAt = i; }
       }
+    }
+    if(bestDist <= cap){
+      /* 打ち間違い同士でも近い方を上へ（本人 2026-12-31
+         「きなくどりんま」でキナクリドンオペラが上、キナクリドン
+         マゼンタが下だった）。共通部分列の長さで末尾まで
+         合っている色を優位にする。メモ正確一致3.5よりは下。 */
+      let prev = new Array(target.length + 1).fill(0);
+      for(let i = 1; i <= qf.length; i++){
+        const cur = [0];
+        for(let j = 1; j <= target.length; j++){
+          cur[j] = qf[i-1] === target[j-1]? prev[j-1] + 1: Math.max(prev[j], cur[j-1]);
+        }
+        prev = cur;
+      }
+      const lcs = prev[target.length];
+      return Math.min(3.4, 2.5 + lcs * 0.12 - bestDist * 0.05 - Math.min(bestAt, 4) * 0.02);
     }
   }
   const memo = normSearch(p.memo || '');
@@ -33091,8 +33111,9 @@ function paintOpenDetail(id, keepStack){
     : '';
   const memo = paintMemoClean(p);
   const tube = p.tubeUrl? '<img class="pinvdtube" src="' + escA(p.tubeUrl) + '" alt="' + escA(p.name)
-    + 'のパッケージ" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">': '';
-  paintShowSheet('<div class="pinvdhead">' + gazaiSwatchHTML(p, 'pinvdsw') + tube
+    + 'のパッケージ" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"'
+    + ' onclick="paintZoomImage(this.src, this.alt)">': '';
+  paintShowSheet('<div class="pinvdhead"><span onclick="paintZoomSwatch(\'' + escA(p.id) + '\')" style="flex:none;cursor:pointer">' + gazaiSwatchHTML(p, 'pinvdsw') + '</span>' + tube
     + '<div class="pinvdheadbody"><div class="pinvdname"><span class="pinvdnametext">' + gazaiNameHTML(p.name) + '</span>'
     + (isPaint && p.series? '<span class="pinvdseries">' + esc(String(p.series).replace(/[Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))) + '</span>': '')
     + '<button type="button" class="pinvdstar' + (p.fav? ' on': '') + '" aria-pressed="' + !!p.fav
@@ -33371,6 +33392,69 @@ function paintCloseSheet(){
   PAINTUI.sheet = null; PAINTUI.editId = null; PAINTUI.detailId = null;
   PAINTUI.sheetStack = [];
   if(wasWheel) renderPaints();
+}
+/* パッケージ写真・色見本の拡大（本人 2026-12-31「パッケージの
+   写真押したら拡大で見れるようにして」）。タップ／下スライドで
+   閉じる、ピンチで拡大。 */
+function paintZoomImage(src, label){
+  if(!src) return;
+  let z = document.getElementById('paintzoom');
+  if(!z){
+    z = document.createElement('div'); z.id = 'paintzoom';
+    z.innerHTML = '<img alt="">';
+    document.body.appendChild(z);
+    const img = z.querySelector('img');
+    let scale = 1, tx = 0, ty = 0, start = null;
+    const apply = () => { img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; };
+    z.addEventListener('touchstart', e => {
+      if(e.touches.length === 2){
+        const a = e.touches[0], b = e.touches[1];
+        start = { d: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY), scale, tx, ty };
+      } else if(e.touches.length === 1){
+        start = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx, ty, t: Date.now(), moved: 0 };
+      }
+    }, { passive: true });
+    z.addEventListener('touchmove', e => {
+      if(!start) return;
+      if(e.touches.length === 2 && start.d){
+        const a = e.touches[0], b = e.touches[1];
+        scale = Math.min(4, Math.max(1, start.scale * Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) / start.d));
+        if(scale === 1){ tx = 0; ty = 0; }
+        apply();
+      } else if(e.touches.length === 1 && start.x != null){
+        const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
+        start.moved = Math.max(start.moved, Math.abs(dx), Math.abs(dy));
+        if(scale > 1){ tx = start.tx + dx; ty = start.ty + dy; }
+        else { tx = 0; ty = Math.max(0, dy); }
+        apply();
+      }
+      if(e.cancelable) e.preventDefault();
+    }, { passive: false });
+    z.addEventListener('touchend', e => {
+      if(!start) return;
+      const wasTap = start.x != null && start.moved < 8 && Date.now() - start.t < 400;
+      const pull = scale === 1 && ty > 70;
+      start = null;
+      if(wasTap || pull){ z.style.display = 'none'; scale = 1; tx = 0; ty = 0; apply(); }
+      else if(scale === 1){ tx = 0; ty = 0; img.style.transition = 'transform .22s ease'; apply();
+        setTimeout(() => { img.style.transition = ''; }, 240); }
+    });
+    z.addEventListener('click', e => { if(e.target === z) z.style.display = 'none'; });
+  }
+  const img = z.querySelector('img');
+  img.src = src; img.alt = label || '';
+  img.style.transform = '';
+  z.style.display = 'flex';
+}
+function paintZoomSwatch(id){
+  const p = gazaiAllItems().find(x => x.id === id); if(!p) return;
+  if(p.maker === 'クサカベ' && p.code && GAZAI_SWATCH_CODES.has(p.code)){
+    gazaiLoadSwatch(p.code, d => paintZoomImage(d, p.name)); return;
+  }
+  if(p.maker === 'マツダ' && p.swatchUrl && p.code){
+    gazaiLoadSwatch('matsuda-' + p.code, d => paintZoomImage(d, p.name)); return;
+  }
+  paintZoomImage(p.swatchUrl, p.name);
 }
 function paintShowSheet(html, fit){
   const z = paintSheetEl();
@@ -40218,7 +40302,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.483'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.484'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
