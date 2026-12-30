@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.461">
+<meta name="app-version" content="5.82.462">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -5066,77 +5066,12 @@ async function fmHashKey(pin){
    the key-change flow was removed in v5.82.310 (his order). */
 let FM_KEY_STATE = null;
 
-/* v5.82.339 (his order 2026-12-22 01:03 「こういうかんじにして。
-   あとクリック音もね」): the case is now the dark form --
-   CSS transplanted verbatim from music-standalone
-   damplowCalculatorHTML (the Damplow calculator recolored
-   dark: dark case, gold C/AC, orange LCD); key sound stays
-   the same register press, excluded from the general click.
-   v5.82.298 (his order 2026-12-17 23:10 「damplowの電卓と音を
-   ここに持ってきて欲しい」): the key pad is Damplow's secret
-   calculator transplanted verbatim from diary-standalone
-   app-core.js (damplowCalculatorHTML, v7.157) — markup, CSS
-   and key layout copied as-is, only the pin value and the key
-   handler differ; the Arcanum background stays. Sounds are
-   Damplow's too: every key is the real sampled cash-register
-   press (CC0, embedded below exactly as in Damplow), a correct
-   password fires the meme shotgun clip, a wrong one shows the
-   huh cat. The shotgun / cat clips are rights-unclear, so they
-   are never in this public file or repo: they live as plain
-   files in the link-shared zukan Drive folder (same place as
-   the work images) and are fetched by file id, no relay key
-   needed, then cached on device. The fetch path is traceable
-   from this code, so they are not fully private. Playback goes
-   through sndCtx(), so the ambient session, the silent switch
-   and the sound setting all keep their standing behaviour,
-   and no AudioContext is created before the key pad is used. */
-const FM_REGISTER_B64 = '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';
-let fmRegisterBuf = null, fmRegisterLoading = false, fmPendingBeeps = 0;
-let fmShotgunBuf = null, fmShotgunLoading = false, fmPendingShotgun = 0;
-/* v5.82.342 (his order 2026-12-22 01:26 「パスのfahh！いれなくて
-   いいよ」→「うそ、入れてもいいけど小さくして」): the correct-
-   password clip stays, at half its former gain. fmSndPlay applies
-   sndVolume()^2 on top, so at the default volume 0.6 the gain goes
-   0.36 -> 0.18 (half the amplitude, -6dB). Both play paths (already
-   loaded, and pending-then-loaded) use this one constant. */
-const FM_SHOTGUN_GAIN = 0.5;
+/* v5.82.462 (his call, 2026-12-31 00:22 — 「se消して欲しい」):
+   every UI sound effect is removed, playback paths included —
+   the calculator register press and the correct-passcode clip
+   are gone and no AudioContext is created for UI sound. The
+   wrong-key cat stays as a muted visual gag only. */
 let fmCatUrl = '', fmCatLoading = false, fmPendingCat = 0;
-function fmSndPlay(buf, gainV){
-  try{
-    const ac = sndCtx(); if(!ac || !buf) return;
-    const pos = sndVolume(); const vol = pos * pos; if(vol <= 0.001) return;
-    const src = ac.createBufferSource(); src.buffer = buf;
-    const g = ac.createGain(); g.gain.value = (gainV || 1) * vol;
-    src.connect(g); g.connect(ac.destination);
-    src.start();
-  }catch(e){}
-}
-async function fmDecodeB64(b64){
-  const ac = sndCtx(); if(!ac) return null;
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return await ac.decodeAudioData(arr.buffer);
-}
-async function fmLoadRegister(){
-  if(fmRegisterBuf || fmRegisterLoading) return;
-  fmRegisterLoading = true;
-  try{
-    fmRegisterBuf = await fmDecodeB64(FM_REGISTER_B64);
-    const n = fmPendingBeeps; fmPendingBeeps = 0;
-    for(let i = 0; i < n; i++) setTimeout(()=> fmSndPlay(fmRegisterBuf, 1.25), i * 70);
-  }catch(e){} finally{ fmRegisterLoading = false; }
-}
-function fmCalcBeep(){
-  try{
-    if(!sndEnabled()) return;
-    sndCtx(); /* unlock/resume inside the tap gesture */
-    fmLoadRegister(); fmLoadShotgun(); fmLoadCat();
-    if(!fmRegisterBuf){ if(fmPendingBeeps < 12) fmPendingBeeps++; return; }
-    fmSndPlay(fmRegisterBuf, 1.25);
-  }catch(e){}
-}
-const FM_SHOTGUN_FILE = '1JR_0ym6t4ltC6WYlwz18ScIWJnPp5YyN';
 const FM_CAT_FILE = '1a3EYsY3D8dWlOBeujfe26s1RAsILs7Gw';
 function fmDriveUrl(id){ return 'https://drive.usercontent.google.com/download?id=' + id + '&export=download'; }
 async function fmFetchB64(id){
@@ -5147,41 +5082,6 @@ async function fmFetchB64(id){
   for(let i = 0; i < buf.length; i += 32768)
     bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
   return btoa(bin);
-}
-async function fmLoadShotgun(){
-  if(fmShotgunBuf || fmShotgunLoading) return;
-  fmShotgunLoading = true;
-  try{
-    let b64 = null;
-    try{ b64 = localStorage.getItem('damplow.passcodeShotgunB64.v2'); }catch(e){}
-    if(!b64){
-      try{ b64 = await fmFetchB64(FM_SHOTGUN_FILE); }
-      catch(e){
-        if(typeof relayCall === 'function'){
-          const j = await relayCall('get', 'damplow-passcode-shotgun-v2.json');
-          b64 = (JSON.parse(j.content) || {}).shotgun;
-        }
-      }
-      if(b64){ try{ localStorage.setItem('damplow.passcodeShotgunB64.v2', b64); }catch(e){} }
-    }
-    if(b64){
-      fmShotgunBuf = await fmDecodeB64(b64);
-      if(fmPendingShotgun && Date.now() - fmPendingShotgun < 20000){
-        fmPendingShotgun = 0; fmSndPlay(fmShotgunBuf, FM_SHOTGUN_GAIN);
-      }
-    }
-  }catch(e){
-    try{ localStorage.removeItem('damplow.passcodeShotgunB64.v2'); }catch(e2){}
-  } finally{ fmShotgunLoading = false; }
-}
-function fmPlayShotgun(){
-  try{
-    if(!sndEnabled()) return;
-    sndCtx();
-    if(fmShotgunBuf){ fmSndPlay(fmShotgunBuf, FM_SHOTGUN_GAIN); return; }
-    fmPendingShotgun = Date.now();
-    fmLoadShotgun();
-  }catch(e){}
 }
 async function fmLoadCat(){
   if(fmCatUrl || fmCatLoading) return;
@@ -5197,13 +5097,8 @@ async function fmLoadCat(){
           data = JSON.parse(j.content);
         }
       }
-      try{ localStorage.setItem('zukan.locksnd.v10', JSON.stringify(data)); }
-      catch(e){
-        try{
-          const slim = Object.assign({}, data); delete slim.cat;
-          localStorage.setItem('zukan.locksnd.v10', JSON.stringify(slim));
-        }catch(e2){}
-      }
+      try{ localStorage.setItem('zukan.locksnd.v10', JSON.stringify({cat:data.cat})); }catch(e){}
+      try{ localStorage.removeItem('damplow.passcodeShotgunB64.v2'); }catch(e){}
     }
     if(data && data.cat){
       const cb = atob(data.cat); const ca = new Uint8Array(cb.length);
@@ -5217,16 +5112,14 @@ async function fmLoadCat(){
 }
 function fmShowCat(){
   try{
-    if(!sndEnabled()) return;
     if(!fmCatUrl){ fmPendingCat = Date.now(); fmLoadCat(); return; }
     const old = document.getElementById('fmkey-cat'); if(old) old.remove();
     const v = document.createElement('video');
-    v.id = 'fmkey-cat'; v.src = fmCatUrl; v.playsInline = true;
-    const pos = sndVolume(); v.volume = Math.min(1, pos * pos);
+    v.id = 'fmkey-cat'; v.muted = true; v.setAttribute('muted',''); v.volume = 0; v.playsInline = true; v.src = fmCatUrl;
     v.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:200px;border-radius:14px;z-index:230;pointer-events:none;box-shadow:0 18px 50px rgba(0,0,0,.55)';
     document.body.appendChild(v);
     const p = v.play();
-    if(p && p.catch) p.catch(()=>{ try{ v.muted = true; const p2 = v.play(); if(p2 && p2.catch) p2.catch(()=>{}); }catch(e){} });
+    if(p && p.catch) p.catch(()=>{});
     setTimeout(()=>{ try{ v.remove(); }catch(e){} }, 1600);
   }catch(e){}
 }
@@ -5256,7 +5149,7 @@ pad += '<div style="display:flex;align-items:center;justify-content:space-betwee
 pad += '</div><div class="fxplate">';
 pad += '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">';
 ['log','ln','eˣ','aⁿ','ˣ√y','°\'"','sin','cos','tan','√'].forEach(k=>{
-  pad += '<div><div class="fxfnlab">' + k + '</div><button onclick="fmCalcBeep(880,0.07)" class="fxkey fxfn" style="width:100%"></button></div>';
+  pad += '<div><div class="fxfnlab">' + k + '</div><button class="fxkey fxfn" style="width:100%"></button></div>';
 });
 pad += '</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px">';
 [['7','fxnum'],['8','fxnum'],['9','fxnum'],['del','fxred'],['C','fxred'],
@@ -5266,7 +5159,7 @@ pad += '</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7
   if(!cls){ pad += '<span></span>'; return; }
   const label = k === 'del'? 'C': (k === 'C'? 'AC': k);
   const act = (k === '×' || k === '÷' || k === '+' || k === '−' || k === '.' || k === 'π')
-    ? 'fmCalcBeep(1047,0.07)' : handler + '(\'' + k + '\')';
+    ? 'void 0' : handler + '(\'' + k + '\')';
   pad += '<button onclick="' + act + '" class="fxkey ' + cls + '">' + label + '</button>';
 });
 pad += '</div></div></div></div>';
@@ -5288,13 +5181,13 @@ function fmOpenKeyPad(purpose){
   el.innerHTML = fmKeyPadHTML('開発者モード', '');
   el.onclick = function(ev){ const t = ev && ev.target; if(t && t.closest && t.closest('.fxcase')) return; fmKeyCancel(); };
   document.body.appendChild(el);
-  try{ if(sndEnabled()){ sndCtx(); fmLoadRegister(); fmLoadShotgun(); fmLoadCat(); } }catch(e){}
+  try{ fmLoadCat(); }catch(e){}
   fmKeyRender();
 }
 function fmCloseKeyPad(){
   const el = document.getElementById('fmkey'); if(el) el.remove();
   const cat = document.getElementById('fmkey-cat'); if(cat) cat.remove();
-  fmPendingBeeps = 0; fmPendingCat = 0;
+  fmPendingCat = 0;
   FM_KEY_STATE = null;
 }
 function fmKeyRender(){
@@ -5304,7 +5197,6 @@ function fmKeyRender(){
 }
 function fmKeyTap(k){
   if(!FM_KEY_STATE) return;
-  fmCalcBeep(); /* every calculator key is a register press */
   if(k === 'del') FM_KEY_STATE.pin = FM_KEY_STATE.pin.slice(0, -1);
   else if(k === 'C') FM_KEY_STATE.pin = '';
   else if(k === '='){ fmKeyOk(); return; }
@@ -5321,7 +5213,7 @@ async function fmKeyOk(){
   if(!FM_KEY_STATE || FM_KEY_STATE.pin.length < 4) return;
   const h = await fmHashKey(FM_KEY_STATE.pin);
   if(h !== fmKeyHashEffective()){ fmShowCat(); fmKeyMsg('鍵が違います'); return; }
-  fmPlayShotgun(); fmCloseKeyPad(); fmChoose('owner');
+  fmCloseKeyPad(); fmChoose('owner');
 }
 function fmEnterOwner(){ fmOpenKeyPad('enter'); }
 const FM_HIDDEN_TABS = ['process','palette','prx','relations','prices','evaluation','persona'];
@@ -24073,7 +23965,6 @@ requestAnimationFrame(step);
 setTimeout(fin, dur + 250); /* stall backstop, as before */
 }
 function vTurnComplete(dir){
-playPageTurn(false);
 vTurn.pendingDir = dir; /* v5.41.4: this animation OWES one move in this direction (see viewerTurn) */
 /* v5.41.4: never run two turn animations at once — if one is
    still live, land THIS move instantly instead; the live
@@ -24084,7 +23975,6 @@ if(vTurn.animating){ vCanvasTeardown(); vTurn.mode = ''; vTurn.pendingDir = 0; v
 vTurnAnimateTo(1, 250 * (1 - vTurn.p) + 70, ()=>{ vTurn.p = 0; vCanvasTeardown(); vTurn.mode = ''; viewerMove(dir); });
 }
 function vTurnSnapBack(){
-playPageTurn(true);
 vTurn.pendingDir = 0; /* v5.41.4: a snap-back owes no move */
 vTurnAnimateTo(0, 190, ()=>{ vTurnReset(); });
 }
@@ -24097,443 +23987,8 @@ if(under) under.innerHTML = '';
 vTurn.p = 0; vTurn.active = false; vTurn.samples = [];
 }
 function vTurnCancel(){ if(vTurn.active){ vTurn.active = false; vTurnSnapBack(); } }
-/* The page-turn sound: a REAL recording since v29.12.
-   His device verdicts on the two synthesized generations:
-   v29.9 read as a dense 「ザッ」, and the v29.11 redesign
-   (narrow band, flutter envelope) still read as 作り物
-   (2026-11-15 01:19 / 01:28) — so the synthesis route is
-   abandoned for good; below is a recording of one real
-   page flip, embedded as base64 MP3 (the single-file rule
-   is kept: no fetch, works offline).
-   v29.13: the v29.12 clip was picked here by waveform /
-   spectrum analysis (we cannot listen), and he judged
-   it 「理想と違う」 on his device (2026-11-15 02:01) —
-   so this time HE chose by ear, from an audition set of
-   six CC0 recordings, and picked #05.
-   Source (CC0): "Page Turn 01" by LilMati — freesound.org
-   sound 397548, https://freesound.org/people/LilMati/
-   sounds/397548/ — license "Creative Commons 0" verified
-   on the sound page on 2026-11-15. A real magazine page
-   turn: a rough, low-leaning texture (whole-gesture
-   spectral centroid 1,143 Hz; 37.5% of its energy below
-   500 Hz). The embedded audio is EXACTLY the audition
-   file he heard: the source trimmed to 0.030–0.435 s,
-   8 ms fades at both ends, peak normalized (decoded peak
-   0.900), mono 44.1 kHz MP3 at 64 kbps; for the embedding
-   only its 45-byte ID3 tag was stripped — the MP3 frames
-   are byte-identical (3,760 bytes; base64 5,016 chars,
-   +836 chars on this file vs the v29.12 payload).
-   Playback: the clip is decoded once via decodeAudioData
-   (warmed up on the first pointerdown, together with the
-   context) and played from a buffer source into the
-   master gain, so the settings / volume curve / timing
-   wiring is exactly what it was. If decoding fails the
-   turn stays silent — there is NO synthesis fallback.
-   The snap-back plays the brightest sustained sweep of
-   the same breath (offset 0.02 s, 0.20 s long — the
-   windowed centroid of that stretch is ~5.4 kHz, the
-   brightest part of the clip) at rate 1.2 with the cut
-   end faded in the graph and half master volume:
-   a shorter, lighter excerpt, never a reverse playback.
-   Settings live in ZSET (soundOn / soundVol, panel
-   'sound'); when off, no AudioContext is ever created.
-   The context is created / resumed from a user gesture.
-   v29.10 (his call, 2026-11-15 — 「マナーモードではならないで
-   欲しい」): the sound RESPECTS the iPhone silent switch —
-   no switch-override is set anywhere; plain WebAudio
-   behaviour: silent switch on, no sound. (The diary app
-   keeps its own past-the-switch behaviour; that is its
-   separate, earlier decision.) */
-/* v5.82.287 (his report, 2026-12-14 — 「arcanum開いたらam
-   止まる」: opening Arcanum and touching it stopped the Apple
-   Music he was listening to). Cause: the warm-up below created
-   / resumed the AudioContext on the first pointerdown ANYWHERE,
-   and a running WebAudio context on iOS takes the audio
-   session for itself, pausing other apps' playback — even
-   though no page had turned and no sound was needed. Two
-   changes: (1) sndAmbient() declares the session 'ambient'
-   before the context is created or resumed — ambient mixes
-   with other apps' audio instead of interrupting it, and it
-   respects the silent switch, so the v29.10 rule above is
-   kept, not weakened; (2) the warm-up only runs while the
-   viewer is open, the one place a page can actually turn, so
-   merely opening the app and tapping around never touches the
-   audio session at all. On a browser without the AudioSession
-   API the ambient declaration is skipped and the warm-up
-   limit is what protects other apps' playback; an actual page
-   turn there can still take the session, which is inherent to
-   playing a sound on those versions. The context is NOT
-   suspended after each turn: with an ambient session there is
-   nothing to hand back, and suspend/resume churn risks
-   clipping rapid consecutive turns (resume is asynchronous). */
-const SND_TURN_B64 =
-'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';
-let sndAC = null, sndBuf = null, sndBufBusy = false;
-function sndEnabled(){ return ZSET.soundOn !== false; }
-function sndVolume(){ const v = (typeof ZSET.soundVol === 'number' && isFinite(ZSET.soundVol))? ZSET.soundVol: 0.6; return Math.min(1, Math.max(0, v)); }
-/* v5.82.337 (his call, 2026-12-22 01:00 — 「7%でとめた」):
-   the temporary volume bar from v5.82.335 did its job. He settled
-   on 7%, so the page turn is fixed at that slider position and
-   the bar is removed from settings. Gain follows pos^2 (see
-   playPageTurn), so 7% is gain 0.0049; the clip peaks at 0.90,
-   so a forward flip peaks at about 0.0044 and the snap-back at
-   half that. Any pageVol stored on device by the temporary bar
-   is ignored (and dropped on the next settings save). */
-const PAGE_VOLUME = 0.07;
-function pageVolume(){ return PAGE_VOLUME; }
-function sndAmbient(){
-/* v5.82.287: declare an ambient session BEFORE the context is
-   created or resumed (see the note above SND_TURN_B64).
-   Guarded: browsers without navigator.audioSession skip it,
-   and a type that is already ambient is left alone so a
-   running context is never disturbed mid-turn. */
-try{
-  const s = navigator.audioSession;
-  if(s && s.type !== 'ambient') s.type = 'ambient';
-}catch(e){}
-}
-function sndCtx(){
-if(!sndEnabled()) return null;
-sndAmbient();
-if(!sndAC){
-  try{ sndAC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; }
-}
-if(sndAC.state !== 'running'){ try{ sndAC.resume(); }catch(e){} }
-return sndAC;
-}
-function sndLoad(){
-/* decode the embedded recording once; the decoded buffer is
-   cached for the life of the page. A failed decode leaves
-   sndBuf null and the turn simply stays silent (no fallback
-   of any kind — his call: a real recording or nothing). */
-if(sndBuf || sndBufBusy || !sndAC) return;
-sndBufBusy = true;
-try{
-  const bin = atob(SND_TURN_B64);
-  const bytes = new Uint8Array(bin.length);
-  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  sndAC.decodeAudioData(bytes.buffer,
-    b=>{ sndBuf = b; sndBufBusy = false; },
-    ()=>{ sndBufBusy = false; });
-}catch(e){ sndBufBusy = false; }
-}
-function playPageTurn(rev){
-if(!sndEnabled()) return;
-/* v29.10 (his call, 2026-11-15 — 「音量設定ちょっとおかしい。
-   もっとバランスよく割り振って」): the stored value stays the
-   slider position (0..1), but the gain follows a square curve
-   (gain = pos^2; position 60% -> gain 0.36). Hearing is
-   roughly logarithmic, so the old linear map bunched the
-   audible change into part of the slider's travel; the curve
-   spreads it evenly — the same slide distance, the same
-   loudness step, anywhere on the slider. Both previews (the
-   on-toggle and slider-commit test plays) route through this
-   function, so they follow the same curve. v29.12: what the
-   gain shapes is now the embedded recording (sndBuf); if it
-   has not decoded yet, this play is skipped (the decode is
-   warmed up on pointerdown, so this is a first-tap edge). */
-const pos = pageVolume(); const vol = pos * pos; if(vol <= 0.001) return;
-const ac = sndCtx(); if(!ac) return;
-if(!sndBuf){ sndLoad(); return; }
-try{
-  const t0 = ac.currentTime + 0.02;
-  const master = ac.createGain(); master.gain.value = (rev? 0.5: 1) * vol; master.connect(ac.destination);
-  const src = ac.createBufferSource(); src.buffer = sndBuf;
-  if(rev){
-    /* snap-back: the brightest sustained sweep of the
-       same breath (0.02-0.22 s of the clip) at rate 1.2,
-       the cut end faded in the graph — shorter and
-       lighter than the forward flip, never a reverse
-       playback. */
-    const seg = 0.20 / 1.2;
-    const g = ac.createGain();
-    g.gain.setValueAtTime(1, t0);
-    g.gain.setValueAtTime(1, t0 + seg - 0.05);
-    g.gain.linearRampToValueAtTime(0, t0 + seg);
-    src.playbackRate.value = 1.2;
-    src.connect(g); g.connect(master);
-    src.start(t0, 0.02, 0.20);
-  } else {
-    /* a breath of rate jitter (±3%) so repeats never sound
-       stamped; the recording itself does the rest. */
-    src.playbackRate.value = 0.97 + Math.random() * 0.06;
-    src.connect(master);
-    src.start(t0);
-  }
-}catch(e){}
-}
-/* v5.82.338 (his call via Damplow, 2026-12-22 01:05 — 「で、
-   他のアプリもdamplowのクリック音と全く同じにして」): the
-   v5.82.336 synthesized tap (800 Hz triangle) is replaced by
-   Damplow's actual press sound, byte for byte: the clip he
-   sent, trimmed 1.022-1.222 s with the tail faded, WAV PCM
-   s16le 22050 Hz mono 0.20 s (SHA-256 bb5724b7...1230,
-   shared pack ~/workspace/shared-click-sound/). Playback
-   follows the Damplow reference exactly: gain 0.2 fixed
-   (Damplow fixed its click volume and removed the setting
-   on 2026-12-22 01:04, so no soundVol scaling here either),
-   60 ms retrigger limit, decode once on first press, resume
-   before playing with at most one pending click, and the
-   v7.495 timing — nothing on pointerdown; the click sounds
-   only when the finger comes back up within 12 px on the
-   same control. Moving away (even returning), a second
-   finger, pointercancel, or releasing outside cancels it.
-   Enter/Space on a button-like control sounds too (repeats
-   ignored). Targets: button / button-like input / select /
-   a[href] / [role="button"] / [onclick], never disabled.
-   Never: sliders, .zoomable surfaces, canvas camera work,
-   the key-pad keys (.fxkey, own register sound) and the
-   viewer's prev/next (own page-turn sound). Arcanum's
-   standing audio rules stay: the ambient session (other
-   apps' music keeps playing, silent switch respected) and
-   the sound on/off setting; opening the app creates no
-   AudioContext — the first real press does. */
-const SND_CLICK_B64 =
-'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' +
-'BAD4/wsA6f/c/7z/0//C/yYATwANAP7/uf+f/5//m/+N/27/W/9J/yf/I/99/8P///8AAOj/0P8eAE4A+//c/+r/JQA2ADkA/f/D' +
-'/7f/y/+c/2D/gf96/1D/Pv8I/yD/Qf9m/4D/oP+7/wEAVQCFAKsAmwCQAHgAKgD8/+//yP+2/8b/tP+Q/zz/VP9q/4L/cf+J/5T/' +
-'g/95/1//zv/k/+T/HwBxALMAugCxAIYASwAzAOX/vv+e/5f/tv+1/9j/4P/Y/9P/3/+m/zr/I/91/77/6f+s/8v/EABYAK0A0ADv' +
-'AJkATQArACoAEAANABYA+f/e//v//v/u//r/qf+L/6n/6v/x/9b//P/Y/+P/JQBhAIEAdAB5AHwAkwDQALAAoQB5ACcA6v/z/9v/' +
-'9//g/9T/zf/y/x8ADwATAFgAbQBXAF0AigCkAJ0AggBKACwALABAAC0AIwA4APv/6//n/9j/xf+u/7T/s/+k/43/1P/7//L/GQBF' +
-'AJkAlAB7AJAAfgBYAC8AQwBPAFMAWQBRAGkAKgD+/8T/w//z/8X/vf/N/+v/zv///0sAUgBRADcAOABJADsAIgAhABMACQDi/9f/' +
-'BAARAC8ASQBCAE8ARgBEAEQAOwArAAoA9f8OACsACAAEACYAKAA1ADMABgAIAM//v//U/+v/CwBMAGEAigClALAAtgB5AEIARgBA' +
-'AEMASwAxADoAMQD0/7n/fP9N/wv/9v7//j3/tf8pAGoAjAB6AIIAYwCKAKoA0ADnAKMAfQB5AF4AVQBEALr/IP/h/vH+/P4r/zr/' +
-'ZP/E/wkALQAsAHAAoACSAGYAhwBiAFEAeQBiAFoAUQBDACIAuv90/0L/Kv8//xr/Hv8u/0v/df+R/87//P9JAHoAeAB7AIIAiACm' +
-'ALgAngBxAFQA+P+V/0T/8P4D/z//RP9Y/3//hv/Z//n/FABJAH4AgwBlAHkASgBeAG0AZwBbADIAZwB/AIMAXwAmALf/fP8Q//3+' +
-'7v4+/6X/3v8SAGEAjgCqANgAqACHAHcATwAhABQACAD7/zcAPgA5ACcA4/+y/67/sv/J/9b/5f8OANr/NwA3AEIANQA3ABwAFAA+' +
-'AF8AAwDv/xcABwAdABcA2/8iAH0AWwBNAEoADgBCADwAKwAaANT/AQC5/9f/0f/r//b/4P+m/+3/sv+S/4X/z/9NAFkAegBAADMA' +
-'PQB6ALgAkAA9APj/4f+s/6v/v/+I/4X/vP/m/yEAWAA5ACIANQCKAIYAeQBRAPn/wf+J/4z/vP/I/1MAxgDPAMUAkQAVAGb/uf5S' +
-'/qL+x/4V/4z/LADhAEUBewFVAQYBhwAoAKf/jP/I/wwA7//A/9P/+/+XALkA5QDKAIcAMQDF/7P/wP/M/7X/pP9a/4r/ov/O//P/' +
-'GQBsAJIArQCfAKoAkQCZAG0AIQDG/4//g/+I/8T/1P/J/9v/LgAqAAwAGQAGAAAA+P/Q/9X/1P/k/xIAGQAUACMAJwCz/5P/u//3' +
-'/y4AOgBEAHsAiQCDAIkAZgAdAL//Wf8H//z+9P42/8v/KwCfAPoAAQHBAHUA9/+6/1//K/88/5H/f/8dAHoAwQB6AFkAAwDt/7f/' +
-'xf+h/43/xP+8/9b/5P8YAF0ANQDL//n/2v/N/zkACQCR/wMA1f9f//v/iv9Y/4j/BgCnADgAgQAfADb/Xf+H/2X/NgCJAJUA2P/h' +
-'/1r/I/83AOb/FwAeANn/zP9s/+P/kgC//3gAvP8p/yEAmP/q/20AWgBh/zAAIwBPAEUA2f/V/9//Wf+g/4L/FQAlAFIA9QBo/wUA' +
-'TgCy/7L/dwCr/qYAzABBAFgAvf8KAGYAPgAuAaAAKv9Q/zT/ZP/s/0oAOQDGAAEBYQA7AWgBnP/AAKQAff+jAOD/bgAeAf8AbAC1' +
-'AfUA/QB1AZcEC/yn9c740QRJCg75O+7K/pn8S/ILCCQCFvwdEXYBH/er7hgFEgjiIdT2B+nOBfUGzwGMBv0E1wvRDqvnZeod+1j6' +
-'Vgf5DX3+CAUjC/P/tP189V30IATfCvX3IfY/9rcB2//4AO4C/xNTCTP5ZfSO+s4DrQNKATAEsQFR+ab6ufa8+5MFhAZ9Awb//v5k' +
-'+Z/9Ovd5AjIKkQqp+U73FP5CBLABBwCDBfYDbwU1/FL3ivqSAiEElv9p/Y//aP8EAKj86vuvAj8F8v4+/8kBAALiAb8BxQM3BBIB' +
-'vPzK81X+cAFd/A//OwFt/XQBjf3l+AL/jQNlBz0FH/8bBHQFTAFO+zYB0AVzBgQFYv5wAUYCPQOr/nz6j/62/Kr43fb09KX7jQPl' +
-'BqkE2QMSBLIBlP7B/HP+GAHpBOwFgAa7Cb0IBwVTApIC+P2M+lf42/mG+ZP6y/sjAJMDGQLKA/wDSQFx/0X+fv9w/i7+Qf+4AFMB' +
-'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' +
-'sv+u/97/8v8BABkAOQBVAFcAXgBQAGQAewBSACEAMwA3ADwALAAaAA8A+P/E/67/p/+V/5X/o/+l/7P/+v8pAEwAlACyAMAAygDF' +
-'ALwArgCNAIcAYwBQAFAAGQD3/9r/w/+Z/47/g/+J/6j/of+b/6r/qf+7/9//+/8IACoASABwAKEAvgDTAM4AqQCgAHkAPAArAAYA' +
-'6f/m/+L/zf/h/9T/sv/I/8//zP+8/73/yf/E/9X/+/84AFQAWwBqAHAAcABkAFMAVQAtABYA+//p/x8APAAtAEEALwAeAAIA2f/U' +
-'/7//y//d/+D/3v/Y//7/DgAtAC8APwBBADMAFwD6//H/6/8dABgAHgAlAC8ARQBGAFEAVABTAE0AIQAVAAcA9f/i/9f/3//g/97/' +
-'3v/x/+f/CQACAPr/CwD2/+j/5v////n/DQAaAB8APgA/ADoAIAAYABgABQAIAA0A8v/Z/9X/y//Y//H/+v8gAB0AGAAUABEAEwAO' +
-'AAcA9v8JAAcADgAIAAwAKAAnABQAKwArABEAIQAPABMAFgAcACoAIAAjABoADwAiAP7/3f/V/8b/2v/Y/9L/z//K/+T/8v8EABAA' +
-'JQAiAB8AEAD5//L/8//y/wgA//8JAAkAEQAbABcAHgAQAAMAAADq/9P/zv+//6r/v//Z/9T/1//m//T/8P/1/wYAHAANAAEA8//u' +
-'//H/7f/p//f/8f/c/9T/yv/D/9//8//x/+f/5P+//9H/2//O/+H/+P/1//H/9v/k/97/7P/p/9//4f/j/9n/3//u//X//f8FAAYA' +
-'/v/4//T/9f/z/+7/6//e/8v/6P/p/9P/0//P/+v/+f/s//L/+/8HABAA/f/0//L/+P8EAP//DQAPAA8ABAD4/+L/8/////7/AAAK' +
-'ABQAAgD5//b/7v/7//z/FAAbAC4AHgAVABcABQAaABkAEQAGAAkAFwADABIAEADz/+v/2//Q/+P/5//w//3/AwAEAAkAEQAWABgA' +
-'HAAWACIAKwAhABkAFQARAAEABgAJABUABQADAP//7//Y/9P/4v/u/+r/7v8BAAAACgAiACEALwAnACsANQAVABoAHAALAP3/4v/s' +
-'//P/+P8PAAkACwAHAP7/9P/0//T/+v8JAB4AFAAZACsAHgAVABUAFAAfABEADQAUAA0ABgAAAAoAFQAIAAoABwAGAAgADQAUABEA' +
-'FQATAAYA/f8CABIAEQAbAAQABAAOABAAEAANABMAEwASAA8ACgD+/wIAAwAMAA4A/f/1//n/+f/5/wMACQADAPn/6f/1//j/////' +
-'/wUADwALAAYA9v/v/+L/4f/o/+f/5v/j/9v/5//l/+X/6v/s/+j/5//1//b/7//3//X/AQD2//X//v/5//D/7//r/+b/8f/2//v/' +
-'8//t//z//P/3//j/AAD5//r/9v/0//T/+v/5//f/9P/o//L/9P8AAP7/+v8DAPv/8//2//D/9f8DAPr/+f/5//z//////wUAEQAa' +
-'AA8ACwAIAAUACAAFAAsABQD7/wIAAAD9//v////5//j/9f/3/+7/8P/v//L//v/6////AwD+//f/+/8AAPz/CgAMAAUABAAGAAgA' +
-'CwD+/wAAAAD5////+P/+/wAA/f/9//j/+//7//j//P/3//j/+P/4//v///8AAPj//f/7//j/AQAEAP//BQAKAA0AFAAJAAQAAAAH' +
-'AAsACQAIAPz/+//3//7//f8BAP7/BAAAAAIAAAD9/wIABAACAAgACQAJAAYACgASABMADQAJAAcABgAIAA4AEAACAAIABwACAAEA' +
-'BAAFAAUACAAGAAQACQAJAAsACwANAAwACwAIAAUABgAGAAgABwAFAAIA///7/wAA///8//r//f8AAP3/BAAGAAUABAADAP//BgAD' +
-'AAoACAAIAAYAAAAAAAEAAAAHAAcABwAMAAYACQAMAAMAAQD//wIAAgADAAUAAQAEAAcAAwAAAAEABQAKAAkACQAJAAUABwAEAAEA' +
-'BAAFAAYABAAAAAcACAABAAUABQACAAUAAgACAP3//v8CAAIA/////wIAAgABAAUAAgAFAAMAAwAAAAAABwAKAAQAAAADAAAAAwAC' +
-'AAEAAQADAAAAAQD9//r//v/9//3/AAAFAAMAAAAFAAQAAwAFAAQAAwABAAUACAAIAAEAAAACAAEAAgACAAIAAAD//wAAAgACAAIA' +
-'AgADAAUAAQD//wAAAwABAP3/BQACAAMAAAAAAAIABAAEAAIABAAFAAYAAwAEAAIAAQABAAEA/v/+/wAA//8CAAAAAgACAAEA//8A' +
-'AAAAAQACAAEAAQD/////AAAAAAAAAQABAAEA//8AAAAAAQACAP7//f///////f////7/AAAAAPz//P/6//n//f/9//7//v/+//3/' +
-'/P/8//v//f/+/wAA/v/+//z//P/7//v//P/8/////v/9//7///8AAAAAAQABAAIA/f/+//3//v////7//v/8//3//v/+/////v/9' +
-'//3//f/+//3//f/+//////////7//v/9////AQAAAAAAAAD//wAAAQD///7//v////////////7//v8AAP//AAD///7//v/+/wAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////AAAAAAAAAAD/////AAD/////AAABAAEAAAAAAAAAAAAAAAAAAAAAAAAA////' +
-'////////////AAAAAAAAAAD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAD/////////////AAD//wAA' +
-'AAAAAAAA//8AAAAAAAAAAAAAAAAAAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
-'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
-let sndClickCount = 0, sndClickLastGain = 0;
-let sndClickCtx = null, sndClickBuf = null, sndClickDecoding = false, sndClickLastAt = 0;
-function sndClickEnabled(){
-  try{ return ZSET.soundOn !== false; }catch(e){}
-  try{ const z = JSON.parse(localStorage.getItem('zukan.settings') || 'null'); return !z || z.soundOn !== false; }catch(e){ return true; }
-}
-/* v5.82.348 (his call 2026-12-22 10:57 — 「今33rpmでクリック音
-   2%にしてるけどそれが一番いい。全アプリでこれにしてバー
-   消して」): click gain is fixed at 0.02 (2%) in every app and
-   the v5.82.346 volume bar is removed. A clickVol value saved by
-   .346 is ignored entirely — whatever it holds, the click sounds
-   at 0.02. Material, targets and timing are unchanged. */
-const SND_CLICK_GAIN = 0.02;
-function sndClickEnsureCtx(){
-  if(sndClickCtx) return sndClickCtx;
-  try{
-    sndAmbient();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return null;
-    try{ sndClickCtx = new AC({sampleRate: 22050}); }catch(e){ sndClickCtx = new AC(); }
-  }catch(e){ sndClickCtx = null; }
-  return sndClickCtx;
-}
-function playClick(){
-  if(!sndClickEnabled()) return;
-  const now = Date.now();
-  if(now - sndClickLastAt < 60) return;
-  sndClickLastAt = now;
-  const c = sndClickEnsureCtx(); if(!c) return;
-  sndAmbient();
-  function go(){
-    if(!sndClickBuf) return;
-    try{
-      const src = c.createBufferSource(); src.buffer = sndClickBuf;
-      const gain = SND_CLICK_GAIN; /* v5.82.348: 2% fixed */
-      const g = c.createGain(); g.gain.value = gain;
-      src.connect(g); g.connect(c.destination);
-      src.start(0);
-      sndClickCount++; sndClickLastGain = gain;
-    }catch(e){}
-  }
-  if(sndClickBuf){
-    if(c.state === 'running'){ go(); return; }
-    if(playClick._pending) return;
-    playClick._pending = true;
-    let rp = null;
-    try{ rp = c.resume(); }catch(e){}
-    const done = ()=>{ playClick._pending = false; if(c.state === 'running') go(); };
-    if(rp && rp.then) rp.then(done).catch(()=>{ playClick._pending = false; });
-    else setTimeout(done, 120);
-    return;
-  }
-  if(sndClickDecoding) return;
-  sndClickDecoding = true;
-  try{
-    const bin = atob(SND_CLICK_B64), arr = new Uint8Array(bin.length);
-    for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    const pr = c.decodeAudioData(arr.buffer,
-      b=>{ sndClickBuf = b; sndClickDecoding = false; go(); },
-      ()=>{ sndClickDecoding = false; });
-    if(pr && pr.catch) pr.catch(()=>{ sndClickDecoding = false; });
-  }catch(e){ sndClickDecoding = false; }
-}
-function sndClickKind(t){
-  if(!t || !t.closest) return null;
-  if(t.closest('.fxkey')) return null;
-  if(t.closest('input[type="range"],.zoomable')) return null;
-  if(t.closest('canvas')) return null;
-  const b = t.closest('button,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],select,a[href]');
-  if(b){
-    const oc = b.getAttribute && b.getAttribute('onclick');
-    if(oc && oc.indexOf('viewerTurn(') >= 0) return null;
-    return (!b.disabled && b.getAttribute('aria-disabled') !== 'true') ? b : null;
-  }
-  const a = t.closest('[role="button"],[onclick]');
-  if(a){
-    const oc = a.getAttribute && a.getAttribute('onclick');
-    if(oc && oc.indexOf('viewerTurn(') >= 0) return null;
-    return (!a.disabled && a.getAttribute('aria-disabled') !== 'true') ? a : null;
-  }
-  return null;
-}
-let sndClickPending = null;
-document.addEventListener('pointerdown', e=>{
-  if(e.button !== undefined && e.button !== 0) return;
-  if(sndClickPending){ sndClickPending = null; return; }
-  const el = sndClickKind(e.target);
-  if(!el) return;
-  sndClickPending = {id: e.pointerId, x: e.clientX, y: e.clientY, el};
-}, true);
-document.addEventListener('pointermove', e=>{
-  const p = sndClickPending;
-  if(!p || e.pointerId !== p.id) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if(dx * dx + dy * dy > 144) sndClickPending = null;
-}, true);
-document.addEventListener('pointerup', e=>{
-  const p = sndClickPending; sndClickPending = null;
-  if(!p || e.pointerId !== p.id) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if(dx * dx + dy * dy > 144) return;
-  if(p.el.contains && !p.el.contains(e.target)) return;
-  playClick();
-}, true);
-document.addEventListener('pointercancel', ()=>{ sndClickPending = null; }, true);
-document.addEventListener('keydown', e=>{
-  if(e.repeat) return;
-  if((e.key === 'Enter' || e.key === ' ') && sndClickKind(e.target)) playClick();
-}, true);
-document.addEventListener('pointerdown', ()=>{
-/* v5.82.287: warm up only while the viewer is open — the one
-   place a page can turn. Tapping anywhere else in the app
-   must not create the context or touch the audio session
-   (that is what stopped his Apple Music). The swipe's own
-   pointerdown still warms up ahead of the turn completing,
-   and playPageTurn skips silently if the decode has not
-   landed yet, exactly as before. */
-try{
-  const vw = $('viewer');
-  if(!vw || !vw.classList.contains('open')) return;
-}catch(e){ return; }
-if(sndEnabled() && sndCtx()) sndLoad();
-}, true);
+/* v5.82.462: UI sound effects removed entirely (click,
+   page turn) — no playback path, no AudioContext. */
 /* the ‹ › buttons turn the page too; anything that cannot turn
    (switch off, reduced motion, plate not ready) moves instantly */
 
@@ -40018,7 +39473,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.461'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.462'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -40278,7 +39733,7 @@ function lineHeightById(id){ return LINEHEIGHTS.find(l=>l.id===id) || LINEHEIGHT
 
 const LS_ZSETTINGS = 'zukan.settings';
 let ZSET = (function(){
-  const d = { theme:'wood-wenge', fontSize:'standard', fontFamily:'mincho', lineHeight:'standard', soundOn:true, soundVol:0.6, v31theme:1, win:false };
+  const d = { theme:'wood-wenge', fontSize:'standard', fontFamily:'mincho', lineHeight:'standard', v31theme:1, win:false };
   try{ const z = JSON.parse(storeGet(LS_ZSETTINGS)||'null');
     if(z && typeof z==='object'){
       if(THEMES.some(t=>t.id===z.theme)) d.theme=z.theme;
@@ -40292,9 +39747,7 @@ let ZSET = (function(){
       if(['small','standard','large','xlarge'].includes(z.fontSize)) d.fontSize=z.fontSize;
       if(FONTFAMS.some(f=>f.id===z.fontFamily)) d.fontFamily=z.fontFamily;
       if(LINEHEIGHTS.some(l=>l.id===z.lineHeight)) d.lineHeight=z.lineHeight;
-      if(typeof z.soundOn==='boolean') d.soundOn=z.soundOn;
       if(typeof z.win==='boolean') d.win=z.win;
-      if(typeof z.soundVol==='number' && isFinite(z.soundVol)) d.soundVol=Math.min(1, Math.max(0, z.soundVol));
     } }catch(e){}
   return d;
 })();
@@ -40484,7 +39937,6 @@ function renderSettingsMain(){
       srow(SICON.palette, 'テーマカラー', themeName(), "openSettingsPanel('theme')")+
       srow(SICON.palette, 'Windows風テーマ', ZSET.win? 'オン': 'オフ', "toggleWinTheme()")+
       srow(SICON.aa, '文字設定', sizeName()+'・'+famName(), "openSettingsPanel('text')")+
-      srow(SICON.speaker, 'サウンド', ZSET.soundOn? 'オン': 'オフ', "openSettingsPanel('sound')")+
     '</div>'+
     '<div class="groupcard">'+
       srow(SICON.db, 'データ', '', "openSettingsPanel('data')")+
@@ -40685,21 +40137,6 @@ function renderSettingsPanel(){
     $('langseg').innerHTML = [['ja','日本語'],['en','English']].map(o=>'<button class="zseg'+(LANG===o[0]?' on':'')+'" onclick="setLang(\''+o[0]+'\')">'+o[1]+'</button>').join('');
     ensureAllFontsLoaded();
   }
-  else if(settingsPanel==='sound'){
-    /* v5.82.337: the temporary page-turn volume bar is gone —
-       he settled on 7% (「7%でとめた」) and that value is fixed
-       in pageVolume(). v5.82.348: the click-volume bar added in
-       .346 is likewise removed — click gain is fixed at 2%
-       (SND_CLICK_GAIN) by his call on 2026-12-22 10:57. Only the
-       sound on/off remains here. */
-    p.innerHTML = panelShell('サウンド',
-      '<div class="setbox">'+
-      '<div class="setlabel">ページを捲る音</div>'+
-      '<div class="segrow" id="sndseg"></div>'+
-      '<div class="note">作品ビューワーでページを捲る時に、薄い紙がめくれる音が鳴ります。</div>'+
-      '</div>');
-    $('sndseg').innerHTML = [['on','オン'],['off','オフ']].map(o=>'<button class="zseg'+((ZSET.soundOn!==false)===(o[0]==='on')?' on':'')+'" onclick="setSoundOn('+(o[0]==='on')+')">'+o[1]+'</button>').join('');
-  }
   else if(settingsPanel==='drive'){
     const rc = relayCfg();
     p.innerHTML = panelShell('Google Drive 同期',
@@ -40869,10 +40306,6 @@ function renderSettingsPanel(){
     p.innerHTML = panelShell('このアプリについて', '<div class="setbox"><div class="small" id="aboutbox"></div></div>');
     renderAbout();
   }
-}
-function setSoundOn(onOff){
-  ZSET.soundOn = !!onOff; saveZSettings(); renderSettings();
-  if(ZSET.soundOn) playPageTurn(false);
 }
 function setTheme(id){ ZSET.theme = id; saveZSettings(); applyAppearance(); renderSettings(); }
 function toggleWinTheme(){ ZSET.win = !ZSET.win; saveZSettings(); applyAppearance(); if(typeof fitToolbarTop==='function') fitToolbarTop(); renderSettings(); } /* v5.82.378: header height changes with theme; re-measure --hdrh */ /* v5.82.322 */
