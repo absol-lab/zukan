@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.475">
+<meta name="app-version" content="5.82.476">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4121,7 +4121,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvdhead .pinvswgrad{width:144px; height:144px; border-radius:8px}
 .pinvdhead .pinvsw.tool{width:144px; height:144px; border-radius:8px; font-size:15px}
 .pinvdheadbody{min-width:0; flex:1 1 auto; padding-top:2px}
-.pinvdname{margin-top:0; font-size:16px; font-weight:700; line-height:1.35}
+.pinvdname{margin-top:0; font-size:15px; font-weight:700; line-height:1.3}
 .pinvstar{flex:none; width:40px; height:44px; margin-left:auto; padding:0; border:none; background:transparent; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvstar.on{color:#e8b93c}
 .pinvownbadge{display:inline-block; padding:0 5px; border-radius:999px; border:1px solid var(--line); font-size:10.5px; font-weight:700; color:var(--muted); vertical-align:1px}
@@ -4134,7 +4134,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvdseries{font-size:13px; font-weight:700; color:var(--muted); margin-left:6px; vertical-align:1px}
 .pinvdstar{font-size:22px; padding:0 6px; border:none; background:transparent; color:var(--muted); cursor:pointer; vertical-align:-3px}
 .pinvdstar.on{color:#e8b93c}
-.pinvdmeta{margin-top:2px; font-size:12.5px; color:var(--muted); line-height:1.6}
+.pinvdmeta{margin-top:1px; font-size:12px; color:var(--muted); line-height:1.45}
 .pinvprops{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:7px}
 .pinvprop{border:1px solid var(--line); border-radius:8px; padding:1px 3px; background:var(--bg2,var(--card))}
 .pinvprices{margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--bg2,var(--card)); overflow:hidden}
@@ -4203,9 +4203,9 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .matpricebtn{flex:none; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:6px 16px; font-size:13.5px; font-weight:700; font-family:inherit; cursor:pointer; min-height:40px; -webkit-touch-callout:none; user-select:none}
 .matpricebtn.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
 .pigchips{display:flex; flex-wrap:wrap; gap:4px; margin-top:3px}
-.pigchip{border:1px solid var(--accent); background:transparent; color:var(--text); border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; min-height:32px; -webkit-touch-callout:none; user-select:none}
+.pigchip{border:1px solid var(--accent); background:transparent; color:var(--text); border-radius:999px; padding:1px 8px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; min-height:26px; -webkit-touch-callout:none; user-select:none}
 .pigchip small{font-weight:600; color:var(--muted); margin-left:4px}
-.pigread{margin-top:5px; font-size:12.5px; line-height:1.6; color:var(--muted)}
+.pigread{margin-top:3px; font-size:12px; line-height:1.45; color:var(--muted)}
 .pigread b{color:var(--text)}
 .pigback{border:none; background:transparent; color:var(--accent); font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; padding:4px 0; -webkit-touch-callout:none; user-select:none}
 .pigcode{display:flex; gap:4px; margin:8px 0 4px}
@@ -32911,7 +32911,6 @@ function paintOpenDetail(id){
     + (p.nameEn? '<div class="pinvdmeta">' + esc(p.nameEn) + '</div>': '')
     + (meta? '<div class="pinvdmeta">' + esc(meta) + '</div>': '')
     + (isPaint? pigChipsHTML(p): '')
-    + '<div class="pinvdmeta">' + paintOwnIconHTML(p) + '</div>'
     + '</div></div>'
     + props
     + '' /* カタログ照合メモは表示しない（同上）。本人のメモは下の行で出す。 */
@@ -40016,7 +40015,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.475'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.476'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
