@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.463">
+<meta name="app-version" content="5.82.464">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4189,10 +4189,57 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvhidestars{display:flex; gap:1px; align-items:center}
 .pinvhidestars button{flex:none; width:29px; height:32px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvhidestars button.on{color:#e8b93c}
+.pinvpropdef{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:1px}
+.pinvprop small.pinvevenlab{letter-spacing:0; line-height:1.45}
 .pinvhidestars .pinvhideclear{width:auto; height:32px; padding:0 4px; font-size:11px; font-weight:700; color:var(--muted)}
 .pinvremrow{display:flex; align-items:center; gap:10px; margin-top:14px}
 .pinvremlab{flex:0 0 86px; font-size:12.5px; color:var(--muted)}
 .pinvrange{flex:1 1 auto; min-width:0; accent-color:var(--accent)}
+
+/* v5.82.464: 顔料辞書（本人 2026-12-31「つけてほしい」）＋価格表の入口を
+   「資料：画材」行の一番右へ（本人「もう一個上の資料:画材ってところと
+   同列の一番右にして欲しい」）。 */
+.mattabs{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.matpricebtn{flex:none; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:6px 16px; font-size:13.5px; font-weight:700; font-family:inherit; cursor:pointer; min-height:40px; -webkit-touch-callout:none; user-select:none}
+.matpricebtn.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
+.pigchips{display:flex; flex-wrap:wrap; gap:4px; margin-top:3px}
+.pigchip{border:1px solid var(--accent); background:transparent; color:var(--text); border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; min-height:32px; -webkit-touch-callout:none; user-select:none}
+.pigchip small{font-weight:600; color:var(--muted); margin-left:4px}
+.pigread{margin-top:5px; font-size:12.5px; line-height:1.6; color:var(--muted)}
+.pigread b{color:var(--text)}
+.pigback{border:none; background:transparent; color:var(--accent); font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; padding:4px 0; -webkit-touch-callout:none; user-select:none}
+.pigcode{display:flex; gap:4px; margin:8px 0 4px}
+.pigcode div{flex:1 1 0; border:1px solid var(--line); border-radius:10px; background:var(--bg2,var(--card)); padding:6px 2px; text-align:center; min-width:0}
+.pigcode b{display:block; font-size:20px; line-height:1.2}
+.pigcode span{display:block; font-size:11px; color:var(--muted); line-height:1.45; margin-top:2px}
+.pigprops{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:7px}
+.pigbar{display:flex; gap:3px; margin-top:3px}
+.pigbar i{flex:1 1 0; height:8px; border-radius:99px; background:var(--line)}
+.pigbar i.on{background:var(--accent)}
+.pignote{margin-top:8px; font-size:14px; line-height:1.7}
+.pigfam{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px}
+.pigfam button{border:1px solid var(--line); background:transparent; border-radius:999px; padding:2px 9px; font-size:12px; color:var(--muted); font-family:inherit; cursor:pointer; min-height:32px; -webkit-touch-callout:none; user-select:none}
+.pigfam button.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent); font-weight:700}
+.pigfam button.on b{color:var(--bg,#241610)}
+.pigfam b{color:var(--text)}
+
+.pigtable{width:100%; border-collapse:collapse; font-size:12.5px}
+.pigtable th,.pigtable td{border-bottom:1px solid var(--line); padding:5px 3px; text-align:left; vertical-align:top}
+.pigtable th{color:var(--muted); font-size:11px; letter-spacing:.04em; white-space:nowrap}
+.pigtable td:nth-child(3),.pigtable td:nth-child(4),.pigtable td:nth-child(5),.pigtable td:nth-child(6){white-space:nowrap}
+.pigtable tr[data-pig]{cursor:pointer}
+.pigtable .code{font-weight:700; white-space:nowrap}
+.pigtable .en{display:block; color:var(--muted); font-size:11px}
+.pigfamchips{display:flex; gap:3px; overflow-x:auto; padding:2px 0 5px; scrollbar-width:none}
+.pigfamchips::-webkit-scrollbar{display:none}
+.pigfamchips button{flex:0 0 auto; font-size:13px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; cursor:pointer; min-height:34px; -webkit-touch-callout:none; user-select:none}
+.pigfamchips button.on{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent); font-weight:700}
+.matheadbtns{display:flex; gap:5px; flex:none; align-items:center}
+.mattabs.hasright .mattabbtn{padding:6px 10px}
+.mattabs.hasright .matpricebtn{padding:6px 10px}
+.matownbtn{flex:none; display:inline-flex; align-items:center; gap:3px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:999px; padding:6px 8px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer; min-height:40px; font-variant-numeric:tabular-nums; -webkit-touch-callout:none; user-select:none}
+.matownbtn .pinvownicon{width:16px; height:16px; margin-top:0}
+.matownbtn.on{color:var(--text); background:color-mix(in srgb,var(--accent) 24%,var(--card)); border-color:var(--accent)}
 #paintsheet{position:fixed; inset:0; z-index:215; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55)}
 #paintsheet .cmpdsheet{background:var(--card2,#33261b); color:var(--text,#e9dcc2); width:100%; max-width:560px; max-height:88dvh; overflow-y:auto; border-radius:18px 18px 0 0; padding:3px 8px max(28px, calc(14px + env(safe-area-inset-bottom,0px))); box-sizing:border-box; animation:cmpdUp .24s ease-out}
 #paintsheet .cmpdhead{gap:10px}
@@ -28322,12 +28369,12 @@ function matColorSubHTML(){
   if(!MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)) return '';
   return '<div class="gwfilter" role="tablist" aria-label="色の種類">'+MAT_COLOR_GROUP.map(t=>'<button role="tab" aria-selected="'+(MAT.tab===t[0])+'" class="'+(MAT.tab===t[0]?'on':'')+'" onclick="matSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
 }
-function matHeadHTML(segHTML){
+function matHeadHTML(segHTML, rightHTML){
   const cur = MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)? ['colors','色']
     : MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)? ['photos','写真']
     : (MAT_TABS.find(t => t[0] === MAT.tab) || MAT_TABS[0]);
   return '<div class="mathead"><div class="tlhead"><h2>資料</h2><span class="topsp"></span>' + (segHTML || '') + '</div>'
-    + '<div class="mattabs"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ" onclick="matTabWheel()">資料：<b>' + cur[1] + '</b><span class="gcaret">▾</span></button></div>' + matColorSubHTML() + matPhotoSubHTML() + '</div>';
+    + '<div class="mattabs' + (rightHTML? ' hasright': '') + '"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ" onclick="matTabWheel()">資料：<b>' + cur[1] + '</b><span class="gcaret">▾</span></button>' + (rightHTML || '') + '</div>' + matColorSubHTML() + matPhotoSubHTML() + '</div>';
 }
 /* v5.82.398: 資料タブはホイールで選ぶ（14タブの横スクロール帯は
    画面を占めて探しにくい。回して中央が選択中、右上完了、背景取消）。 */
@@ -31874,7 +31921,7 @@ function gazaiTransOf(p){
   const pr = (p && p.maker === 'クサカベ' && p.code)? GAZAI_PROPS[p.code]: null;
   return pr? pr[1]: '';
 }
-/* 隠蔽力（本人 2026-12-30「不透明色の中でも綺麗に色が出るやつと、
+/* 旧・隠蔽力（本人 2026-12-30「不透明色の中でも綺麗に色が出るやつと、
    下のやつが若干透けて綺麗にならないやつがある」「隠蔽力っていう
    やつ作って欲しい」「星5で」）。メーカー公表の隠蔽力の数値は無い
    （透明性だけ）ので、透明性を土台に顔料と色の明るさで補正した
@@ -31908,37 +31955,79 @@ function gazaiMemoProps(p){
   if(prices.length) out.prices = prices;
   return out;
 }
-function gazaiHidingUserOf(p){
-  const v = p && p.hidingUser;
-  return (typeof v === 'number' && v >= 1 && v <= 5)? v: null;
-}
-function gazaiHidingOf(p){
+/* 均一さ（本人 2026-12-31 00:55確定で「隠蔽力」から改名。候補
+   閉まり／面の閉まり／均一さから本人が選択）。定義は「ムラなく面を
+   閉められる力」。閉め方は2通りある：オキサイドグリーン（PG17）の
+   ように不透明で覆って閉める色と、パープルレーキ（PV23+PBr25）や
+   オリエンタルブルー（PB15:4）のように透明・着色力強で、乾いて
+   いない下色と混ざっても綺麗に馴染んで閉める色。どちらも高い。
+   ネイプルスイエローのように淡く白っぽい色はどちらもできず低い。
+   星は3段階（本人同日「星は3段階にしよう」）。旧・隠蔽力の本人星
+   （hidingUser、5段階）は 4-5→3、3→2、1-2→1 と読み替えて引き継ぎ、
+   付け直した星は evenUser（3段階）に保存する。読み替えのままの間は
+   詳細に「旧・隠蔽力から引き継ぎ」と分かる表示を出す。 */
+function gazaiEvenUserOf(p){
   if(!p) return null;
-  const u = gazaiHidingUserOf(p);
-  if(u != null) return u;
-  if(typeof p.hiding === 'number' && p.hiding >= 1 && p.hiding <= 5) return p.hiding;
+  if(typeof p.evenUser === 'number' && p.evenUser >= 1 && p.evenUser <= 3) return p.evenUser;
+  const v = p.hidingUser;
+  if(typeof v === 'number' && v >= 1 && v <= 5) return v >= 4? 3: v === 3? 2: 1;
+  return null;
+}
+function gazaiEvenMigrated(p){
+  return !!(p && !(typeof p.evenUser === 'number') && typeof p.hidingUser === 'number');
+}
+function gazaiEvenEstOf(p){
+  if(!p) return null;
   const trans = gazaiTransOf(p);
-  if(!trans) return null;
-  let score = trans === '透明'? 1: trans === '半透明'? 2: trans === '不透明'? 4: null;
-  if(score == null) return null;
-  const toks = String(p.pigment || '').toUpperCase().match(/P[A-Z]+[0-9]+(?::[0-9]+)?/g) || [];
-  const strong = /^(PW6|PR101|PR102|PBR7|PY42|PY35|PY37|PO20|PR108|PB28|PB36|PG17|PG18|PG50|PBK6|PBK7|PBK9|PBK11)$/;
-  const hasStrong = toks.some(t => strong.test(t));
-  const allStrong = toks.length > 0 && toks.every(t => strong.test(t));
-  if(trans === '不透明' && allStrong) score = 5;
-  else if(trans === '半透明' && hasStrong) score = 3;
-  if(toks.length && toks.every(t => t === 'PW4')) score = Math.min(score, 2);
+  const toks = (typeof pigTokens === 'function')? pigTokens(p.pigment): [];
+  if(!trans && !toks.length) return null;
+  const entries = toks.map(t => (typeof pigEntry === 'function')? pigEntry(t): null);
+  const whites = toks.filter(t => /^PW/.test(t));
+  const hasWhite = whites.length > 0;
+  const whiteOnly = hasWhite && whites.length === toks.length;
+  const strongCover = /^(PW6|PR101|PR102|PBR7|PY42|PY35|PY37|PO20|PR108|PB28|PB36|PG17|PG18|PG50|PBK6|PBK7|PBK9|PBK11)$/;
+  const hasStrongCover = toks.some(t => strongCover.test(t));
+  /* 馴染んで閉める側：透明で着色力の強い顔料（フタロ・キナクリドン・
+     ジオキサジン等）。白が入ると粉っぽくなって崩れるので白なしが条件。 */
+  const cleanStrong = !hasWhite && entries.some(e => e && e[3] === '透明' && e[4] === '強');
+  const weak = entries.some((e, i) => e && e[4] === '弱' && !/^PW/.test(toks[i]));
+  let pale = false;
   const m = /^#([0-9a-fA-F]{6})$/.exec(p.hex || '');
   if(m){
     const n = parseInt(m[1], 16);
     const r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
-    /* 淡い有彩色（ネープルスイエロー等）は不透明表記でも暗い下地で沈む。
-       白そのもの（低彩度）は除く。 */
-    if(trans === '不透明' && lum > 0.80 && chroma > 0.18) score = Math.min(score, 3);
+    pale = lum > 0.80 && chroma > 0.18;
   }
-  return Math.max(1, Math.min(5, score));
+  if(whiteOnly){
+    if(toks.every(t => t === 'PW6' || t === 'PW1')) return 3;
+    if(toks.every(t => t === 'PW4' || t === 'PW18' || t === 'PW20' || t === 'PW21')) return 1;
+    return 2;
+  }
+  if(hasWhite) return (pale || weak)? 1: 2;
+  if(cleanStrong && trans !== '不透明') return 3;
+  if(trans === '不透明'){
+    if(hasStrongCover && !pale) return 3;
+    if(pale) return 1;
+    if(weak && !entries.some(e => e && e[4] === '強')) return 1;
+    if(entries.some(e => e && e[3] === '不透明' && e[4] !== '弱')) return 3;
+    return 2;
+  }
+  if(trans === '半透明') return (pale && weak)? 1: 2;
+  if(trans === '透明'){
+    if(entries.length && entries.every(e => e && e[4] === '弱')) return 1;
+    return 2;
+  }
+  /* 透明性未記載：顔料だけで読む */
+  if(cleanStrong) return 3;
+  if(hasStrongCover && entries.some(e => e && e[3] === '不透明')) return 3;
+  if(pale && weak) return 1;
+  return toks.length? 2: null;
+}
+function gazaiEvenOf(p){
+  const u = gazaiEvenUserOf(p);
+  return u != null? u: gazaiEvenEstOf(p);
 }
 /* 色見本写真は公式サイトの元画像300x300のまま、品番ごとの
    ファイル（gazai-swatches/品番.webp）で置く（本人「これの左上の
@@ -31995,7 +32084,7 @@ function gazaiSwatchHTML(p, cls){
    既存データは種類から自動で振り分ける（油彩→油絵の具、
    水彩・グワッシュ→水彩絵の具、それ以外→その他画材）。
    保存先 paints はそのまま（cat フィールド追加のみ）。 */
-const GAZAI_CATS = [['oil','油絵の具'],['water','水彩絵の具'],['brush','筆'],['knife','ナイフ'],['other','その他画材'],['price','価格表']]; /* 価格表は列の一番右（本人 2026-12-30） */
+const GAZAI_CATS = [['oil','油絵の具'],['water','水彩絵の具'],['brush','筆'],['knife','ナイフ'],['other','その他画材']]; /* v5.82.464: 価格表はカテゴリ列から外し「資料：画材」行の一番右へ（本人 2026-12-31） */
 function gazaiCatOf(p){
   if(p && p.cat !== 'price' && GAZAI_CATS.some(c => c[0] === p.cat)) return p.cat;
   if(p && p.type === '油彩') return 'oil';
@@ -32131,7 +32220,8 @@ function gazaiAllItems(){
       code: rec.code || base.code || '', pigment: rec.pigment || base.pigment || '',
       hex: rec.hex || base.hex || '#888888', trans: rec.trans || base.trans || '',
       memo: rec.memo || '', count: rec.count, owned: true, fav: !!rec.fav,
-      hidingUser: (typeof rec.hidingUser === 'number'? rec.hidingUser: null) });
+      hidingUser: (typeof rec.hidingUser === 'number'? rec.hidingUser: null),
+      evenUser: (typeof rec.evenUser === 'number'? rec.evenUser: null) });
     /* v5.82.454: memo-stated properties fill only the empty boxes */
     const mp = gazaiMemoProps(rec);
     if(!item.trans && mp.trans) item.trans = mp.trans;
@@ -32150,7 +32240,8 @@ function gazaiAllItems(){
     const st = stateByCat[c.catalogId];
     items.push(Object.assign({}, c, { id: c.catalogId, recordId: st? st.id: '',
       owned: false, fav: !!(st && st.fav), memo: (st && st.memo) || '',
-      hidingUser: (st && typeof st.hidingUser === 'number'? st.hidingUser: null) }));
+      hidingUser: (st && typeof st.hidingUser === 'number'? st.hidingUser: null),
+      evenUser: (st && typeof st.evenUser === 'number'? st.evenUser: null) }));
   });
   return items;
 }
@@ -32167,6 +32258,7 @@ function gazaiItemSort(a, b){
     || String(a.name).localeCompare(String(b.name), 'ja');
 }
 function paintToggleOwn(v){
+  if(!gazaiIsPaintCat(PAINTUI.cat)) PAINTUI.cat = 'oil';
   const i = PAINTUI.owns.indexOf(v);
   if(i >= 0) PAINTUI.owns.splice(i, 1); else PAINTUI.owns.push(v);
   PAINTUI.limit = 120; renderPaints();
@@ -32189,25 +32281,26 @@ function paintToggleFav(id){
   renderPaints();
   if(PAINTUI.sheet === 'detail' && PAINTUI.detailId === id) paintOpenDetail(id);
 }
-/* v5.82.454: 隠蔽力は本人が実際に試して星を付ける（本人
-   2026-12-30「隠蔽力は俺が実際に試すから、星つけれるように
-   しといて」「おしたらいい星選べるように。あのpopcornみたいに」）。
-   Popcornの評価星の型：5つ並んだ星、同じ星をもう一度押すと消える。
-   付けた星は paints レコード（hidingUser）に保存・同期され、
-   目安より優先表示。持ってない色は状態レコードを作る。 */
-function paintSetHiding(id, v){
+/* v5.82.454: 本人が実際に試して星を付ける（本人 2026-12-30
+   「おしたらいい星選べるように。あのpopcornみたいに」）。
+   v5.82.464で軸は「均一さ」・3段階になった。同じ星をもう一度
+   押すと消える。付けた星は paints レコード（evenUser）に保存・
+   同期され、目安より優先表示。旧・隠蔽力の星（hidingUser）は
+   付け直し・外す時に消し、読み替え値が復活しないようにする。
+   持ってない色は状態レコードを作る。 */
+function paintSetEven(id, v){
   const item = gazaiFindItem(id); if(!item) return;
-  const cur = gazaiHidingUserOf(item);
+  const cur = gazaiEvenUserOf(item);
   const next = (cur === v)? null: v;
   if(item.recordId){
-    paintUpdate(item.recordId, { hidingUser: next });
+    paintUpdate(item.recordId, { evenUser: next, hidingUser: null });
   } else {
     const arr = paintsLoad();
     const rec = { id: paintId(), at: paintNow(), name: item.name, maker: item.maker, line: item.line || '',
       type: item.type || '油彩', cat: item.cat || 'oil', code: item.code || '', pigment: item.pigment || '',
       hex: item.hex || '#888888', trans: item.trans || '', catalogId: item.catalogId || '',
       owned: false, fav: !!item.fav, count: 0, remaining: null, memo: '', want: false, deleted: false,
-      hidingUser: next };
+      evenUser: next, hidingUser: null };
     paintTouch(rec); arr.push(rec); paintsSave(arr);
   }
   renderPaints();
@@ -32436,28 +32529,209 @@ function gazaiPricesHTML(p){
     '<div class="pinvpricerow"><span>' + esc(r[0]) + '</span><b>' + fmt(r) + '</b></div>').join('')
     + '</div>' + (()=>{const pn=String(p.priceNote||'').replace(/\s*\d{4}-\d{2}-\d{2}取得/g,'').trim(); return pn? '<div class="pinvdmeta" style="margin-top:3px">' + esc(pn) + '</div>': '';})();
 }
+
+/* v5.82.464: 顔料辞書（本人 2026-12-31「つけてほしい」）。
+   記号を見れば濁るかどうか予想が付く、という話から。詳細画面の
+   顔料記号をタップすると辞書シートが開く。データは
+   [日本語名, 英語名, 有機/無機/天然, 透明性の傾向, 着色力, 一言]。
+   性質は顔料一般の傾向で、ブランドの練り・油・粒子で変わる。 */
+const PIGMENT_DICT = {"NBk6":["ビチューメン（ギルソナイト）","Bitumen (Gilsonite)","天然","透明","弱","天然アスファルト系。深い茶黒で透明だが、乾きと耐久性に難があるとされる。"],"NR9":["ローズマダー（天然茜レーキ）","Rose Madder (natural)","天然","透明","弱","天然茜のレーキ。透明で繊細だが着色力は弱く、耐光性も弱い。"],"PB15":["フタロシアニンブルー（結晶形未指定）","Phthalocyanine Blue","有機","透明","強",""],"PB15:1":["フタロシアニンブルー（赤み）","Phthalo Blue Red Shade","有機","透明","強","α型。緑みの:3より赤みのある青。"],"PB15:3":["フタロシアニンブルー（緑み）","Phthalo Blue Green Shade","有機","透明","強","β型。緑みのある青。"],"PB15:4":["フタロシアニンブルー（緑み・凝集防止型）","Phthalo Blue Green Shade","有機","透明","強","β型の凝集しにくい型。オリエンタルブルーの顔料。"],"PB15:6":["フタロシアニンブルー（最も赤み）","Phthalo Blue Epsilon","有機","透明","強","ε型。フタロ系で最も赤みが強い。"],"PB16":["フタロシアニンターコイズ（金属なし）","Phthalo Turquoise","有機","透明","強",""],"PB27":["プルシャンブルー（紺青）","Prussian Blue","無機","半透明","強","鉄とシアンの化合物。暗く深い青で着色力が強い。"],"PB28":["コバルトブルー","Cobalt Blue","無機","半透明","中","コバルトとアルミの酸化物。粒感のある鉱物的な青。"],"PB29":["ウルトラマリン（群青）","Ultramarine Blue","無機","半透明","中","硫黄を含む珪酸塩。赤みの青で、混色ではやや沈む。"],"PB35":["セルリアンブルー","Cerulean Blue","無機","半透明","弱","コバルトと錫の酸化物。淡い空色で着色力は弱い。"],"PB36":["セルリアンブルー（クロム系）","Cerulean Blue Chromium","無機","半透明","弱","コバルトとクロムの酸化物。緑みのセルリアン。"],"PB60":["インダントロンブルー","Indanthrone Blue","有機","透明","強","深い紺。透明で着色力が強い。"],"PB74":["コバルトブルーディープ（亜鉛珪酸塩）","Cobalt Blue Deep","無機","半透明","中",""],"PBk11":["マルスブラック（合成酸化鉄）","Mars Black","無機","不透明","中","酸化鉄の黒。不透明で面を閉めやすい。"],"PBk31":["ペリレンブラック（ペリレングリーン）","Perylene Black","有機","透明","中","濃い緑黒。透明で深みが出る。"],"PBk6":["ランプブラック（カーボンブラック）","Lamp Black","無機","半透明","強","煤の黒。着色力が強く、混色を強く暗くする。"],"PBk7":["カーボンブラック","Carbon Black","無機","半透明","強","着色力が非常に強く、少量で全体が暗くなる。"],"PBk9":["アイボリーブラック（骨炭）","Ivory Black (Bone Black)","無機","半透明","中","骨を焼いた炭。温かみのある黒。"],"PBr11":["マグネシウムフェライト","Magnesium Ferrite","無機","半透明","中","鉄系の茶。透明酸化鉄に近い使い方。"],"PBr24":["クロムチタンイエロー（ネイプルスイエロー系）","Chrome Titanate Yellow","無機","不透明","弱","淡い黄土色。不透明表記でも隠蔽力と着色力は弱め。"],"PBr25":["ベンズイミダゾロンブラウン","Benzimidazolone Brown","有機","透明","中","透明な茶。パープルレーキにも入っている。"],"PBr7":["天然酸化鉄（シェンナ・アンバー系）","Natural Iron Oxide","天然","半透明","中","土の顔料。くすんだ茶で、混色では沈みやすい。"],"PBr9":["銅フェロシアン化物系の茶","Copper Ferrocyanide Brown","無機","半透明","中",""],"PG17":["オキサイドグリーン（酸化クロム）","Chromium Oxide Green","無機","不透明","中","不透明で隠蔽力が高く、面を覆って閉める側。"],"PG18":["ビリジャン（含水酸化クロム）","Viridian","無機","透明","中","透明な緑。粒が粗めで深みが出る。"],"PG19":["コバルトグリーン（淡色）","Cobalt Green Pale","無機","半透明","弱","コバルトと亜鉛の酸化物。淡く着色力は弱い。"],"PG23":["グリーンアース（テールベルト）","Green Earth","天然","半透明","弱","天然の緑土。弱くくすんだ緑。"],"PG26":["コバルトグリーンディープ","Cobalt Green Deep","無機","半透明","中","コバルトとクロムの酸化物。深い海緑。"],"PG36":["フタロシアニングリーン（黄み）","Phthalo Green Yellow Shade","有機","透明","強",""],"PG50":["コバルトターコイズ（コバルトチタン酸塩）","Cobalt Titanate Green","無機","半透明","中","明るい青緑のコバルト系。"],"PG7":["フタロシアニングリーン（青み）","Phthalo Green Blue Shade","有機","透明","強","着色力が非常に強い。"],"PG8":["ニトロソグリーン","Nitroso Green","有機","半透明","中","鉄錯体の緑。フッカーズグリーン等に使われる。"],"PO16":["ジアニシジンオレンジ","Dianisidine Orange","有機","半透明","強",""],"PO20":["カドミウムオレンジ","Cadmium Orange","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PO34":["ジアリライドオレンジ","Diarylide Orange","有機","半透明","強",""],"PO36":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange","有機","半透明","強",""],"PO43":["ペリノンオレンジ","Perinone Orange","有機","透明","強","透明で深い橙。"],"PO62":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange H5G","有機","半透明","強",""],"PO73":["ピロールオレンジ","Pyrrole Orange","有機","半透明","強",""],"PR101":["合成酸化鉄レッド（ベネチアンレッド等）","Synthetic Iron Oxide Red","無機","不透明","中","不透明で隠蔽力が高い。透明型もある。"],"PR106":["バーミリオン（硫化水銀）","Vermilion","無機","不透明","強","本物の朱。不透明で発色が強い。"],"PR108":["カドミウムレッド","Cadmium Red","無機","不透明","強","カドミウム系。不透明で面を閉めやすい。"],"PR122":["キナクリドンマゼンタ","Quinacridone Magenta","有機","透明","強","透明で冴えた赤紫。"],"PR144":["ジアゾ縮合レッド","Disazo Condensation Red","有機","半透明","強",""],"PR146":["ナフトールレッド","Naphthol Red","有機","半透明","強",""],"PR149":["ペリレンレッド","Perylene Red","有機","半透明","中","深い赤。"],"PR170":["ナフトールレッド","Naphthol Red AS","有機","半透明","強",""],"PR177":["アンスラキノンレッド","Anthraquinone Red","有機","透明","中","アリザリン系の代替に使われる深い赤。"],"PR179":["ペリレンマルーン","Perylene Maroon","有機","透明","中","暗い赤茶。透明で深みが出る。"],"PR185":["ナフトールレッド系","Naphthol Red","有機","半透明","強",""],"PR187":["ナフトールレッド系","Naphthol Red AS","有機","半透明","強",""],"PR188":["ナフトールスカーレット","Naphthol Scarlet","有機","半透明","強",""],"PR202":["キナクリドンマゼンタ（青み）","Quinacridone Magenta","有機","透明","強",""],"PR206":["キナクリドンマルーン","Quinacridone Maroon","有機","透明","中","焼けたような深い赤。"],"PR207":["キナクリドンスカーレット","Quinacridone Scarlet","有機","透明","強",""],"PR209":["キナクリドンレッド","Quinacridone Red","有機","透明","強",""],"PR242":["ジアゾ縮合スカーレット","Disazo Condensation Scarlet","有機","半透明","強",""],"PR254":["ピロールレッド","Pyrrole Red","有機","半透明","強","鮮やかな赤。"],"PR255":["ピロールスカーレット","Pyrrole Scarlet","有機","半透明","強",""],"PR259":["ウルトラマリンピンク","Ultramarine Pink","無機","半透明","弱","群青系の淡い桃。着色力は弱い。"],"PR48:1":["パーマネントレッド2B（バリウム塩）","Permanent Red 2B","有機","半透明","強",""],"PR48:3":["パーマネントレッド2B（マンガン塩）","Permanent Red 2B","有機","半透明","強",""],"PR83":["アリザリンクリムゾン","Alizarin Crimson","有機","透明","中","透明で深い赤。耐光性は弱めとされる。"],"PV14":["コバルトバイオレット","Cobalt Violet","無機","半透明","弱","コバルト燐酸塩。淡く着色力は弱い。"],"PV15":["ウルトラマリンバイオレット","Ultramarine Violet","無機","半透明","弱","群青系の紫。着色力は弱い。"],"PV16":["マンガンバイオレット","Manganese Violet","無機","半透明","中",""],"PV19":["キナクリドンバイオレット／ローズ","Quinacridone Violet","有機","透明","強","透明で冴えた赤紫。"],"PV23":["ジオキサジンバイオレット","Dioxazine Violet","有機","透明","強","透明で着色力が非常に強い。パープルレーキの主顔料。"],"PV47":["コバルトバイオレット（リチウム塩）","Cobalt Violet","無機","半透明","弱",""],"PW1":["鉛白（シルバーホワイト）","Lead White","無機","半透明","中","鉛の白。柔らかく温かい白で、隠蔽力は中程度。"],"PW18":["炭酸カルシウム（チョーク）","Calcium Carbonate","無機","半透明","弱","体質顔料。白くする力は弱く、量増し・質感調整用。"],"PW20":["マイカ（雲母）","Mica","無機","透明","弱","体質顔料。透明で、質感と伸びの調整用。"],"PW21":["硫酸バリウム","Barium Sulfate","無機","半透明","弱","体質顔料。白くする力は弱い。"],"PW4":["ジンクホワイト（酸化亜鉛）","Zinc White","無機","半透明","弱","冷たい白。隠蔽力は弱く、混色を青白くしやすい。"],"PW6":["チタニウムホワイト（二酸化チタン）","Titanium White","無機","不透明","強","最も隠蔽力の強い白。混ざると粉っぽく灰色に寄りやすい。"],"PW7":["硫化亜鉛ホワイト","Zinc Sulfide White","無機","不透明","中",""],"PY1":["ハンザイエローG","Hansa Yellow G","有機","半透明","強",""],"PY100":["タートラジンレーキ系イエロー","Tartrazine Lake","有機","透明","中",""],"PY110":["イソインドリノンイエロー","Isoindolinone Yellow","有機","半透明","強","深い黄。"],"PY119":["亜鉛鉄イエロー","Zinc Iron Yellow","無機","半透明","中","鉄系のくすんだ黄。"],"PY128":["アゾ縮合イエロー","Azo Condensation Yellow","有機","透明","強",""],"PY138":["キノフタロンイエロー","Quinophthalone Yellow","有機","半透明","強",""],"PY139":["イソインドリンイエロー","Isoindoline Yellow","有機","半透明","強",""],"PY14":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY150":["ニッケルアゾイエロー","Nickel Azo Yellow","有機","透明","強","透明で深い黄。緑金色の元にもなる。"],"PY154":["ベンズイミダゾロンイエロー","Benzimidazolone Yellow","有機","半透明","強",""],"PY155":["ジアゾイエロー","Disazo Yellow","有機","半透明","強",""],"PY17":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY175":["ベンズイミダゾロンイエローライト","Benzimidazolone Yellow Light","有機","半透明","強","レモン色の黄。"],"PY184":["ビスマスバナデートイエロー","Bismuth Vanadate Yellow","無機","不透明","強","不透明で鮮やかな黄。カドミウムの代替。"],"PY3":["ハンザイエローライト","Hansa Yellow Light","有機","半透明","強",""],"PY35":["カドミウムイエロー","Cadmium Yellow","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PY40":["オーレオリン（コバルトイエロー）","Aureolin","無機","透明","中","透明な黄。耐久性に難があるとされる。"],"PY42":["合成酸化鉄イエロー（マーズイエロー）","Synthetic Iron Oxide Yellow","無機","半透明","中","鉄系の黄土色。透明型もある。"],"PY43":["天然イエローオーカー","Natural Yellow Ochre","天然","半透明","中","土の黄。くすんでいて混色では沈みやすい。"],"PY53":["ニッケルチタンイエロー","Nickel Titanate Yellow","無機","不透明","弱","淡いレモン色。不透明表記でも隠蔽力と着色力は弱め。"],"PY65":["ハンザイエローディープ","Hansa Yellow Deep","有機","半透明","強",""],"PY83":["ジアリライドイエローディープ","Diarylide Yellow Deep","有機","半透明","強",""],"PY97":["ハンザイエロー（アリライド）","Hansa Yellow","有機","半透明","強",""]};
+const PIG_FAMILY = {W:'白',Y:'黄',O:'橙',R:'赤',V:'紫',B:'青',G:'緑',Br:'茶',Bk:'黒',M:'金属'};
+function pigTokens(str){
+  return String(str || '').toUpperCase().match(/P(?:BR|BK|[A-Z])[0-9]+(?::[0-9]+)?|N(?:BK|R)[0-9]+/g) || [];
+}
+function pigNorm(tok){
+  return String(tok).replace(/^PBR/,'PBr').replace(/^PBK/,'PBk').replace(/^NBK/,'NBk');
+}
+function pigEntry(tok){ return PIGMENT_DICT[pigNorm(tok)] || null; }
+function pigIsWhite(tok){ return /^PW/.test(pigNorm(tok)); }
+function pigChipsHTML(p){
+  const toks = pigTokens(p.pigment);
+  if(!toks.length) return '<div class="pigread">顔料：未記載（カタログに記号が無い色）</div>';
+  return '<div class="pigchips" role="group" aria-label="顔料辞書">'
+    + toks.map(t => { const e = pigEntry(t);
+        return '<button type="button" class="pigchip" onclick="paintOpenPigment(\'' + pigNorm(t) + '\',\'' + escA(p.id) + '\')">'
+          + esc(pigNorm(t)) + (e? '<small>' + esc(e[0].split('（')[0]) + '</small>': '<small>未収録</small>') + '</button>';
+      }).join('') + '</div>'
+    + pigReadingHTML(p, toks);
+}
+function pigReadingHTML(p, toks){
+  toks = toks || pigTokens(p.pigment);
+  if(!toks.length) return '';
+  const whites = toks.filter(pigIsWhite);
+  const parts = [];
+  parts.push(toks.length === 1? '<b>単一顔料</b>': '顔料<b>' + toks.length + '種</b>');
+  parts.push(whites.length? '<b>白入り</b>（' + whites.map(pigNorm).join('・') + '）': '<b>白なし</b>');
+  const strong = toks.filter(t => { const e = pigEntry(t); return e && e[3] === '透明' && e[4] === '強'; });
+  const weakPale = toks.filter(t => { const e = pigEntry(t); return e && e[4] === '弱'; });
+  let guess = '';
+  if(whites.length && weakPale.length) guess = '白と淡い顔料が混ざるので、濡れた下色と混ざると粉っぽく濁りやすい組み合わせ。';
+  else if(whites.length) guess = '白入りなので、混色では灰色に寄りやすい。';
+  else if(strong.length === toks.length) guess = '透明で着色力の強い顔料だけ。濡れた下色と混ざっても濁りにくく、面が均一になりやすい組み合わせ。';
+  else if(strong.length) guess = '透明で強い顔料を含む。白が無い分、混ざっても濁りにくい側。';
+  else if(toks.length >= 3) guess = '顔料の種類が多いので、混ざった時の色は読みにくく、濁りやすい側。';
+  return '<div class="pigread">この絵の具の読み：' + parts.join(' ・ ')
+    + (guess? '<br>' + guess: '') + '</div>';
+}
+function pigCodeDiagramHTML(code){
+  const m = String(code).match(/^(P|N)(Br|Bk|[A-Z])([0-9]+)(?::([0-9]+))?$/);
+  if(!m) return '';
+  const cells = [
+    [m[1], m[1] === 'P'? 'Pigment<br>顔料': 'Natural<br>天然'],
+    [m[2], (PIG_FAMILY[m[2]] || '') + 'の系統'],
+    [m[3], '化学物質の<br>戸籍番号']
+  ];
+  if(m[4]) cells.push([':' + m[4], '結晶の形の<br>違い']);
+  return '<div class="pigcode">' + cells.map(c =>
+    '<div><b>' + esc(c[0]) + '</b><span>' + c[1] + '</span></div>').join('') + '</div>';
+}
+function pigBarHTML(level, max){
+  let h = '<div class="pigbar" aria-hidden="true">';
+  for(let i = 1; i <= max; i++) h += '<i class="' + (i <= level? 'on': '') + '"></i>';
+  return h + '</div>';
+}
+function paintOpenPigment(code, paintId){
+  const e = pigEntry(code);
+  PAINTUI.sheet = 'pigment';
+  const back = paintId? '<button type="button" class="pigback" onclick="paintOpenDetail(\'' + escA(paintId) + '\')">‹ 絵の具に戻る</button>': '';
+  if(!e){
+    paintShowSheet(back + '<div class="cmpdhead"><b>' + esc(code) + '</b></div>'
+      + pigCodeDiagramHTML(code)
+      + '<div class="pignote">この顔料は辞書に未収録です。記号の読み方だけ出しています。</div>'
+      + pigFamilyHTML(code)
+    + '<button type="button" class="pinvaddrow" style="margin-top:8px" onclick="paintPigToPaints(\'' + escA(code) + '\')">この顔料の絵の具を見る</button>');
+    return;
+  }
+  const transLv = {'透明':3,'半透明':2,'不透明':1}[e[3]] || 0;
+  const tintLv = {'弱':1,'中':2,'強':3}[e[4]] || 0;
+  const auto = e[5] || (e[2] + '顔料。' + e[3] + 'で着色力は' + e[4] + 'い傾向。'
+    + (e[3] === '透明' && e[4] === '強'? '濡れた下色と馴染んで面を閉める側。'
+      : e[3] === '不透明'? '下を覆って面を閉める側。'
+      : e[4] === '弱'? '淡く弱いので、混色では沈みやすい側。': ''));
+  paintShowSheet(back
+    + '<div class="cmpdhead"><b>' + esc(code) + ' ' + esc(e[0]) + '</b></div>'
+    + '<div class="pinvdmeta">' + esc(e[1]) + '</div>'
+    + pigCodeDiagramHTML(code)
+    + '<div class="pigprops">'
+    + '<div class="pinvprop"><small>種類</small><b>' + esc(e[2]) + '顔料</b></div>'
+    + '<div class="pinvprop"><small>白顔料</small><b>' + (pigIsWhite(code)? '白（混色を灰色に寄せる）': '白ではない') + '</b></div>'
+    + '<div class="pinvprop"><small>透明性の傾向</small><b>' + esc(e[3]) + '</b>' + pigBarHTML(transLv, 3) + '</div>'
+    + '<div class="pinvprop"><small>着色力の傾向</small><b>' + esc(e[4]) + '</b>' + pigBarHTML(tintLv, 3) + '</div>'
+    + '</div>'
+    + '<div class="pignote">' + esc(auto) + '</div>'
+    + '<div class="pinvdmeta" style="margin-top:6px">性質は顔料一般の傾向。同じ記号でもブランドの練り・油・粒子の細かさで感じは変わります。</div>'
+    + pigFamilyHTML(code));
+}
+function pigFamilyHTML(code){
+  const cur = code? pigFamilyOf(code): '';
+  return '<div class="pigfam" role="group" aria-label="色系統（押すと顔料表をその系統で絞る）">'
+    + Object.keys(PIG_FAMILY).map(k => '<button type="button" class="' + (k === cur? 'on': '')
+        + '" aria-pressed="' + (k === cur) + '" onclick="paintPigFamJump(\'' + k + '\')"><b>' + k + '</b> ' + PIG_FAMILY[k] + '</button>').join('')
+    + '</div>';
+}
+function paintPigFamJump(k){
+  paintCloseSheet();
+  PAINTUI.cat = 'pigments';
+  PAINTUI.pigFam = k;
+  renderPaints();
+  window.scrollTo(0, 0);
+}
+function paintPigToPaints(code){
+  paintCloseSheet();
+  PAINTUI.cat = 'oil';
+  PAINTUI.owns = [];
+  renderPaints();
+  paintSearch(code);
+  window.scrollTo(0, 0);
+}
+
+
+function pigTableHTML(){
+  const q = String(PAINTUI.pigQ || '').trim().toLowerCase()
+    .replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const fam = PAINTUI.pigFam || '';
+  const codes = Object.keys(PIGMENT_DICT).filter(code => {
+    const e = PIGMENT_DICT[code];
+    if(fam && pigFamilyOf(code) !== fam) return false;
+    if(q && (code + ' ' + e[0] + ' ' + e[1]).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }).sort((a,b) => pigFamilyRank(a) - pigFamilyRank(b) || a.localeCompare(b, 'en', { numeric: true }));
+  const rows = codes.map(code => { const e = PIGMENT_DICT[code];
+    return '<tr data-pig="' + escA(code) + '" onclick="paintOpenPigment(\'' + escA(code) + '\',null)">'
+      + '<td class="code">' + esc(code) + '</td>'
+      + '<td>' + esc(e[0]) + '<span class="en">' + esc(e[1]) + '</span></td>'
+      + '<td>' + esc(e[2]) + '</td><td>' + esc(e[3]) + '</td><td>' + esc(e[4]) + '</td>'
+      + '<td>' + (pigIsWhite(code)? '白': '') + '</td></tr>';
+  }).join('');
+  return '<div class="pinvtools"><span class="pinvsearchwrap"><input id="pigq" class="pinvsearch" type="search" placeholder="記号・顔料名で検索（例：PV23、フタロ）" value="' + escA(PAINTUI.pigQ || '') + '" oninput="paintPigSearch(this.value)">'
+    + '<button type="button" id="pigqclear" class="pinvsearchclear" aria-label="検索をリセット" style="display:' + (PAINTUI.pigQ? '': 'none') + '" onclick="paintPigClearSearch()">×</button></span></div>'
+    + '<div id="pigresults">' + pigResultsHTML(codes, rows, fam) + '</div>';
+}
+function pigResultsHTML(codes, rows, fam){
+  return '<div class="pigfamchips" id="pigfamchips" role="group" aria-label="色系統で絞る">'
+    + Object.keys(PIG_FAMILY).filter(k => Object.keys(PIGMENT_DICT).some(c => pigFamilyOf(c) === k))
+        .map(k => '<button type="button" class="' + (fam === k? 'on': '') + '" aria-pressed="' + (fam === k)
+        + '" onclick="paintPigFam(\'' + k + '\')">' + k + ' ' + PIG_FAMILY[k] + '</button>').join('')
+    + '</div>'
+    + pigCodeDiagramHTML('PB15:4')
+    + '<div class="pinvdmeta">全' + Object.keys(PIGMENT_DICT).length + '種中 ' + codes.length + '種</div>'
+    + '<table class="pigtable"><thead><tr><th>記号</th><th>顔料名</th><th>種類</th><th>透明性</th><th>着色力</th><th>白</th></tr></thead><tbody>'
+    + rows + '</tbody></table>'
+    + (codes.length? '': '<div class="pinvempty">見つかりませんでした。</div>');
+}
+function pigFamilyOf(code){
+  const m = String(code).match(/^[PN](Br|Bk|[A-Z])/);
+  return m? m[1]: '';
+}
+function pigFamilyRank(code){
+  const order = ['W','Y','O','R','V','B','G','Br','Bk','M'];
+  const i = order.indexOf(pigFamilyOf(code));
+  return i < 0? 99: i;
+}
+function paintPigSearch(v){
+  /* input 自体は差し替えない（iOSの日本語変換中の未確定文字列を
+     飛ばさないため）。結果部だけ作り直す。 */
+  PAINTUI.pigQ = v;
+  const clear = document.getElementById('pigqclear');
+  if(clear) clear.style.display = v? '': 'none';
+  const el = document.getElementById('pigresults');
+  if(!el){ renderPaints(); return; }
+  const famEl = document.getElementById('pigfamchips');
+  const prevScroll = famEl? famEl.scrollLeft: 0;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = pigTableHTML();
+  const next = tmp.querySelector('#pigresults');
+  if(next) el.innerHTML = next.innerHTML;
+  const famEl2 = document.getElementById('pigfamchips');
+  if(famEl2 && prevScroll) famEl2.scrollLeft = prevScroll;
+}
+function paintPigClearSearch(){ PAINTUI.pigQ = ''; renderPaints(); }
+function paintPigFam(k){ PAINTUI.pigFam = (PAINTUI.pigFam === k? '': k); renderPaints(); }
+
 function paintOpenDetail(id){
   const p = gazaiFindItem(id); if(!p) return;
   PAINTUI.sheet = 'detail'; PAINTUI.detailId = id;
   gazaiEnsureSwatches();
   const isPaint = gazaiIsPaintCat(gazaiCatOf(p));
-  const meta = [p.maker, p.line, p.type, p.code? '品番' + p.code: '', p.pigment].filter(Boolean).join(' ・ ');
+  const meta = [p.maker, p.line, p.type, p.code? '品番' + p.code: ''].filter(Boolean).join(' ・ ');
   const starRow = v => (v == null || v === '' || v === 0)? '未確認'
     : (typeof v === 'number'? '★'.repeat(Math.max(0, Math.min(5, v))) + '☆'.repeat(Math.max(0, 5 - v)): esc(String(v)));
   const firmRow = v => (v == null || v === '' || v === 0)? '未確認'
     : (typeof v === 'number'? '☆'.repeat(v): esc(String(v)));
-  const hideUser = gazaiHidingUserOf(p);
-  const hideEst = (()=>{ const q = Object.assign({}, p); delete q.hidingUser; return gazaiHidingOf(q); })();
-  const hideShown = hideUser != null? hideUser: hideEst;
-  const hideStars = '<span class="pinvhidestars" role="radiogroup" aria-label="隠蔽力の星（押して評価、同じ星で外す）">'
-    + [1,2,3,4,5].map(n => '<button type="button" class="' + (hideShown != null && hideShown >= n? 'on': '')
-      + '" aria-label="隠蔽力 星' + n + '" aria-pressed="' + (hideUser === n)
-      + '" onclick="paintSetHiding(\'' + escA(p.id) + '\',' + n + ')">★</button>').join('')
-    + (hideUser != null? '<button type="button" class="pinvhideclear" onclick="paintSetHiding(\'' + escA(p.id) + '\',' + hideUser + ')">外す</button>': '')
+  const evenUser = gazaiEvenUserOf(p);
+  const evenEst = (()=>{ const q = Object.assign({}, p); delete q.evenUser; delete q.hidingUser; return gazaiEvenEstOf(q); })();
+  const evenShown = evenUser != null? evenUser: evenEst;
+  const evenStars = '<span class="pinvhidestars" role="radiogroup" aria-label="均一さ（隠蔽力・濁りにくさ）の星（3段階、押して評価、同じ星で外す）">'
+    + [1,2,3].map(n => '<button type="button" class="' + (evenShown != null && evenShown >= n? 'on': '')
+      + '" aria-label="均一さ 星' + n + '" aria-pressed="' + (evenUser === n)
+      + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + n + ')">★</button>').join('')
+    + (evenUser != null? '<button type="button" class="pinvhideclear" onclick="paintSetEven(\'' + escA(p.id) + '\',' + evenUser + ')">外す</button>': '')
     + '</span>';
   const props = isPaint? '<div class="pinvprops">'
     + '<div class="pinvprop"><small>透明性</small><b>' + esc(gazaiTransOf(p) || '未確認') + '</b></div>'
-    + '<div class="pinvprop"><small>隠蔽力（' + (hideUser != null? '本人評価': '目安') + '）</small>' + hideStars + '</div>'
+    + '<div class="pinvprop"><small class="pinvevenlab">均一さ（隠蔽力・濁りにくさ）</small>' + evenStars
+    + '<span class="pinvpropdef">' + (evenUser != null? '本人評価': '目安')
+    + (gazaiEvenMigrated(p)? '（星は旧・隠蔽力から引き継ぎ）': '') + '</span></div>'
     + '<div class="pinvprop"><small>耐光性</small><b>' + starRow(p.lightfast) + '</b></div>'
     + '<div class="pinvprop"><small>堅牢性</small><b>' + firmRow(p.firmness) + '</b></div>'
     + '<div class="pinvprop"><small>乾燥日数</small><b>' + (p.drying? esc(String(p.drying)) + '日': '未確認') + '</b></div>'
@@ -32474,6 +32748,7 @@ function paintOpenDetail(id){
     + '" aria-label="お気に入り" onclick="paintToggleFav(\'' + escA(p.id) + '\')">' + (p.fav? '★': '☆') + '</button></div>'
     + (p.nameEn? '<div class="pinvdmeta">' + esc(p.nameEn) + '</div>': '')
     + (meta? '<div class="pinvdmeta">' + esc(meta) + '</div>': '')
+    + (isPaint? pigChipsHTML(p): '')
     + '<div class="pinvdmeta">' + paintOwnIconHTML(p) + '</div>'
     + '</div></div>'
     + props
@@ -32571,17 +32846,12 @@ function renderPaints(){
      戻るのやめて」）。再描画で列が作り直されるため。 */
   const prevBrandScroll = (()=>{ const el = document.getElementById('pinvbrands'); return el? el.scrollLeft: 0; })();
   const prevCatScroll = (()=>{ const el = document.getElementById('pinvcats'); return el? el.scrollLeft: 0; })();
+  const prevFamScroll = (()=>{ const el = document.getElementById('pigfamchips'); return el? el.scrollLeft: 0; })();
   gazaiEnsureCatalog();
   gazaiEnsureSwatches();
   const items = gazaiAllItems();
   const all = items.filter(p => gazaiCatOf(p) === PAINTUI.cat);
   const isPaint = gazaiIsPaintCat(PAINTUI.cat);
-  const ownChips = isPaint? '<div class="pinvfilters" role="group" aria-label="持ってるかどうか（複数選択、全部外すと全部表示）">'
-    + [['owned','持ってる'],['not','持ってない']].map(o =>
-      '<button type="button" aria-pressed="' + (PAINTUI.owns.indexOf(o[0]) >= 0) + '" class="'
-      + (PAINTUI.owns.indexOf(o[0]) >= 0? 'on': '') + '" onclick="paintToggleOwn(\'' + o[0] + '\')">'
-      + o[1] + ' ' + all.filter(p => (p.owned? 'owned': 'not') === o[0]).length + '</button>').join('')
-    + '</div>': '';
   const hueChips = isPaint? '<div class="pinvfilters" role="group" aria-label="色で選ぶ（複数選択）"><span class="pinvflab">色</span>'
     + GAZAI_HUES.filter(h => all.some(p => gazaiHueOf(p) === h[0]))
       .map(h => '<button type="button" class="pinvhuedot' + (PAINTUI.hues.indexOf(h[0]) >= 0? ' on': '') + '" style="background:' + h[2] + '" aria-pressed="' + (PAINTUI.hues.indexOf(h[0]) >= 0) + '" aria-label="' + h[1] + ' ' + all.filter(p => gazaiHueOf(p) === h[0]).length + '色" title="' + h[1] + '" onclick="paintToggleHue(\'' + h[0] + '\')"></button>').join('')
@@ -32595,15 +32865,44 @@ function renderPaints(){
       .map(t => '<button type="button" aria-pressed="' + (PAINTUI.transs.indexOf(t) >= 0) + '" class="' + (PAINTUI.transs.indexOf(t) >= 0? 'on': '') + '" onclick="paintToggleTrans(\'' + t + '\')">' + t + ' ' + all.filter(p => gazaiTransOf(p) === t).length + '</button>').join('')
     + '</div>': '';
   const catRow = '<div class="pinvcats" id="pinvcats" role="tablist" aria-label="画材の種類">'
-    + GAZAI_CATS.map(c => '<button role="tab" aria-selected="' + (PAINTUI.cat === c[0]) + '" class="' + (PAINTUI.cat === c[0]? 'on': '') + '" onclick="paintSetCat(\'' + c[0] + '\')">' + esc(c[1]) + (c[0] === 'price'? '': ' ' + items.filter(p => gazaiCatOf(p) === c[0]).length) + '</button>').join('')
+    + GAZAI_CATS.map(c => '<button role="tab" aria-selected="' + (PAINTUI.cat === c[0]) + '" class="' + (PAINTUI.cat === c[0]? 'on': '') + '" onclick="paintSetCat(\'' + c[0] + '\')">' + esc(c[1]) + ' ' + items.filter(p => gazaiCatOf(p) === c[0]).length + '</button>').join('')
     + '</div>';
+  /* v5.82.464: 価格表は「資料：画材」行の一番右（本人 2026-12-31）。
+     カテゴリ列の一番右だと横スクロールしないと見えなかった。 */
+  /* v5.82.464: 持ってる/持ってないは価格表の左にチューブアイコンで
+     （本人 2026-12-31「価格表の左には持ってる持ってないのやつボタン
+     つけといて絵の具のアイコンでいいよ」）。金=持ってる、灰の輪郭=
+     持ってない（v5.82.455の所持アイコンと同じ形）。件数も添える。
+     価格表・顔料表・筆・ナイフ表示中に押したら油絵の具へ戻って絞る。 */
+  const ownBase = items.filter(p => gazaiCatOf(p) === (isPaint? PAINTUI.cat: 'oil'));
+  const ownBtns = [['owned','持ってる'],['not','持ってない']].map(o =>
+    '<button type="button" class="matownbtn' + (PAINTUI.owns.indexOf(o[0]) >= 0? ' on': '')
+    + '" aria-pressed="' + (PAINTUI.owns.indexOf(o[0]) >= 0) + '" aria-label="' + o[1] + 'だけ表示（複数選択、全部外すと全部表示）" title="' + o[1]
+    + '" onclick="paintToggleOwn(\'' + o[0] + '\')">'
+    + paintOwnIconHTML({ owned: o[0] === 'owned' })
+    + ownBase.filter(p => (p.owned? 'owned': 'not') === o[0]).length + '</button>').join('');
+  const priceBtn = '<span class="matheadbtns">' + ownBtns + '<button type="button" class="matpricebtn' + (PAINTUI.cat === 'price'? ' on': '')
+    + '" aria-pressed="' + (PAINTUI.cat === 'price') + '" onclick="paintSetCat(\''
+    + (PAINTUI.cat === 'price'? 'oil': 'price') + '\')">価格表</button>'
+    + '<button type="button" class="matpricebtn' + (PAINTUI.cat === 'pigments'? ' on': '')
+    + '" aria-pressed="' + (PAINTUI.cat === 'pigments') + '" onclick="paintSetCat(\''
+    + (PAINTUI.cat === 'pigments'? 'oil': 'pigments') + '\')">顔料表</button></span>';
+  if(PAINTUI.cat === 'pigments'){
+    v.innerHTML = matHeadHTML('', priceBtn) + catRow
+      + '<div id="pinvlist">' + pigTableHTML() + '</div>';
+    const cr2 = document.getElementById('pinvcats');
+    if(cr2 && prevCatScroll) cr2.scrollLeft = prevCatScroll;
+    const fc = document.getElementById('pigfamchips');
+    if(fc && prevFamScroll) fc.scrollLeft = prevFamScroll;
+    return;
+  }
   if(PAINTUI.cat === 'price'){
     const priceItems = gazaiCatalogItems().filter(p => p.prices && p.prices.length);
     const catalogNote = GAZAI_CATALOG_STATE === 'ready'? ''
       : '<div class="gzpnote">' + (GAZAI_CATALOG_STATE === 'error'
         ? 'カタログを読み込めなかったため、表示できているブランドだけ出しています。'
         : 'カタログ読み込み中です。そろうまで一部のブランドだけ出ます。') + '</div>';
-    v.innerHTML = matHeadHTML('') + catRow
+    v.innerHTML = matHeadHTML('', priceBtn) + catRow
       + gazaiBrandChipsHTML(priceItems, false)
       + '<div id="pinvlist">' + catalogNote + gazaiPriceTablesHTML() + '</div>';
     const br = document.getElementById('pinvbrands');
@@ -32612,13 +32911,13 @@ function renderPaints(){
     if(cr && prevCatScroll) cr.scrollLeft = prevCatScroll;
     return;
   }
-  v.innerHTML = matHeadHTML('')
+  v.innerHTML = matHeadHTML('', priceBtn)
     + catRow
     + '<div class="pinvtools"><span class="pinvsearchwrap"><input id="pinvq" class="pinvsearch" type="search" placeholder="名前・メーカー・品番・顔料で検索" value="' + escA(PAINTUI.q || '') + '" oninput="paintSearch(this.value)">'
     + '<button type="button" id="pinvqclear" class="pinvsearchclear" aria-label="検索をリセット" style="display:' + (PAINTUI.q? '': 'none') + '" onclick="paintClearSearch()">×</button></span>'
     + '<button class="pinvplus" aria-label="画材を追加" onclick="paintOpenAddMenu()">＋</button></div>'
     + gazaiBrandChipsHTML(all, true)
-    + ownChips + hueChips + '<div id="pinvlist">' + paintListHTML() + '</div>';
+    + hueChips + '<div id="pinvlist">' + paintListHTML() + '</div>';
   const brandRow = document.getElementById('pinvbrands');
   if(brandRow && prevBrandScroll) brandRow.scrollLeft = prevBrandScroll;
   const catRowEl = document.getElementById('pinvcats');
@@ -39491,7 +39790,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.463'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.464'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
