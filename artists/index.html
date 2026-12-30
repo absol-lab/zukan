@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.488">
+<meta name="app-version" content="5.82.489">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4249,6 +4249,14 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .matownnum{font-size:10px; font-weight:700}
 .matheadrow .matheadbtns{margin-left:auto}
 .pintrivia{margin-top:6px; font-size:13px; line-height:1.5}
+.pinmod{margin-top:6px; font-size:12.5px; line-height:1.45; color:var(--muted)}
+.pinmod b{color:var(--accent)}
+.pinmodfam{margin-top:5px}
+.pinmodchips{display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:2px 0}
+.pinmodchips::-webkit-scrollbar{display:none}
+.pinmodchips button{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 9px 3px 5px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; cursor:pointer; min-height:30px; -webkit-touch-callout:none; user-select:none}
+.pinmodchips button i{width:16px; height:16px; border-radius:4px; flex:none; border:1px solid rgba(0,0,0,.25)}
+.pinmodchips button small{color:var(--muted); font-weight:500}
 .pintriviah{font-weight:700; color:var(--accent); margin-top:4px}
 .tlhead.hasright{flex-wrap:nowrap; gap:5px}
 .tlhead.hasright h2{flex:none}
@@ -33081,6 +33089,154 @@ function paintTriviaHTML(p){
     + (hit[1]? '（ヒューは代替顔料で作った色）': '') + '</div>'
     + '<div class="pintriviah">豆知識</div><div>' + esc(e[1]) + '</div></div>';
 }
+
+/* 色名の修飾語・番号違い・派生（本人 2026-12-31「ディープとかライトとか
+   ヒューとかって違いなんなん。それぞれの絵の具に違いを記載しといて」
+   「あ、番号の違いも」「ウルトラマリンみたいなベースがあってそれの
+   派生がある場合が知りたい」）。カタログ全色の名前に現れる修飾語を
+   洗い出して辞書化し、番号違いは明度・透明性・顔料の実データで比べ、
+   同じベースの派生はブランドをまたいでチップで並べる。 */
+const PAINT_MODIFIERS=[
+ ['カドミウムフリー','カドミウム顔料を使わず色味を再現したもの'],
+ ['トランスペアレント','透明タイプ。下が透ける'],
+ ['コンポーゼ','混色で作った色（仏 composé＝組み合わせた）'],
+ ['コンポーズ','混色で作った色（仏 composé＝組み合わせた）'],
+ ['パーマネント','退色しにくい代替色。「永久」の売り文句'],
+ ['ブリリアント','鮮やかで明るい色調'],
+ ['ブリヤン','鮮やかで明るい色調（仏 brillant＝輝く）'],
+ ['イリデセント','虹色に光る。雲母の光沢'],
+ ['メタリック','金属光沢のある色'],
+ ['ルミナス','蛍光に近い鮮やかさ'],
+ ['蛍光','蛍光顔料。光って見える鮮やかさ'],
+ ['パール','真珠光沢。雲母系の光り方'],
+ ['ヒュー','本物の顔料ではなく代替顔料で色味を再現したもの'],
+ ['シェード','色味寄せ。無印より指定の色方向に寄せたもの'],
+ ['ジェニュイン','本物。代替品でないことを示す'],
+ ['ノーバ','新しい製法・代替品（伊 nova＝新しい）'],
+ ['アンティーク','古色・くすんだ色調'],
+ ['クラシック','古典的な色調の再現'],
+ ['プライマリー','三原色の基準色として作られた色'],
+ ['ニュートラル','色みの偏りがない中立の色調'],
+ ['ミネラル','鉱物顔料由来の色調'],
+ ['オリエンタル','東洋の、の意。メーカー命名で顔料名ではない'],
+ ['スーパー','メーカーの上級シリーズ名'],
+ ['ロイヤル','濃く格調のある色調の命名'],
+ ['フレンチ','フランス式の色調・製法の命名'],
+ ['イタリアン','イタリア式の色調・製法の命名'],
+ ['ナチュラル','天然顔料そのままの色調'],
+ ['ミディアム','中間。ライトとディープの間'],
+ ['ライト','同じ色相で明るい。白が多い／淡い側'],
+ ['ディープ','深い・濃い・暗め側'],
+ ['ペール','淡い。白で薄めた側'],
+ ['ダーク','暗い側'],
+ ['ブライト','明るく鮮やかな側'],
+ ['ウォーム','暖かい色み寄り'],
+ ['クール','冷たい色み寄り'],
+ ['ミスティ','霧がかった淡い色調'],
+ ['チント','白を混ぜた淡い色調'],
+ ['バーント','焼いた土。焼成で赤茶に変わった色'],
+ ['ソフト','柔らかい練り・色調'],
+ ['軟練','柔らかく練ったタイプ'],
+ ['エクストラ','特上・濃いめの命名'],
+ ['インテンス','濃く強い色調'],
+ ['ビビッド','鮮やかな色調'],
+ ['リッチ','濃く豊かな色調'],
+ ['マット','つや消し'],
+ ['レモン','レモン寄りの黄み（黄緑寄り）'],
+ ['SF','メーカーの規格記号（色調の違いではない）']
+];
+function paintBaseName(name){
+  let n=String(name||'').replace(/[\s　]/g,'')
+    .replace(/[（(]ヒュー[）)]/g,'ヒュー')
+    .replace(/グレー/g,'グレイ').replace(/ジョーンブリヤン/g,'ジョンブリアン')
+    .replace(/ベールコンポーゼ/g,'ヴェールコンポーゼ');
+  n=n.replace(/(?:No\.?|Ｎｏ\.?|#)?[0-9０-９]+$/,'').replace(/[（(][0-9０-９]+[）)]$/,'');
+  /* ベース判定で外すのは色調の修飾だけ。パーマネント／アンティーク／
+     コンポーゼ等は系統そのものなので残す（外すと「イエローの派生」
+     のような広すぎる括りになる）。 */
+  ['カドミウムフリー','トランスペアレント','ヒュー','シェード','ライト','ディープ',
+   'ペール','ダーク','ブライト','ウォーム','クール','ミディアム','チント','ミスティ',
+   'ソフト','軟練','レモン','ジェニュイン','ノーバ','SF'].forEach(t=>{ n=n.split(t).join(''); });
+  n=n.replace(/^(フレンチ|イタリアン)/,'');
+  return n;
+}
+function paintLum(hex){
+  const m=String(hex||'').match(/^#([0-9a-f]{6})$/i); if(!m) return null;
+  const v=parseInt(m[1],16), r=(v>>16&255)/255, g=(v>>8&255)/255, b=(v&255)/255;
+  return 0.2126*r+0.7152*g+0.0722*b;
+}
+function paintPigSet(p){
+  return String(p.pigment||'').split(/[,、\s]+/).filter(x=>/^[A-Z]{1,3}\d/.test(x));
+}
+function paintModifierHTML(p){
+  if(!gazaiIsPaintCat(gazaiCatOf(p))) return '';
+  const name=String(p.name||'');
+  const mods=[];
+  PAINT_MODIFIERS.forEach(m=>{
+    if(name.indexOf(m[0])>=0 && !mods.some(x=>x[0]===m[0])) mods.push(m);
+  });
+  /* ロー（Raw）はローシェンナ／ローアンバーだけ。ローズ等と混同しない */
+  if(/^ロー(シェンナ|アンバー)/.test(name)) mods.push(['ロー','焼いていない生の土（Raw）']);
+  const lines=mods.map(m=>'<b>'+esc(m[0])+'</b>＝'+esc(m[1]));
+  const base=paintBaseName(name);
+  const all=gazaiAllItems().filter(x=>gazaiIsPaintCat(gazaiCatOf(x)));
+  /* 番号違い: 同ブランド・同ベースで番号だけ違うもの */
+  const numOf=n=>{ const m=String(n||'').match(/(?:No\.?\s*|[（(])([0-9]+)/); return m? m[1]: ''; };
+  let myNum=numOf(name);
+  if(!myNum && p.code){ /* 手持ち名に番号が無い色（ヴェールコンポーゼ等）はカタログ名から取る */
+    const cat=(window.GAZAI_CATALOG||[]).find(c=>c.maker===p.maker && String(c.code).replace(/\D/g,'')===String(p.code).replace(/\D/g,''));
+    if(cat) myNum=numOf(cat.name);
+  }
+  if(myNum && base.length>=3){
+    const sibs=all.filter(x=>x.maker===p.maker && paintBaseName(x.name)===base && numOf(x.name) && numOf(x.name)!==myNum);
+    const seen={}; const uniq=[];
+    sibs.forEach(x=>{ const k=numOf(x.name); if(!seen[k]){ seen[k]=1; uniq.push(x); } });
+    uniq.sort((a,b)=>Number(numOf(a.name))-Number(numOf(b.name)));
+    if(uniq.length){
+      const selfCat=(window.GAZAI_CATALOG||[]).find(c=>c.maker===p.maker && p.code && String(c.code).replace(/\D/g,'')===String(p.code).replace(/\D/g,''));
+      const myLum=paintLum(selfCat? selfCat.hex: p.hex), myPig=paintPigSet(p).join('・');
+      const parts=uniq.map(x=>{
+        const xl=paintLum(x.hex); let d='';
+        if(myLum!=null && xl!=null && Math.abs(myLum-xl)>=0.04) d+= xl>myLum? '明るい':'暗い';
+        const xt=gazaiTransOf(x), mt=gazaiTransOf(p);
+        if(xt && mt && xt!==mt) d+=(d?'・':'')+xt;
+        const xp=paintPigSet(x).join('・');
+        if(xp && myPig && xp!==myPig) d+=(d?'・':'')+'顔料'+xp;
+        return 'No.'+numOf(x.name)+(d? 'は'+d:'');
+      });
+      lines.push('<b>No.'+esc(myNum)+'</b>＝'+esc(base.replace(/グレイ/g,'グレー'))+'の番号違い。'+esc(parts.join('、')));
+    }
+  }
+  /* 派生: 同じベースの色をブランドをまたいで並べる */
+  let fam='';
+  if(base.length>=3){
+    /* ウルトラマリンバイオレット／ピンク等も同じベースの派生として拾う:
+       自分のベースの接頭辞になる短いベース（6文字以上）があればそれを根にする */
+    const bases={}; all.forEach(x=>{ bases[paintBaseName(x.name)]=1; });
+    let root=base;
+    Object.keys(bases).forEach(b=>{ if(b.length>=6 && b.length<root.length && base.indexOf(b)===0) root=b; });
+    const seen={}; const kin=[];
+    all.forEach(x=>{
+      if(x.id===p.id) return;
+      const xb=paintBaseName(x.name);
+      if(root.length>=6? xb.indexOf(root)!==0: xb!==base) return;
+      const k=x.maker+'|'+x.name; if(seen[k]) return; seen[k]=1; kin.push(x);
+    });
+    kin.sort((a,b)=>gazaiBrandRank(a.maker)-gazaiBrandRank(b.maker)
+      || String(a.name).localeCompare(String(b.name),'ja'));
+    if(kin.length){
+      fam='<div class="pinmodfam"><b>'+esc(root.replace(/グレイ/g,'グレー'))+'の派生</b>（'+kin.length+'色、押すと開く）'
+        +'<div class="pinmodchips">'+kin.slice(0,24).map(x=>
+          '<button type="button" onclick="paintOpenDetail(\''+escA(x.id)+'\',true)">'
+          +'<i style="background:'+escA(x.hex||'#888')+'"></i>'+esc(x.name)
+          +'<small>'+esc(x.maker||'')+'</small></button>').join('')
+        +(kin.length>24? '<button type="button" disabled>ほか'+(kin.length-24)+'色</button>':'')
+        +'</div></div>';
+    }
+  }
+  if(!lines.length && !fam) return '';
+  return '<div class="pinmod">'+lines.join('<br>')+fam+'</div>';
+}
 function paintOpenDetail(id, keepStack){
   const p = gazaiFindItem(id); if(!p) return;
   if(!keepStack) PAINTUI.sheetStack = [];
@@ -33142,6 +33298,7 @@ function paintOpenDetail(id, keepStack){
     + props
     + '' /* カタログ照合メモは表示しない（同上）。本人のメモは下の行で出す。 */
     + (memo? '<div class="pinvmemo">' + esc(memo) + '</div>': '')
+    + paintModifierHTML(p)
     + paintTriviaHTML(p)
     + '<div class="pinvbtns">'
     + '<button class="pinvbtn" onclick="paintToggleOwned(\'' + escA(p.id) + '\')">'
@@ -40349,7 +40506,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.488'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.489'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
