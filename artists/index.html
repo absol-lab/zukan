@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.480">
+<meta name="app-version" content="5.82.481">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4121,7 +4121,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvdhead .pinvswgrad{width:144px; height:144px; border-radius:8px}
 .pinvdhead .pinvsw.tool{width:144px; height:144px; border-radius:8px; font-size:15px}
 .pinvdheadbody{min-width:0; flex:1 1 auto; padding-top:2px}
-.pinvdname{margin-top:0; font-size:15px; font-weight:700; line-height:1.3}
+.pinvdname{margin-top:0; font-size:15px; font-weight:700; line-height:1.3; display:flex; align-items:flex-start; gap:6px}
+.pinvdnametext{flex:1 1 auto; min-width:0; overflow-wrap:anywhere}
 .pinvstar{flex:none; width:40px; height:44px; margin-left:auto; padding:0; border:none; background:transparent; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvstar.on{color:#e8b93c}
 .pinvownbadge{display:inline-block; padding:0 5px; border-radius:999px; border:1px solid var(--line); font-size:10.5px; font-weight:700; color:var(--muted); vertical-align:1px}
@@ -4131,8 +4132,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvdhead .pinvswwrap{width:144px; height:144px}
 .pinvdtube{flex:none; width:54px; height:144px; object-fit:cover; object-position:center; border-radius:8px; background:#f5f1e8; display:block}
 .pinvmore{display:block; width:100%; margin-top:6px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font-size:14px; font-weight:700; font-family:inherit; cursor:pointer}
-.pinvdseries{font-size:13px; font-weight:700; color:var(--muted); margin-left:6px; vertical-align:1px}
-.pinvdstar{font-size:22px; padding:0 6px; border:none; background:transparent; color:var(--muted); cursor:pointer; vertical-align:-3px}
+.pinvdseries{flex:0 0 auto; min-width:20px; text-align:center; font-size:12px; font-weight:700; color:var(--text); border:1.5px solid currentColor; padding:1px 4px; line-height:1.35; margin-top:1px}
+.pinvdstar{flex:0 0 auto; margin-left:auto; font-size:22px; line-height:1; padding:0 2px; border:none; background:transparent; color:var(--muted); cursor:pointer}
 .pinvdstar.on{color:#e8b93c}
 .pinvdmeta{margin-top:0; font-size:12px; color:var(--muted); line-height:1.3}
 .pinvprops{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:7px}
@@ -32000,15 +32001,22 @@ function gazaiMemoProps(p){
   if(prices.length) out.prices = prices;
   return out;
 }
-/* 隠蔽力と濁りにくさ（本人 2026-12-31 01:52「やっぱ隠蔽力と
-   濁りにくさは均一さにまとめず、別々に作った方がいい気がしてきた」
-   「星3で」）。統合軸「均一さ」は廃止し、2軸・各星3段階にする。
+/* 隠蔽力と着色力（本人 2026-12-31 01:52「別々に作った方が
+   いい気がしてきた」「星3で」、02:06〜02:07 旧名は名前が違う。
+   透明色なのに隠蔽とも言えるような強さの度合いを表したい
+   →候補から「着色力」を選択）。統合軸「均一さ」は廃止し、
+   2軸・各星3段階にする。
    隠蔽力＝下を覆う力（オキサイドグリーン・ベネチアンレッド・
-   カドミウム・酸化鉄・黒・PW6は高く、透明色とネイプルスイエローは低い）。
-   濁りにくさ＝乾いてない下の絵の具に乗せて混ざっても綺麗に
-   ムラのない面ができる力（パープルレーキPV23・オリエンタルブルー
-   PB15:3等の透明で着色力の強い有機顔料・白なしは高く、
-   白入り・淡い色は低い）。
+   カドミウム・酸化鉄・黒・PW6は高く、透明色とネイプルス
+   イエローは低い）。
+   着色力＝少量でも色が強く出て、混ざっても自分の色で押し切る力。
+   乾いてないネイプルスイエローの下地では、プルシャンブルー
+   PB27は面が深く均一に閉まり、ウルトラマリンPB29は透けて
+   ムラになった（本人の写真）。目安は顔料辞書の着色力の傾向
+   （強／中／弱）で再計算し、群青系（PB29/PV15/PR259）は
+   辞書の中／弱より実感に合わせて低く置く。
+   内部キー blend / blendUser は既存の本人星と絞り込み状態を
+   そのまま引き継ぐため変えない。表示名だけ着色力にする。
    本人の星の引き継ぎ：均一さの本人星（evenUser）は両軸へ同じ値で
    引き継ぎ、旧・隠蔽力の本人星（hidingUser、5段階）は隠蔽力へ
    4-5→3、3→2、1-2→1 で引き継ぐ。付け直した軸は coverUser /
@@ -32089,28 +32097,37 @@ function gazaiCoverEstOf(p){
   if(q.pale && q.weak) return 1;
   return q.toks.length? 2: null;
 }
-function gazaiBlendEstOf(p){
+function gazaiTintEstOf(p){
   if(!p) return null;
   const q = gazaiAxisParts(p);
   if(!q.trans && !q.toks.length) return null;
-  if(q.whiteOnly) return q.strongWhite? 1: (q.zincWhite? 2: 1);
-  if(q.strongWhite) return (q.cleanSome && !q.pale && !q.earthy)? 2: 1;
-  if(q.zincWhite) return (q.pale && q.weakAll)? 1: 2;
-  if(q.cleanStrong && q.trans !== '不透明') return 3;
-  if(q.trans === '透明'){
-    if(q.entries.length && q.entries.every(e => e && e[4] === '弱')) return 1;
-    return 2;
+  if(q.whiteOnly){
+    if(q.toks.length === 1 && q.toks[0] === 'PW6') return 3;
+    if(q.toks.some(t => t === 'PW6' || t === 'PW1' || t === 'PW7' || t === 'PW37')) return 2;
+    return 1;
   }
-  if(q.trans === '半透明') return (q.pale && q.weak)? 1: 2;
-  if(q.trans === '不透明'){
-    if(q.pale || q.weak) return 1;
-    return 2;
+  const strengths = q.entries.map((e, i) => /^PW/.test(q.toks[i])? null: (e? e[4]: null));
+  const hasStrong = strengths.indexOf('強') >= 0;
+  const hasMedium = strengths.indexOf('中') >= 0;
+  const hasWeak = strengths.indexOf('弱') >= 0;
+  const known = strengths.filter(Boolean);
+  /* 群青系は辞書では中／弱だが、実感では下に負けて透ける側。
+     他に強い顔料が混ざる色まで一律に下げない。 */
+  const ultraOnly = q.toks.length > 0 && q.toks.every(t =>
+    t === 'PB29' || t === 'PV15' || t === 'PR259' || /^PW/.test(t));
+  if(ultraOnly && !hasStrong) return 1;
+  if(hasStrong){
+    /* 白と弱い顔料で薄まった色（ネイプルスイエロー等）は、
+       強い顔料が少し入っていても押し切る力は弱い側。 */
+    if(q.hasWhite && hasWeak && q.pale) return 1;
+    return q.hasWhite? 2: 3;
   }
-  if(q.cleanStrong) return 3;
-  if(q.pale && q.weak) return 1;
-  return q.toks.length? 2: null;
+  if(known.length && known.every(v => v === '弱')) return 1;
+  if(hasMedium) return (q.pale || q.hasWhite)? 1: 2;
+  if(hasWeak) return 1;
+  return null;
 }
-function gazaiAxisEstOf(p, axis){ return axis === 'cover'? gazaiCoverEstOf(p): gazaiBlendEstOf(p); }
+function gazaiAxisEstOf(p, axis){ return axis === 'cover'? gazaiCoverEstOf(p): gazaiTintEstOf(p); }
 function gazaiAxisOf(p, axis){
   const u = gazaiAxisUserOf(p, axis);
   if(u != null) return u;
@@ -32375,7 +32392,7 @@ function paintToggleFav(id){
 }
 /* 本人が実際に試して星を付ける（本人 2026-12-30「おしたらいい星
    選べるように。あのpopcornみたいに」）。v5.82.478で隠蔽力と
-   濁りにくさの2軸・各3段階。同じ星をもう一度押すと消える。
+   着色力の2軸・各3段階。同じ星をもう一度押すと消える。
    付けた星は paints レコード（coverUser / blendUser）に保存・同期され、
    目安より優先表示。外した軸は 0 にして引き継ぎ値を復活させない。
    持ってない色は状態レコードを作る。 */
@@ -32411,7 +32428,7 @@ function paintSetAxis(id, axis, v){
       b.setAttribute('aria-pressed', String(user2 === i + 1));
     });
     const def = document.querySelector('#paintsheet .pinvaxisdef[data-axis="' + axis + '"]');
-    if(def) def.textContent = user2 != null? '': '目安';
+    if(def) def.textContent = user2 != null? '': (shown2 == null? '未確認': '目安');
     return;
   }
   renderPaints();
@@ -32639,8 +32656,8 @@ function paintFiltered(){
   if(PAINTUI.owns.length) list = list.filter(p => PAINTUI.owns.indexOf(p.owned? 'owned': 'not') >= 0);
   if(PAINTUI.hues.length) list = list.filter(p => PAINTUI.hues.indexOf(gazaiHueOf(p)) >= 0);
   if(PAINTUI.transs.length) list = list.filter(p => PAINTUI.transs.indexOf(gazaiTransOf(p)) >= 0);
-  if(PAINTUI.covers.length) list = list.filter(p => PAINTUI.covers.indexOf(gazaiAxisOf(p, 'cover')) >= 0);
-  if(PAINTUI.blends.length) list = list.filter(p => PAINTUI.blends.indexOf(gazaiAxisOf(p, 'blend')) >= 0);
+  if(PAINTUI.covers.length && PAINTUI.covers.length < 3) list = list.filter(p => PAINTUI.covers.indexOf(gazaiAxisOf(p, 'cover')) >= 0);
+  if(PAINTUI.blends.length && PAINTUI.blends.length < 3) list = list.filter(p => PAINTUI.blends.indexOf(gazaiAxisOf(p, 'blend')) >= 0);
   let qScore = null;
   if(q){
     qScore = new Map();
@@ -32739,7 +32756,7 @@ function gazaiPricesHTML(p){
    顔料記号をタップすると辞書シートが開く。データは
    [日本語名, 英語名, 有機/無機/天然, 透明性の傾向, 着色力, 一言]。
    性質は顔料一般の傾向で、ブランドの練り・油・粒子で変わる。 */
-const PIGMENT_DICT = {"NBk6":["ビチューメン（ギルソナイト）","Bitumen (Gilsonite)","天然","透明","弱","天然アスファルト系。深い茶黒で透明だが、乾きと耐久性に難があるとされる。"],"NR9":["ローズマダー（天然茜レーキ）","Rose Madder (natural)","天然","透明","弱","天然茜のレーキ。透明で繊細だが着色力は弱く、耐光性も弱い。"],"PB15":["フタロシアニンブルー（結晶形未指定）","Phthalocyanine Blue","有機","透明","強",""],"PB15:1":["フタロシアニンブルー（赤み）","Phthalo Blue Red Shade","有機","透明","強","α型。緑みの:3より赤みのある青。"],"PB15:3":["フタロシアニンブルー（緑み）","Phthalo Blue Green Shade","有機","透明","強","β型。緑みのある青。クサカベ オリエンタルブルーの顔料。"],"PB15:4":["フタロシアニンブルー（緑み・凝集防止型）","Phthalo Blue Green Shade","有機","透明","強","β型の凝集しにくい型。"],"PB15:6":["フタロシアニンブルー（最も赤み）","Phthalo Blue Epsilon","有機","透明","強","ε型。フタロ系で最も赤みが強い。"],"PB16":["フタロシアニンターコイズ（金属なし）","Phthalo Turquoise","有機","透明","強",""],"PB27":["プルシャンブルー（紺青）","Prussian Blue","無機","半透明","強","鉄とシアンの化合物。暗く深い青で着色力が強い。"],"PB28":["コバルトブルー","Cobalt Blue","無機","半透明","中","コバルトとアルミの酸化物。粒感のある鉱物的な青。"],"PB29":["ウルトラマリン（群青）","Ultramarine Blue","無機","半透明","中","硫黄を含む珪酸塩。赤みの青で、混色ではやや沈む。"],"PB35":["セルリアンブルー","Cerulean Blue","無機","半透明","弱","コバルトと錫の酸化物。淡い空色で着色力は弱い。"],"PB36":["セルリアンブルー（クロム系）","Cerulean Blue Chromium","無機","半透明","弱","コバルトとクロムの酸化物。緑みのセルリアン。"],"PB60":["インダントロンブルー","Indanthrone Blue","有機","透明","強","深い紺。透明で着色力が強い。"],"PB74":["コバルトブルーディープ（亜鉛珪酸塩）","Cobalt Blue Deep","無機","半透明","中",""],"PBk11":["マルスブラック（合成酸化鉄）","Mars Black","無機","不透明","中","酸化鉄の黒。不透明で面を閉めやすい。"],"PBk31":["ペリレンブラック（ペリレングリーン）","Perylene Black","有機","透明","中","濃い緑黒。透明で深みが出る。"],"PBk6":["ランプブラック（カーボンブラック）","Lamp Black","無機","半透明","強","煤の黒。着色力が強く、混色を強く暗くする。"],"PBk7":["カーボンブラック","Carbon Black","無機","半透明","強","着色力が非常に強く、少量で全体が暗くなる。"],"PBk9":["アイボリーブラック（骨炭）","Ivory Black (Bone Black)","無機","半透明","中","骨を焼いた炭。温かみのある黒。"],"PBr11":["マグネシウムフェライト","Magnesium Ferrite","無機","半透明","中","鉄系の茶。透明酸化鉄に近い使い方。"],"PBr24":["クロムチタンイエロー（ネイプルスイエロー系）","Chrome Titanate Yellow","無機","不透明","弱","淡い黄土色。不透明表記でも隠蔽力と着色力は弱め。"],"PBr25":["ベンズイミダゾロンブラウン","Benzimidazolone Brown","有機","透明","中","透明な茶。パープルレーキにも入っている。"],"PBr7":["天然酸化鉄（シェンナ・アンバー系）","Natural Iron Oxide","天然","半透明","中","土の顔料。くすんだ茶で、混色では沈みやすい。"],"PBr9":["銅フェロシアン化物系の茶","Copper Ferrocyanide Brown","無機","半透明","中",""],"PG17":["オキサイドグリーン（酸化クロム）","Chromium Oxide Green","無機","不透明","中","不透明で隠蔽力が高く、面を覆って閉める側。"],"PG18":["ビリジャン（含水酸化クロム）","Viridian","無機","透明","中","透明な緑。粒が粗めで深みが出る。"],"PG19":["コバルトグリーン（淡色）","Cobalt Green Pale","無機","半透明","弱","コバルトと亜鉛の酸化物。淡く着色力は弱い。"],"PG23":["グリーンアース（テールベルト）","Green Earth","天然","半透明","弱","天然の緑土。弱くくすんだ緑。"],"PG26":["フタロシアニングリーン系","Phthalocyanine Green","有機","透明","強","フタロ系の緑。透明で着色力が強い。"],"PG36":["フタロシアニングリーン（黄み）","Phthalo Green Yellow Shade","有機","透明","強",""],"PG50":["コバルトターコイズ（コバルトチタン酸塩）","Cobalt Titanate Green","無機","半透明","中","明るい青緑のコバルト系。"],"PG7":["フタロシアニングリーン（青み）","Phthalo Green Blue Shade","有機","透明","強","着色力が非常に強い。"],"PG8":["ニトロソグリーン","Nitroso Green","有機","半透明","中","鉄錯体の緑。フッカーズグリーン等に使われる。"],"PO16":["ジアニシジンオレンジ","Dianisidine Orange","有機","半透明","強",""],"PO20":["カドミウムオレンジ","Cadmium Orange","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PO34":["ジアリライドオレンジ","Diarylide Orange","有機","半透明","強",""],"PO36":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange","有機","半透明","強",""],"PO43":["ペリノンオレンジ","Perinone Orange","有機","透明","強","透明で深い橙。"],"PO62":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange H5G","有機","半透明","強",""],"PO73":["ピロールオレンジ","Pyrrole Orange","有機","半透明","強",""],"PR102":["天然酸化鉄赤","Natural Red Iron Oxide","無機","未確認","中","土系の赤。不透明寄りとされる。"],"PY37":["カドミウムイエロー（レモン寄り）","Cadmium Yellow","無機","未確認","強","カドミウム系の黄。不透明で隠蔽で閉める側とされる。"],"PR101":["合成酸化鉄レッド（ベネチアンレッド等）","Synthetic Iron Oxide Red","無機","不透明","中","不透明で隠蔽力が高い。透明型もある。"],"PR106":["バーミリオン（硫化水銀）","Vermilion","無機","不透明","強","本物の朱。不透明で発色が強い。"],"PR108":["カドミウムレッド","Cadmium Red","無機","不透明","強","カドミウム系。不透明で面を閉めやすい。"],"PR122":["キナクリドンマゼンタ","Quinacridone Magenta","有機","透明","強","透明で冴えた赤紫。"],"PR144":["ジアゾ縮合レッド","Disazo Condensation Red","有機","半透明","強",""],"PR146":["ナフトールレッド","Naphthol Red","有機","半透明","強",""],"PR149":["ペリレンレッド","Perylene Red","有機","半透明","中","深い赤。"],"PR170":["ナフトールレッド","Naphthol Red AS","有機","半透明","強",""],"PR177":["アンスラキノンレッド","Anthraquinone Red","有機","透明","中","アリザリン系の代替に使われる深い赤。"],"PR179":["ペリレンマルーン","Perylene Maroon","有機","透明","中","暗い赤茶。透明で深みが出る。"],"PR185":["ナフトールレッド系","Naphthol Red","有機","半透明","強",""],"PR187":["ナフトールレッド系","Naphthol Red AS","有機","半透明","強",""],"PR188":["ナフトールスカーレット","Naphthol Scarlet","有機","半透明","強",""],"PR202":["キナクリドンマゼンタ（青み）","Quinacridone Magenta","有機","透明","強",""],"PR206":["キナクリドンマルーン","Quinacridone Maroon","有機","透明","中","焼けたような深い赤。"],"PR207":["キナクリドンスカーレット","Quinacridone Scarlet","有機","透明","強",""],"PR209":["キナクリドンレッド","Quinacridone Red","有機","透明","強",""],"PR242":["ジアゾ縮合スカーレット","Disazo Condensation Scarlet","有機","半透明","強",""],"PR254":["ピロールレッド","Pyrrole Red","有機","半透明","強","鮮やかな赤。"],"PR255":["ピロールスカーレット","Pyrrole Scarlet","有機","半透明","強",""],"PR259":["ウルトラマリンピンク","Ultramarine Pink","無機","半透明","弱","群青系の淡い桃。着色力は弱い。"],"PR48:1":["パーマネントレッド2B（バリウム塩）","Permanent Red 2B","有機","半透明","強",""],"PR48:3":["パーマネントレッド2B（マンガン塩）","Permanent Red 2B","有機","半透明","強",""],"PR83":["アリザリンクリムゾン","Alizarin Crimson","有機","透明","中","透明で深い赤。耐光性は弱めとされる。"],"PV14":["コバルトバイオレット","Cobalt Violet","無機","半透明","弱","コバルト燐酸塩。淡く着色力は弱い。"],"PV15":["ウルトラマリンバイオレット","Ultramarine Violet","無機","半透明","弱","群青系の紫。着色力は弱い。"],"PV16":["マンガンバイオレット","Manganese Violet","無機","半透明","中",""],"PV19":["キナクリドンバイオレット／ローズ","Quinacridone Violet","有機","透明","強","透明で冴えた赤紫。"],"PV23":["ジオキサジンバイオレット","Dioxazine Violet","有機","透明","強","透明で着色力が非常に強い。パープルレーキの主顔料。"],"PV47":["コバルトバイオレット（リチウム塩）","Cobalt Violet","無機","半透明","弱",""],"PW1":["鉛白（シルバーホワイト）","Lead White","無機","半透明","中","鉛の白。柔らかく温かい白で、隠蔽力は中程度。"],"PW18":["炭酸カルシウム（チョーク）","Calcium Carbonate","無機","半透明","弱","体質顔料。白くする力は弱く、量増し・質感調整用。"],"PW20":["マイカ（雲母）","Mica","無機","透明","弱","体質顔料。透明で、質感と伸びの調整用。"],"PW21":["硫酸バリウム","Barium Sulfate","無機","半透明","弱","体質顔料。白くする力は弱い。"],"PW4":["ジンクホワイト（酸化亜鉛）","Zinc White","無機","半透明","弱","冷たい白。隠蔽力は弱く、混色を青白くしやすい。"],"PW6":["チタニウムホワイト（二酸化チタン）","Titanium White","無機","不透明","強","最も隠蔽力の強い白。混ざると粉っぽく灰色に寄りやすい。"],"PW7":["硫化亜鉛ホワイト","Zinc Sulfide White","無機","不透明","中",""],"PY1":["ハンザイエローG","Hansa Yellow G","有機","半透明","強",""],"PY100":["タートラジンレーキ系イエロー","Tartrazine Lake","有機","透明","中",""],"PY110":["イソインドリノンイエロー","Isoindolinone Yellow","有機","半透明","強","深い黄。"],"PY119":["亜鉛鉄イエロー","Zinc Iron Yellow","無機","半透明","中","鉄系のくすんだ黄。"],"PY128":["アゾ縮合イエロー","Azo Condensation Yellow","有機","透明","強",""],"PY138":["キノフタロンイエロー","Quinophthalone Yellow","有機","半透明","強",""],"PY139":["イソインドリンイエロー","Isoindoline Yellow","有機","半透明","強",""],"PY14":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY150":["ニッケルアゾイエロー","Nickel Azo Yellow","有機","透明","強","透明で深い黄。緑金色の元にもなる。"],"PY154":["ベンズイミダゾロンイエロー","Benzimidazolone Yellow","有機","半透明","強",""],"PY155":["ジアゾイエロー","Disazo Yellow","有機","半透明","強",""],"PY17":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY175":["ベンズイミダゾロンイエローライト","Benzimidazolone Yellow Light","有機","半透明","強","レモン色の黄。"],"PY184":["ビスマスバナデートイエロー","Bismuth Vanadate Yellow","無機","不透明","強","不透明で鮮やかな黄。カドミウムの代替。"],"PY3":["ハンザイエローライト","Hansa Yellow Light","有機","半透明","強",""],"PY35":["カドミウムイエロー","Cadmium Yellow","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PY40":["オーレオリン（コバルトイエロー）","Aureolin","無機","透明","中","透明な黄。耐久性に難があるとされる。"],"PY42":["合成酸化鉄イエロー（マーズイエロー）","Synthetic Iron Oxide Yellow","無機","半透明","中","鉄系の黄土色。透明型もある。"],"PY43":["天然イエローオーカー","Natural Yellow Ochre","天然","半透明","中","土の黄。くすんでいて混色では沈みやすい。"],"PY53":["ニッケルチタンイエロー","Nickel Titanate Yellow","無機","不透明","弱","淡いレモン色。不透明表記でも隠蔽力と着色力は弱め。"],"PY65":["ハンザイエローディープ","Hansa Yellow Deep","有機","半透明","強",""],"PY83":["ジアリライドイエローディープ","Diarylide Yellow Deep","有機","半透明","強",""],"PY97":["ハンザイエロー（アリライド）","Hansa Yellow","有機","半透明","強",""]};
+const PIGMENT_DICT = {"NBk6":["ビチューメン（ギルソナイト）","Bitumen (Gilsonite)","天然","透明","弱","天然アスファルト系。深い茶黒で透明だが、乾きと耐久性に難があるとされる。"],"NR9":["ローズマダー（天然茜レーキ）","Rose Madder (natural)","天然","透明","弱","天然茜のレーキ。透明で繊細だが着色力は弱く、耐光性も弱い。"],"PB15":["フタロシアニンブルー（結晶形未指定）","Phthalocyanine Blue","有機","透明","強",""],"PB15:1":["フタロシアニンブルー（赤み）","Phthalo Blue Red Shade","有機","透明","強","α型。緑みの:3より赤みのある青。"],"PB15:3":["フタロシアニンブルー（緑み）","Phthalo Blue Green Shade","有機","透明","強","β型。緑みのある青。クサカベ オリエンタルブルーの顔料。"],"PB15:4":["フタロシアニンブルー（緑み・凝集防止型）","Phthalo Blue Green Shade","有機","透明","強","β型の凝集しにくい型。"],"PB15:6":["フタロシアニンブルー（最も赤み）","Phthalo Blue Epsilon","有機","透明","強","ε型。フタロ系で最も赤みが強い。"],"PB16":["フタロシアニンターコイズ（金属なし）","Phthalo Turquoise","有機","透明","強",""],"PB27":["プルシャンブルー（紺青）","Prussian Blue","無機","半透明","強","鉄とシアンの化合物。暗く深い青で着色力が強い。"],"PB28":["コバルトブルー","Cobalt Blue","無機","半透明","中","コバルトとアルミの酸化物。粒感のある鉱物的な青。"],"PB29":["ウルトラマリン（群青）","Ultramarine Blue","無機","半透明","中","硫黄を含む珪酸塩。赤みの青で、混色では沈むため着色力の目安は低め。"],"PB35":["セルリアンブルー","Cerulean Blue","無機","半透明","弱","コバルトと錫の酸化物。淡い空色で着色力は弱い。"],"PB36":["セルリアンブルー（クロム系）","Cerulean Blue Chromium","無機","半透明","弱","コバルトとクロムの酸化物。緑みのセルリアン。"],"PB60":["インダントロンブルー","Indanthrone Blue","有機","透明","強","深い紺。透明で着色力が強い。"],"PB74":["コバルトブルーディープ（亜鉛珪酸塩）","Cobalt Blue Deep","無機","半透明","中",""],"PBk11":["マルスブラック（合成酸化鉄）","Mars Black","無機","不透明","中","酸化鉄の黒。不透明で面を閉めやすい。"],"PBk31":["ペリレンブラック（ペリレングリーン）","Perylene Black","有機","透明","中","濃い緑黒。透明で深みが出る。"],"PBk6":["ランプブラック（カーボンブラック）","Lamp Black","無機","半透明","強","煤の黒。着色力が強く、混色を強く暗くする。"],"PBk7":["カーボンブラック","Carbon Black","無機","半透明","強","着色力が非常に強く、少量で全体が暗くなる。"],"PBk9":["アイボリーブラック（骨炭）","Ivory Black (Bone Black)","無機","半透明","中","骨を焼いた炭。温かみのある黒。"],"PBr11":["マグネシウムフェライト","Magnesium Ferrite","無機","半透明","中","鉄系の茶。透明酸化鉄に近い使い方。"],"PBr24":["クロムチタンイエロー（ネイプルスイエロー系）","Chrome Titanate Yellow","無機","不透明","弱","淡い黄土色。不透明表記でも隠蔽力と着色力は弱め。"],"PBr25":["ベンズイミダゾロンブラウン","Benzimidazolone Brown","有機","透明","中","透明な茶。パープルレーキにも入っている。"],"PBr7":["天然酸化鉄（シェンナ・アンバー系）","Natural Iron Oxide","天然","半透明","中","土の顔料。くすんだ茶で、混色では沈みやすい。"],"PBr9":["銅フェロシアン化物系の茶","Copper Ferrocyanide Brown","無機","半透明","中",""],"PG17":["オキサイドグリーン（酸化クロム）","Chromium Oxide Green","無機","不透明","中","不透明で隠蔽力が高く、面を覆って閉める側。"],"PG18":["ビリジャン（含水酸化クロム）","Viridian","無機","透明","中","透明な緑。粒が粗めで深みが出る。"],"PG19":["コバルトグリーン（淡色）","Cobalt Green Pale","無機","半透明","弱","コバルトと亜鉛の酸化物。淡く着色力は弱い。"],"PG23":["グリーンアース（テールベルト）","Green Earth","天然","半透明","弱","天然の緑土。弱くくすんだ緑。"],"PG26":["フタロシアニングリーン系","Phthalocyanine Green","有機","透明","強","フタロ系の緑。透明で着色力が強い。"],"PG36":["フタロシアニングリーン（黄み）","Phthalo Green Yellow Shade","有機","透明","強",""],"PG50":["コバルトターコイズ（コバルトチタン酸塩）","Cobalt Titanate Green","無機","半透明","中","明るい青緑のコバルト系。"],"PG7":["フタロシアニングリーン（青み）","Phthalo Green Blue Shade","有機","透明","強","着色力が非常に強い。"],"PG8":["ニトロソグリーン","Nitroso Green","有機","半透明","中","鉄錯体の緑。フッカーズグリーン等に使われる。"],"PO16":["ジアニシジンオレンジ","Dianisidine Orange","有機","半透明","強",""],"PO20":["カドミウムオレンジ","Cadmium Orange","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PO34":["ジアリライドオレンジ","Diarylide Orange","有機","半透明","強",""],"PO36":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange","有機","半透明","強",""],"PO43":["ペリノンオレンジ","Perinone Orange","有機","透明","強","透明で深い橙。"],"PO62":["ベンズイミダゾロンオレンジ","Benzimidazolone Orange H5G","有機","半透明","強",""],"PO73":["ピロールオレンジ","Pyrrole Orange","有機","半透明","強",""],"PR102":["天然酸化鉄赤","Natural Red Iron Oxide","無機","未確認","中","土系の赤。不透明寄りとされる。"],"PY37":["カドミウムイエロー（レモン寄り）","Cadmium Yellow","無機","未確認","強","カドミウム系の黄。不透明で隠蔽で閉める側とされる。"],"PR101":["合成酸化鉄レッド（ベネチアンレッド等）","Synthetic Iron Oxide Red","無機","不透明","中","不透明で隠蔽力が高い。透明型もある。"],"PR106":["バーミリオン（硫化水銀）","Vermilion","無機","不透明","強","本物の朱。不透明で発色が強い。"],"PR108":["カドミウムレッド","Cadmium Red","無機","不透明","強","カドミウム系。不透明で面を閉めやすい。"],"PR122":["キナクリドンマゼンタ","Quinacridone Magenta","有機","透明","強","透明で冴えた赤紫。"],"PR144":["ジアゾ縮合レッド","Disazo Condensation Red","有機","半透明","強",""],"PR146":["ナフトールレッド","Naphthol Red","有機","半透明","強",""],"PR149":["ペリレンレッド","Perylene Red","有機","半透明","中","深い赤。"],"PR170":["ナフトールレッド","Naphthol Red AS","有機","半透明","強",""],"PR177":["アンスラキノンレッド","Anthraquinone Red","有機","透明","中","アリザリン系の代替に使われる深い赤。"],"PR179":["ペリレンマルーン","Perylene Maroon","有機","透明","中","暗い赤茶。透明で深みが出る。"],"PR185":["ナフトールレッド系","Naphthol Red","有機","半透明","強",""],"PR187":["ナフトールレッド系","Naphthol Red AS","有機","半透明","強",""],"PR188":["ナフトールスカーレット","Naphthol Scarlet","有機","半透明","強",""],"PR202":["キナクリドンマゼンタ（青み）","Quinacridone Magenta","有機","透明","強",""],"PR206":["キナクリドンマルーン","Quinacridone Maroon","有機","透明","中","焼けたような深い赤。"],"PR207":["キナクリドンスカーレット","Quinacridone Scarlet","有機","透明","強",""],"PR209":["キナクリドンレッド","Quinacridone Red","有機","透明","強",""],"PR242":["ジアゾ縮合スカーレット","Disazo Condensation Scarlet","有機","半透明","強",""],"PR254":["ピロールレッド","Pyrrole Red","有機","半透明","強","鮮やかな赤。"],"PR255":["ピロールスカーレット","Pyrrole Scarlet","有機","半透明","強",""],"PR259":["ウルトラマリンピンク","Ultramarine Pink","無機","半透明","弱","群青系の淡い桃。着色力は弱い。"],"PR48:1":["パーマネントレッド2B（バリウム塩）","Permanent Red 2B","有機","半透明","強",""],"PR48:3":["パーマネントレッド2B（マンガン塩）","Permanent Red 2B","有機","半透明","強",""],"PR83":["アリザリンクリムゾン","Alizarin Crimson","有機","透明","中","透明で深い赤。耐光性は弱めとされる。"],"PV14":["コバルトバイオレット","Cobalt Violet","無機","半透明","弱","コバルト燐酸塩。淡く着色力は弱い。"],"PV15":["ウルトラマリンバイオレット","Ultramarine Violet","無機","半透明","弱","群青系の紫。着色力は弱い。"],"PV16":["マンガンバイオレット","Manganese Violet","無機","半透明","中",""],"PV19":["キナクリドンバイオレット／ローズ","Quinacridone Violet","有機","透明","強","透明で冴えた赤紫。"],"PV23":["ジオキサジンバイオレット","Dioxazine Violet","有機","透明","強","透明で着色力が非常に強い。パープルレーキの主顔料。"],"PV47":["コバルトバイオレット（リチウム塩）","Cobalt Violet","無機","半透明","弱",""],"PW1":["鉛白（シルバーホワイト）","Lead White","無機","半透明","中","鉛の白。柔らかく温かい白で、隠蔽力は中程度。"],"PW18":["炭酸カルシウム（チョーク）","Calcium Carbonate","無機","半透明","弱","体質顔料。白くする力は弱く、量増し・質感調整用。"],"PW20":["マイカ（雲母）","Mica","無機","透明","弱","体質顔料。透明で、質感と伸びの調整用。"],"PW21":["硫酸バリウム","Barium Sulfate","無機","半透明","弱","体質顔料。白くする力は弱い。"],"PW4":["ジンクホワイト（酸化亜鉛）","Zinc White","無機","半透明","弱","冷たい白。隠蔽力は弱く、混色を青白くしやすい。"],"PW6":["チタニウムホワイト（二酸化チタン）","Titanium White","無機","不透明","強","最も隠蔽力の強い白。混ざると粉っぽく灰色に寄りやすい。"],"PW7":["硫化亜鉛ホワイト","Zinc Sulfide White","無機","不透明","中",""],"PY1":["ハンザイエローG","Hansa Yellow G","有機","半透明","強",""],"PY100":["タートラジンレーキ系イエロー","Tartrazine Lake","有機","透明","中",""],"PY110":["イソインドリノンイエロー","Isoindolinone Yellow","有機","半透明","強","深い黄。"],"PY119":["亜鉛鉄イエロー","Zinc Iron Yellow","無機","半透明","中","鉄系のくすんだ黄。"],"PY128":["アゾ縮合イエロー","Azo Condensation Yellow","有機","透明","強",""],"PY138":["キノフタロンイエロー","Quinophthalone Yellow","有機","半透明","強",""],"PY139":["イソインドリンイエロー","Isoindoline Yellow","有機","半透明","強",""],"PY14":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY150":["ニッケルアゾイエロー","Nickel Azo Yellow","有機","透明","強","透明で深い黄。緑金色の元にもなる。"],"PY154":["ベンズイミダゾロンイエロー","Benzimidazolone Yellow","有機","半透明","強",""],"PY155":["ジアゾイエロー","Disazo Yellow","有機","半透明","強",""],"PY17":["ジアリライドイエロー","Diarylide Yellow","有機","半透明","強",""],"PY175":["ベンズイミダゾロンイエローライト","Benzimidazolone Yellow Light","有機","半透明","強","レモン色の黄。"],"PY184":["ビスマスバナデートイエロー","Bismuth Vanadate Yellow","無機","不透明","強","不透明で鮮やかな黄。カドミウムの代替。"],"PY3":["ハンザイエローライト","Hansa Yellow Light","有機","半透明","強",""],"PY35":["カドミウムイエロー","Cadmium Yellow","無機","不透明","強","カドミウム系。不透明で発色が強い。"],"PY40":["オーレオリン（コバルトイエロー）","Aureolin","無機","透明","中","透明な黄。耐久性に難があるとされる。"],"PY42":["合成酸化鉄イエロー（マーズイエロー）","Synthetic Iron Oxide Yellow","無機","半透明","中","鉄系の黄土色。透明型もある。"],"PY43":["天然イエローオーカー","Natural Yellow Ochre","天然","半透明","中","土の黄。くすんでいて混色では沈みやすい。"],"PY53":["ニッケルチタンイエロー","Nickel Titanate Yellow","無機","不透明","弱","淡いレモン色。不透明表記でも隠蔽力と着色力は弱め。"],"PY65":["ハンザイエローディープ","Hansa Yellow Deep","有機","半透明","強",""],"PY83":["ジアリライドイエローディープ","Diarylide Yellow Deep","有機","半透明","強",""],"PY97":["ハンザイエロー（アリライド）","Hansa Yellow","有機","半透明","強",""]};
 const PIG_FAMILY = {W:'白',Y:'黄',O:'橙',R:'赤',V:'紫',B:'青',G:'緑',Br:'茶',Bk:'黒',M:'金属'};
 function pigTokens(str){
   return String(str || '').toUpperCase().match(/P(?:BR|BK|[A-Z])[0-9]+(?::[0-9]+)?|N(?:BK|R)[0-9]+/g) || [];
@@ -32766,14 +32783,12 @@ function pigReadingHTML(p, toks){
   const parts = [];
   parts.push(toks.length === 1? '<b>単一顔料</b>': '顔料<b>' + toks.length + '種</b>');
   parts.push(whites.length? '<b>白入り</b>（' + whites.map(pigNorm).join('・') + '）': '<b>白なし</b>');
-  const strong = toks.filter(t => { const e = pigEntry(t); return e && e[3] === '透明' && e[4] === '強'; });
-  const weakPale = toks.filter(t => { const e = pigEntry(t); return e && e[4] === '弱'; });
+  const tintEst = (typeof gazaiTintEstOf === 'function')
+    ? gazaiTintEstOf(Object.assign({}, p, { pigment: toks.join(',') })) : null;
   let guess = '';
-  if(whites.length && weakPale.length) guess = '濁りやすい。';
-  else if(whites.length) guess = '灰色に寄りやすい。';
-  else if(strong.length === toks.length) guess = '濁りにくい。';
-  else if(strong.length) guess = '濁りにくい側。';
-  else if(toks.length >= 3) guess = '濁りやすい側。';
+  if(tintEst === 3) guess = '着色力が強い。';
+  else if(tintEst === 2) guess = '着色力は中くらい。';
+  else if(tintEst === 1) guess = '着色力は弱い側。';
   return '<div class="pigread">' + parts.join(' ・ ')
     + (guess? ' ・ <span style="white-space:nowrap">' + guess + '</span>': '') + '</div>';
 }
@@ -32816,7 +32831,7 @@ function paintOpenPigment(code, paintId){
   }
   const transLv = {'透明':3,'半透明':2,'不透明':1}[e[3]] || 0;
   const tintLv = {'弱':1,'中':2,'強':3}[e[4]] || 0;
-  const auto = e[5] || (e[2] + '顔料。' + e[3] + 'で着色力は' + e[4] + 'い傾向。'
+  const auto = e[5] || (e[2] + '顔料。' + e[3] + 'で着色力は' + (e[4] === '中'? '中程度': e[4] + 'い') + '傾向。'
     + (e[3] === '透明' && e[4] === '強'? '濡れた下色と馴染んで面を閉める側。'
       : e[3] === '不透明'? '下を覆って面を閉める側。'
       : e[4] === '弱'? '淡く弱いので、混色では沈みやすい側。': ''));
@@ -32963,11 +32978,12 @@ function paintOpenDetail(id, keepStack){
         + '" onclick="paintSetAxis(\'' + escA(p.id) + '\',\'' + axis + '\',' + n + ')">★</button>').join('')
       + '</span>';
     return '<div class="pinvprop"><small>' + label + '</small>' + stars
-      + '<span class="pinvpropdef pinvaxisdef" data-axis="' + axis + '">' + (user == null? '目安': '') + '</span></div>';
+      + '<span class="pinvpropdef pinvaxisdef" data-axis="' + axis + '">'
+      + (user != null? '': (shown == null? '未確認': '目安')) + '</span></div>';
   };
   const props = isPaint? '<div class="pinvprops">'
     + axisBox('cover', '隠蔽力')
-    + axisBox('blend', '濁りにくさ')
+    + axisBox('blend', '着色力')
     + '<div class="pinvprop"><small>耐光性</small><b>' + starRow(p.lightfast) + '</b></div>'
     + '<div class="pinvprop"><small>堅牢性</small><b>' + firmRow(p.firmness) + '</b></div>'
     + '<div class="pinvprop"><small>乾燥日数</small><b>' + (p.drying? esc(String(p.drying)) + '日': '未確認') + '</b></div>'
@@ -32978,7 +32994,7 @@ function paintOpenDetail(id, keepStack){
   const tube = p.tubeUrl? '<img class="pinvdtube" src="' + escA(p.tubeUrl) + '" alt="' + escA(p.name)
     + 'のパッケージ" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">': '';
   paintShowSheet('<div class="pinvdhead">' + gazaiSwatchHTML(p, 'pinvdsw') + tube
-    + '<div class="pinvdheadbody"><div class="pinvdname">' + esc(p.name)
+    + '<div class="pinvdheadbody"><div class="pinvdname"><span class="pinvdnametext">' + esc(p.name) + '</span>'
     + (isPaint && p.series? '<span class="pinvdseries">' + esc(String(p.series).replace(/[Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))) + '</span>': '')
     + '<button type="button" class="pinvdstar' + (p.fav? ' on': '') + '" aria-pressed="' + !!p.fav
     + '" aria-label="お気に入り" onclick="paintToggleFav(\'' + escA(p.id) + '\')">' + (p.fav? '★': '☆') + '</button></div>'
@@ -33102,8 +33118,8 @@ function renderPaints(){
     + '<div class="pinvfilters" role="group" aria-label="隠蔽力で選ぶ（複数選択）"><span class="pinvflab">隠蔽力</span>'
     + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.covers.indexOf(v) >= 0) + '" aria-label="隠蔽力 星' + v + '" class="' + (PAINTUI.covers.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleAxisFilter(\'cover\',' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiAxisOf(p, 'cover') === v).length + '</button>').join('')
     + '</div>'
-    + '<div class="pinvfilters" role="group" aria-label="濁りにくさで選ぶ（複数選択）"><span class="pinvflab">濁りにくさ</span>'
-    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.blends.indexOf(v) >= 0) + '" aria-label="濁りにくさ 星' + v + '" class="' + (PAINTUI.blends.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiAxisOf(p, 'blend') === v).length + '</button>').join('')
+    + '<div class="pinvfilters" role="group" aria-label="着色力で選ぶ（複数選択）"><span class="pinvflab">着色力</span>'
+    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.blends.indexOf(v) >= 0) + '" aria-label="着色力 星' + v + '" class="' + (PAINTUI.blends.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiAxisOf(p, 'blend') === v).length + '</button>').join('')
     + '</div>': '';
   const catRow = '<div class="pinvcats" id="pinvcats" role="tablist" aria-label="画材の種類">'
     + GAZAI_CATS.map(c => '<button role="tab" aria-selected="' + (PAINTUI.cat === c[0]) + '" class="' + (PAINTUI.cat === c[0]? 'on': '') + '" onclick="paintSetCat(\'' + c[0] + '\')">' + esc(c[1]) + ' ' + items.filter(p => gazaiCatOf(p) === c[0]).length + '</button>').join('')
@@ -40101,7 +40117,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.480'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.481'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
