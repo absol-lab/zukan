@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.482">
+<meta name="app-version" content="5.82.483">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4091,7 +4091,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvswgrad{display:block; flex:none; width:58px; height:58px; border-radius:8px}
 .pinvsw.tool{display:flex; flex:none; align-items:center; justify-content:center; width:58px; height:58px; border-radius:8px; font-size:12px; font-weight:700; color:var(--muted); background:var(--bg2,var(--card))}
 .pinvcardbody{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 auto}
-.pinvname{font-size:15.5px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.pinvname{line-break:strict; font-size:15.5px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .pinvnamerow{display:flex; align-items:flex-start; gap:5px; min-width:0}
 .pinvnamerow .pinvname{flex:1 1 auto; min-width:0}
 .pinvownicon{flex:none; width:15px; height:15px; margin-top:3px}
@@ -4108,8 +4108,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvbadge{padding:0 4px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); border:1px solid var(--line)}
 .pinvbadge.want{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
 .pinvbadge.low{color:#e08a5a; border-color:#e08a5a}
-.pinvmemo{margin-top:5px; font-size:13.5px; line-height:1.65; color:var(--muted)}
-.pinvbtns{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:7px}
+.pinvmemo{margin-top:4px; font-size:13px; line-height:1.5; color:var(--muted)}
+.pinvbtns{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:5px}
 .pinvcount{display:inline-flex; align-items:center; gap:6px; font-size:13.5px; color:var(--text)}
 .pinvcount button{width:34px; height:34px; border-radius:999px; border:1px solid var(--line); background:var(--bg2,var(--card)); color:var(--text); font-size:16px; -webkit-touch-callout:none; user-select:none}
 .pinvbtn{font-size:12.5px; padding:3px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:var(--bg2,var(--card)); -webkit-touch-callout:none; user-select:none}
@@ -4117,26 +4117,27 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 /* v5.82.446: 詳細は左上に正方形の色見本、その右に名前と情報、
    その下に性質（本人指定 2026-12-30）。余白は半分に詰めた。 */
 .pinvdhead{display:flex; gap:8px; align-items:flex-start}
-.pinvdsw{width:144px; height:144px; flex:none; aspect-ratio:1; object-fit:cover; border-radius:8px; display:block; margin:0}
-.pinvdhead .pinvswgrad{width:144px; height:144px; border-radius:8px}
-.pinvdhead .pinvsw.tool{width:144px; height:144px; border-radius:8px; font-size:15px}
+.pinvdsw{width:118px; height:118px; flex:none; aspect-ratio:1; object-fit:cover; border-radius:8px; display:block; margin:0}
+.pinvdhead .pinvswgrad{width:118px; height:118px; border-radius:8px}
+.pinvdhead .pinvsw.tool{width:118px; height:118px; border-radius:8px; font-size:15px}
 .pinvdheadbody{min-width:0; flex:1 1 auto; padding-top:2px}
 .pinvdname{margin-top:0; font-size:15px; font-weight:700; line-height:1.3; display:flex; align-items:flex-start; gap:6px}
-.pinvdnametext{flex:1 1 auto; min-width:0; overflow-wrap:anywhere}
+.pinvdnametext{flex:1 1 auto; min-width:0; overflow-wrap:break-word; line-break:strict}
+.pinvnowrap{white-space:nowrap}
 .pinvstar{flex:none; width:40px; height:44px; margin-left:auto; padding:0; border:none; background:transparent; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvstar.on{color:#e8b93c}
 .pinvownbadge{display:inline-block; padding:0 5px; border-radius:999px; border:1px solid var(--line); font-size:10.5px; font-weight:700; color:var(--muted); vertical-align:1px}
 .pinvownbadge.owned{color:var(--bg,#241610); background:var(--accent); border-color:var(--accent)}
 .pinvswwrap{display:block; flex:none; width:58px; height:58px; border-radius:8px; overflow:hidden}
 .pinvswwrap img{width:100%; height:100%; object-fit:cover; display:block}
-.pinvdhead .pinvswwrap{width:144px; height:144px}
-.pinvdtube{flex:none; width:54px; height:144px; object-fit:cover; object-position:center; border-radius:8px; background:#f5f1e8; display:block}
+.pinvdhead .pinvswwrap{width:118px; height:118px}
+.pinvdtube{flex:none; width:46px; height:118px; object-fit:cover; object-position:center; border-radius:8px; background:#f5f1e8; display:block}
 .pinvmore{display:block; width:100%; margin-top:6px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font-size:14px; font-weight:700; font-family:inherit; cursor:pointer}
 .pinvdseries{flex:0 0 auto; min-width:20px; text-align:center; font-size:12px; font-weight:700; color:var(--text); border:1.5px solid currentColor; padding:1px 4px; line-height:1.35; margin-top:1px}
 .pinvdstar{flex:0 0 auto; margin-left:auto; font-size:22px; line-height:1; padding:0 2px; border:none; background:transparent; color:var(--muted); cursor:pointer}
 .pinvdstar.on{color:#e8b93c}
 .pinvdmeta{margin-top:0; font-size:12px; color:var(--muted); line-height:1.3}
-.pinvprops{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:7px}
+.pinvprops{display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-top:5px}
 .pinvprop{border:1px solid var(--line); border-radius:8px; padding:1px 3px; background:var(--bg2,var(--card))}
 .pinvprices{margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--bg2,var(--card)); overflow:hidden}
 .pinvpricerow{display:flex; justify-content:space-between; gap:8px; padding:1px 3px; font-size:13.5px}
@@ -4188,9 +4189,9 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvprop small{display:block; font-size:11px; letter-spacing:.06em; color:var(--muted)}
 .pinvprop b{font-size:15px}
 .pinvhidestars{display:flex; gap:1px; align-items:center}
-.pinvhidestars button{flex:none; width:38px; height:32px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
+.pinvhidestars button{flex:none; width:36px; height:27px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvhidestars button.on{color:#e8b93c}
-.pinvpropdef{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:1px; min-height:16.5px}
+.pinvpropdef{display:block; font-size:11px; color:var(--muted); line-height:1.3; margin-top:0; min-height:14.5px}
 .pinvprop small.pinvevenlab{letter-spacing:0; line-height:1.45}
 .pinvhidestars .pinvhideclear{width:auto; height:32px; padding:0 4px; font-size:11px; font-weight:700; color:var(--muted)}
 .pinvremrow{display:flex; align-items:center; gap:10px; margin-top:14px}
@@ -4243,8 +4244,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .matheadrow .matownbtn .pinvownicon{width:14px; height:14px}
 .matownnum{font-size:10px; font-weight:700}
 .matheadrow .matheadbtns{margin-left:auto}
-.pintrivia{margin-top:10px; font-size:13.5px; line-height:1.65}
-.pintriviah{font-weight:700; color:var(--accent); margin-top:8px}
+.pintrivia{margin-top:6px; font-size:13px; line-height:1.5}
+.pintriviah{font-weight:700; color:var(--accent); margin-top:4px}
 .tlhead.hasright{flex-wrap:nowrap; gap:5px}
 .tlhead.hasright h2{flex:none}
 .tlhead.hasright .mattabbtn{padding:6px 8px; flex:none}
@@ -4256,6 +4257,8 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 #paintsheet{position:fixed; inset:0; z-index:215; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55)}
 #paintsheet .cmpdsheet{background:var(--card2,#33261b); color:var(--text,#e9dcc2); width:100%; max-width:560px; max-height:88dvh; overflow-y:auto; border-radius:18px 18px 0 0; padding:3px 8px max(28px, calc(14px + env(safe-area-inset-bottom,0px))); box-sizing:border-box; animation:cmpdUp .24s ease-out}
 #paintsheet .cmpdsheet.noanim{animation:none}
+/* 詳細ポップアップはスクロールなしで1画面に収める（本人 2026-12-31） */
+#paintsheet .cmpdsheet.pinvfit{overflow:hidden; max-height:calc(100dvh - 18px); padding-bottom:max(14px, calc(8px + env(safe-area-inset-bottom,0px)))}
 #paintsheet .cmpdhead{gap:10px}
 #paintsheet .cmpdgrab{position:sticky; top:0; z-index:3}
 #paintsheet .cmpdhead b{font-size:16px; letter-spacing:.04em}
@@ -32176,6 +32179,12 @@ function gazaiSwatchHTML(p, cls){
     const cached = (window.GAZAI_SWATCH_DATA || {})[p.code];
     return '<img class="' + cls + '" data-gazai-code="' + p.code + '"' + (cached? ' src="' + cached + '"': '') + ' alt="" decoding="async">';
   }
+  /* マツダ公式色見本101色も品番ごとのJSで遅延読み込み（2026-12-31） */
+  if(p.maker === 'マツダ' && p.swatchUrl && p.code){
+    const key = 'matsuda-' + p.code;
+    const cached = (window.GAZAI_SWATCH_DATA || {})[key];
+    return '<span class="pinvswwrap"><img class="' + cls + '" data-gazai-code="' + key + '"' + (cached? ' src="' + cached + '"': '') + ' alt="" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></span>';
+  }
   const hex = /^#[0-9a-fA-F]{6}$/.test(p.hex || '')? p.hex: '#888888';
   if(p.swatchUrl){
     return '<span class="pinvswwrap" style="background:' + hex + '"><img src="' + escA(p.swatchUrl)
@@ -32780,7 +32789,7 @@ function paintCardHTML(p){
   return '<div class="pinvcard" role="button" tabindex="0" onclick="paintOpenDetail(\'' + escA(p.id) + '\')" aria-label="' + escA(p.name) + 'の詳細">'
     + gazaiSwatchHTML(p, 'pinvswimg')
     + '<span class="pinvcardbody"><span class="pinvnamerow">' + (isPaint? paintOwnIconHTML(p): '')
-    + '<span class="pinvname">' + esc(p.name) + '</span></span>'
+    + '<span class="pinvname">' + gazaiNameHTML(p.name) + '</span></span>'
     + '<span class="pinvmeta">' + esc([meta, trans].filter(Boolean).join(' ・ ')) + '</span>'
     + '</span>'
     + '<button type="button" class="pinvstar' + (p.fav? ' on': '') + '" aria-pressed="' + !!p.fav
@@ -32798,6 +32807,11 @@ function paintListHTML(){
   if(GAZAI_CATALOG_STATE === 'loading')
     h += '<div class="pinvcatmore">他ブランドのカタログを読み込んでいます…</div>';
   return h;
+}
+/* 名前のカッコだけが次の行に孤立しないよう、（…）を一塊にする
+   （本人 2026-12-31「カッコだけ改行されててきもい」） */
+function gazaiNameHTML(name){
+  return esc(String(name || '')).replace(/[（(][^）)]*[）)]/g, m => '<span class="pinvnowrap">' + m + '</span>');
 }
 function paintMemoClean(p){
   /* 出典・照合の作業メモは表示しない（本人 2026-12-31）。
@@ -33079,7 +33093,7 @@ function paintOpenDetail(id, keepStack){
   const tube = p.tubeUrl? '<img class="pinvdtube" src="' + escA(p.tubeUrl) + '" alt="' + escA(p.name)
     + 'のパッケージ" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">': '';
   paintShowSheet('<div class="pinvdhead">' + gazaiSwatchHTML(p, 'pinvdsw') + tube
-    + '<div class="pinvdheadbody"><div class="pinvdname"><span class="pinvdnametext">' + esc(p.name) + '</span>'
+    + '<div class="pinvdheadbody"><div class="pinvdname"><span class="pinvdnametext">' + gazaiNameHTML(p.name) + '</span>'
     + (isPaint && p.series? '<span class="pinvdseries">' + esc(String(p.series).replace(/[Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))) + '</span>': '')
     + '<button type="button" class="pinvdstar' + (p.fav? ' on': '') + '" aria-pressed="' + !!p.fav
     + '" aria-label="お気に入り" onclick="paintToggleFav(\'' + escA(p.id) + '\')">' + (p.fav? '★': '☆') + '</button></div>'
@@ -33098,7 +33112,7 @@ function paintOpenDetail(id, keepStack){
     + '<button class="pinvbtn" onclick="paintToggleOwned(\'' + escA(p.id) + '\')">'
     + (p.owned? '持ってないにする': '持ってるにする') + '</button>'
     + (p.recordId && p.owned? '<button class="pinvbtn" onclick="paintOpenEdit(\'' + escA(p.recordId) + '\')">編集</button>': '')
-    + '</div>');
+    + '</div>', true);
 }
 
 /* v5.82.459: 価格表（本人 2026-12-30「それぞれのブランド、
@@ -33358,7 +33372,7 @@ function paintCloseSheet(){
   PAINTUI.sheetStack = [];
   if(wasWheel) renderPaints();
 }
-function paintShowSheet(html){
+function paintShowSheet(html, fit){
   const z = paintSheetEl();
   /* v5.82.465: 開いているシートの中身の差し替え（星タップ等）で
      cmpdUp アニメーションを再生しない・スクロール位置を戻さない。
@@ -33367,7 +33381,7 @@ function paintShowSheet(html){
   const wasOpen = z.style.display === 'flex';
   const prevSheet = z.querySelector('.cmpdsheet');
   const prevScroll = (wasOpen && prevSheet)? prevSheet.scrollTop: 0;
-  z.innerHTML = '<div class="cmpdsheet' + (wasOpen? ' noanim': '') + '" role="dialog"><div class="cmpdgrab"></div>' + html + '</div>';
+  z.innerHTML = '<div class="cmpdsheet' + (wasOpen? ' noanim': '') + (fit? ' pinvfit': '') + '" role="dialog"><div class="cmpdgrab"></div>' + html + '</div>';
   z.style.display = 'flex'; document.body.style.overflow = 'hidden';
   if(wasOpen && prevScroll){
     const sheet = z.querySelector('.cmpdsheet');
@@ -40204,7 +40218,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.482'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.483'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
