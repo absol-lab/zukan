@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.477">
+<meta name="app-version" content="5.82.478">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4187,9 +4187,9 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvprop small{display:block; font-size:11px; letter-spacing:.06em; color:var(--muted)}
 .pinvprop b{font-size:15px}
 .pinvhidestars{display:flex; gap:1px; align-items:center}
-.pinvhidestars button{flex:none; width:29px; height:32px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
+.pinvhidestars button{flex:none; width:38px; height:32px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvhidestars button.on{color:#e8b93c}
-.pinvpropdef{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:1px}
+.pinvpropdef{display:block; font-size:11px; color:var(--muted); line-height:1.5; margin-top:1px; min-height:16.5px}
 .pinvprop small.pinvevenlab{letter-spacing:0; line-height:1.45}
 .pinvhidestars .pinvhideclear{width:auto; height:32px; padding:0 4px; font-size:11px; font-weight:700; color:var(--muted)}
 .pinvremrow{display:flex; align-items:center; gap:10px; margin-top:14px}
@@ -31996,42 +31996,60 @@ function gazaiMemoProps(p){
   if(prices.length) out.prices = prices;
   return out;
 }
-/* 均一さ（本人 2026-12-31 00:55確定で「隠蔽力」から改名。候補
-   閉まり／面の閉まり／均一さから本人が選択）。定義は「ムラなく面を
-   閉められる力」。閉め方は2通りある：オキサイドグリーン（PG17）の
-   ように不透明で覆って閉める色と、パープルレーキ（PV23+PBr25）や
-   オリエンタルブルー（PB15:3）のように透明・着色力強で、乾いて
-   いない下色と混ざっても綺麗に馴染んで閉める色。どちらも高い。
-   ネイプルスイエローのように淡く白っぽい色はどちらもできず低い。
-   星は3段階（本人同日「星は3段階にしよう」）。旧・隠蔽力の本人星
-   （hidingUser、5段階）は 4-5→3、3→2、1-2→1 と読み替えて引き継ぎ、
-   付け直した星は evenUser（3段階）に保存する。読み替えのままの間は
-   詳細に「旧・隠蔽力から引き継ぎ」と分かる表示を出す。 */
-function gazaiEvenUserOf(p){
+/* 隠蔽力と濁りにくさ（本人 2026-12-31 01:52「やっぱ隠蔽力と
+   濁りにくさは均一さにまとめず、別々に作った方がいい気がしてきた」
+   「星3で」）。統合軸「均一さ」は廃止し、2軸・各星3段階にする。
+   隠蔽力＝下を覆う力（オキサイドグリーン・ベネチアンレッド・
+   カドミウム・酸化鉄・黒・PW6は高く、透明色とネイプルスイエローは低い）。
+   濁りにくさ＝乾いてない下の絵の具に乗せて混ざっても綺麗に
+   ムラのない面ができる力（パープルレーキPV23・オリエンタルブルー
+   PB15:3等の透明で着色力の強い有機顔料・白なしは高く、
+   白入り・淡い色は低い）。
+   本人の星の引き継ぎ：均一さの本人星（evenUser）は両軸へ同じ値で
+   引き継ぎ、旧・隠蔽力の本人星（hidingUser、5段階）は隠蔽力へ
+   4-5→3、3→2、1-2→1 で引き継ぐ。付け直した軸は coverUser /
+   blendUser に保存し、同じ星で外した軸は 0（明示的に外した印）にして
+   引き継ぎ値が復活しないようにする。本人の星が目安より優先。 */
+function gazaiAxisUserOf(p, axis){
   if(!p) return null;
+  const v = axis === 'cover'? p.coverUser: p.blendUser;
+  return (typeof v === 'number' && v >= 1 && v <= 3)? v: null;
+}
+/* 引き継ぎ値（均一さ evenUser／旧・隠蔽力 hidingUser）は本人が
+   新しい軸に付けた星ではないので目安扱いにする（辛口批評
+   2026-12-31）。隠蔽力は特化した旧評価を統合軸より優先。
+   明示的に外した印 0 がある軸には引き継がない。 */
+function gazaiAxisInheritedOf(p, axis){
+  if(!p) return null;
+  const v = axis === 'cover'? p.coverUser: p.blendUser;
+  if(typeof v === 'number') return null;
+  if(axis === 'cover'){
+    const h = p.hidingUser;
+    if(typeof h === 'number' && h >= 1 && h <= 5) return h >= 4? 3: h === 3? 2: 1;
+  }
   if(typeof p.evenUser === 'number' && p.evenUser >= 1 && p.evenUser <= 3) return p.evenUser;
-  const v = p.hidingUser;
-  if(typeof v === 'number' && v >= 1 && v <= 5) return v >= 4? 3: v === 3? 2: 1;
   return null;
 }
-function gazaiEvenMigrated(p){
-  return !!(p && !(typeof p.evenUser === 'number') && typeof p.hidingUser === 'number');
-}
-function gazaiEvenEstOf(p){
-  if(!p) return null;
+function gazaiAxisParts(p){
   const trans = gazaiTransOf(p);
   const toks = (typeof pigTokens === 'function')? pigTokens(p.pigment): [];
-  if(!trans && !toks.length) return null;
   const entries = toks.map(t => (typeof pigEntry === 'function')? pigEntry(t): null);
   const whites = toks.filter(t => /^PW/.test(t));
-  const hasWhite = whites.length > 0;
-  const whiteOnly = hasWhite && whites.length === toks.length;
+  const strongWhite = toks.some(t => t === 'PW6' || t === 'PW1' || t === 'PW7');
+  const zincWhite = toks.indexOf('PW4') >= 0;
+  /* 体質顔料（PW18/20/21）は量増しで白くする力が弱いので白扱いしない */
+  const hasWhite = strongWhite || zincWhite;
+  const whiteOnly = whites.length > 0 && whites.length === toks.length;
   const strongCover = /^(PW6|PR101|PR102|PBR7|PY42|PY35|PY37|PO20|PR108|PB28|PB36|PG17|PG18|PG50|PBK6|PBK7|PBK9|PBK11)$/;
   const hasStrongCover = toks.some(t => strongCover.test(t));
-  /* 馴染んで閉める側：透明で着色力の強い顔料（フタロ・キナクリドン・
-     ジオキサジン等）。白が入ると粉っぽくなって崩れるので白なしが条件。 */
-  const cleanStrong = !hasWhite && entries.some(e => e && e[3] === '透明' && e[4] === '強');
+  const nonWhite = entries.filter((e, i) => !/^PW/.test(toks[i]));
+  const cleanStrong = !hasWhite && nonWhite.length > 0
+    && nonWhite.every(e => e && e[3] === '透明' && e[4] !== '弱')
+    && nonWhite.some(e => e[4] === '強');
+  const cleanSome = nonWhite.some(e => e && e[3] === '透明' && e[4] === '強');
   const weak = entries.some((e, i) => e && e[4] === '弱' && !/^PW/.test(toks[i]));
+  const weakAll = nonWhite.length > 0 && nonWhite.every(e => e && e[4] === '弱');
+  const earthy = toks.some(t => /^(PBr|PY42|PY43|PR101|PR102|PG17|PG18|PBk)/.test(t));
   let pale = false;
   const m = /^#([0-9a-fA-F]{6})$/.exec(p.hex || '');
   if(m){
@@ -32041,34 +32059,59 @@ function gazaiEvenEstOf(p){
     const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
     pale = lum > 0.80 && chroma > 0.18;
   }
-  if(whiteOnly){
-    if(toks.every(t => t === 'PW6' || t === 'PW1')) return 3;
-    if(toks.every(t => t === 'PW4' || t === 'PW18' || t === 'PW20' || t === 'PW21')) return 1;
-    return 2;
-  }
-  if(hasWhite) return (pale || weak)? 1: 2;
-  if(cleanStrong && trans !== '不透明') return 3;
-  if(trans === '不透明'){
-    if(hasStrongCover && !pale) return 3;
-    if(pale) return 1;
-    if(weak && !entries.some(e => e && e[4] === '強')) return 1;
-    if(entries.some(e => e && e[3] === '不透明' && e[4] !== '弱')) return 3;
-    return 2;
-  }
-  if(trans === '半透明') return (pale && weak)? 1: 2;
-  if(trans === '透明'){
-    if(entries.length && entries.every(e => e && e[4] === '弱')) return 1;
-    return 2;
-  }
-  /* 透明性未記載：顔料だけで読む */
-  if(cleanStrong) return 3;
-  if(hasStrongCover && entries.some(e => e && e[3] === '不透明')) return 3;
-  if(pale && weak) return 1;
-  return toks.length? 2: null;
+  return { trans, toks, entries, hasWhite, strongWhite, zincWhite, whiteOnly, hasStrongCover, cleanStrong, cleanSome, weak, weakAll, earthy, pale };
 }
-function gazaiEvenOf(p){
-  const u = gazaiEvenUserOf(p);
-  return u != null? u: gazaiEvenEstOf(p);
+function gazaiCoverEstOf(p){
+  if(!p) return null;
+  const q = gazaiAxisParts(p);
+  if(!q.trans && !q.toks.length) return null;
+  if(q.whiteOnly){
+    if(q.toks.every(t => t === 'PW6' || t === 'PW1')) return 3;
+    if(q.toks.every(t => t === 'PW4' || t === 'PW18' || t === 'PW20' || t === 'PW21')) return 1;
+    return 2;
+  }
+  if(q.hasWhite) return (q.pale || q.weakAll)? 1: 2;
+  if(q.trans === '不透明'){
+    if(q.hasStrongCover && !q.pale) return 3;
+    if(q.pale) return 1;
+    if(q.weakAll) return 1;
+    if(q.entries.some(e => e && e[3] === '不透明' && e[4] !== '弱')) return 3;
+    return 2;
+  }
+  if(q.trans === '半透明') return (q.pale && q.weak)? 1: 2;
+  if(q.trans === '透明') return 1;
+  if(q.hasStrongCover && q.entries.some(e => e && e[3] === '不透明')) return 3;
+  if(q.cleanStrong) return 1;
+  if(q.pale && q.weak) return 1;
+  return q.toks.length? 2: null;
+}
+function gazaiBlendEstOf(p){
+  if(!p) return null;
+  const q = gazaiAxisParts(p);
+  if(!q.trans && !q.toks.length) return null;
+  if(q.whiteOnly) return q.strongWhite? 1: (q.zincWhite? 2: 1);
+  if(q.strongWhite) return (q.cleanSome && !q.pale && !q.earthy)? 2: 1;
+  if(q.zincWhite) return (q.pale && q.weakAll)? 1: 2;
+  if(q.cleanStrong && q.trans !== '不透明') return 3;
+  if(q.trans === '透明'){
+    if(q.entries.length && q.entries.every(e => e && e[4] === '弱')) return 1;
+    return 2;
+  }
+  if(q.trans === '半透明') return (q.pale && q.weak)? 1: 2;
+  if(q.trans === '不透明'){
+    if(q.pale || q.weak) return 1;
+    return 2;
+  }
+  if(q.cleanStrong) return 3;
+  if(q.pale && q.weak) return 1;
+  return q.toks.length? 2: null;
+}
+function gazaiAxisEstOf(p, axis){ return axis === 'cover'? gazaiCoverEstOf(p): gazaiBlendEstOf(p); }
+function gazaiAxisOf(p, axis){
+  const u = gazaiAxisUserOf(p, axis);
+  if(u != null) return u;
+  const inh = gazaiAxisInheritedOf(p, axis);
+  return inh != null? inh: gazaiAxisEstOf(p, axis);
 }
 /* 色見本写真は公式サイトの元画像300x300のまま、品番ごとの
    ファイル（gazai-swatches/品番.webp）で置く（本人「これの左上の
@@ -32262,7 +32305,9 @@ function gazaiAllItems(){
       hex: rec.hex || base.hex || '#888888', trans: rec.trans || base.trans || '',
       memo: rec.memo || '', count: rec.count, owned: true, fav: !!rec.fav,
       hidingUser: (typeof rec.hidingUser === 'number'? rec.hidingUser: null),
-      evenUser: (typeof rec.evenUser === 'number'? rec.evenUser: null) });
+      evenUser: (typeof rec.evenUser === 'number'? rec.evenUser: null),
+      coverUser: (typeof rec.coverUser === 'number'? rec.coverUser: null),
+      blendUser: (typeof rec.blendUser === 'number'? rec.blendUser: null) });
     /* v5.82.454: memo-stated properties fill only the empty boxes */
     const mp = gazaiMemoProps(rec);
     if(!item.trans && mp.trans) item.trans = mp.trans;
@@ -32282,7 +32327,9 @@ function gazaiAllItems(){
     items.push(Object.assign({}, c, { id: c.catalogId, recordId: st? st.id: '',
       owned: false, fav: !!(st && st.fav), memo: (st && st.memo) || '',
       hidingUser: (st && typeof st.hidingUser === 'number'? st.hidingUser: null),
-      evenUser: (st && typeof st.evenUser === 'number'? st.evenUser: null) }));
+      evenUser: (st && typeof st.evenUser === 'number'? st.evenUser: null),
+      coverUser: (st && typeof st.coverUser === 'number'? st.coverUser: null),
+      blendUser: (st && typeof st.blendUser === 'number'? st.blendUser: null) }));
   });
   return items;
 }
@@ -32322,47 +32369,44 @@ function paintToggleFav(id){
   renderPaints();
   if(PAINTUI.sheet === 'detail' && PAINTUI.detailId === id) paintOpenDetail(id);
 }
-/* v5.82.454: 本人が実際に試して星を付ける（本人 2026-12-30
-   「おしたらいい星選べるように。あのpopcornみたいに」）。
-   v5.82.464で軸は「均一さ」・3段階になった。同じ星をもう一度
-   押すと消える。付けた星は paints レコード（evenUser）に保存・
-   同期され、目安より優先表示。旧・隠蔽力の星（hidingUser）は
-   付け直し・外す時に消し、読み替え値が復活しないようにする。
+/* 本人が実際に試して星を付ける（本人 2026-12-30「おしたらいい星
+   選べるように。あのpopcornみたいに」）。v5.82.478で隠蔽力と
+   濁りにくさの2軸・各3段階。同じ星をもう一度押すと消える。
+   付けた星は paints レコード（coverUser / blendUser）に保存・同期され、
+   目安より優先表示。外した軸は 0 にして引き継ぎ値を復活させない。
    持ってない色は状態レコードを作る。 */
-function paintSetEven(id, v){
+function paintSetAxis(id, axis, v){
   const item = gazaiFindItem(id); if(!item) return;
-  const cur = gazaiEvenUserOf(item);
-  const next = (cur === v)? null: v;
+  const field = axis === 'cover'? 'coverUser': 'blendUser';
+  const cur = gazaiAxisUserOf(item, axis);
+  const next = (cur === v)? 0: v;
   if(item.recordId){
-    paintUpdate(item.recordId, { evenUser: next, hidingUser: null });
+    const patch = {}; patch[field] = next;
+    paintUpdate(item.recordId, patch);
   } else {
     const arr = paintsLoad();
     const rec = { id: paintId(), at: paintNow(), name: item.name, maker: item.maker, line: item.line || '',
       type: item.type || '油彩', cat: item.cat || 'oil', code: item.code || '', pigment: item.pigment || '',
       hex: item.hex || '#888888', trans: item.trans || '', catalogId: item.catalogId || '',
-      owned: false, fav: !!item.fav, count: 0, remaining: null, memo: '', want: false, deleted: false,
-      evenUser: next, hidingUser: null };
+      owned: false, fav: !!item.fav, count: 0, remaining: null, memo: '', want: false, deleted: false };
+    rec[field] = next;
     paintTouch(rec); arr.push(rec); paintsSave(arr);
   }
   if(PAINTUI.sheet === 'detail' && PAINTUI.detailId === id){
-    /* シートを作り直さない。星・目安/本人評価・「外す」だけその場で
-       更新し、要素の位置とスクロールを一切動かさない。 */
+    /* シートを作り直さない。該当軸の星と目安表示だけその場で更新し、
+       要素の位置とスクロールを一切動かさない。 */
     const item2 = gazaiFindItem(id);
-    const user2 = item2? gazaiEvenUserOf(item2): null;
-    const est2 = item2? (()=>{ const q = Object.assign({}, item2); delete q.evenUser; delete q.hidingUser; return gazaiEvenEstOf(q); })(): null;
-    const shown2 = user2 != null? user2: est2;
-    document.querySelectorAll('#paintsheet .pinvhidestars button[aria-label*="星"]').forEach((b, i) => {
+    const user2 = item2? gazaiAxisUserOf(item2, axis): null;
+    const est2 = item2? (()=>{ const q = Object.assign({}, item2);
+      delete q.coverUser; delete q.blendUser; delete q.evenUser; delete q.hidingUser;
+      return gazaiAxisEstOf(q, axis); })(): null;
+    const inh2 = item2? gazaiAxisInheritedOf(item2, axis): null;
+    const shown2 = user2 != null? user2: (inh2 != null? inh2: est2);
+    document.querySelectorAll('#paintsheet .pinvhidestars[data-axis="' + axis + '"] button').forEach((b, i) => {
       b.classList.toggle('on', shown2 != null && shown2 >= i + 1);
       b.setAttribute('aria-pressed', String(user2 === i + 1));
     });
-    const clearBtn = document.querySelector('#paintsheet .pinvhideclear');
-    if(clearBtn){
-      clearBtn.style.visibility = user2 != null? 'visible': 'hidden';
-      clearBtn.setAttribute('aria-hidden', String(user2 == null));
-      clearBtn.tabIndex = user2 != null? 0: -1;
-      clearBtn.setAttribute('onclick', "paintSetEven('" + id + "'," + (user2 != null? user2: 0) + ")");
-    }
-    const def = document.querySelector('#paintsheet .pinvevendef');
+    const def = document.querySelector('#paintsheet .pinvaxisdef[data-axis="' + axis + '"]');
     if(def) def.textContent = user2 != null? '': '目安';
     return;
   }
@@ -32394,8 +32438,8 @@ async function paintToggleOwned(id){
   renderPaints();
   if(PAINTUI.sheet === 'detail') paintOpenDetail(id);
 }
-let PAINTUI = { q: '', hues: [], transs: [], evens: [], owns: [], limit: 120, sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brands: [], wheel: null, wheelL: 0.60 };
-function paintSetCat(cat){ const keepBrands = (cat === 'price' || PAINTUI.cat === 'price'); PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; if(!keepBrands) PAINTUI.brands = []; PAINTUI.wheel = null; PAINTUI.limit = 120; renderPaints(); }
+let PAINTUI = { q: '', hues: [], transs: [], covers: [], blends: [], owns: [], limit: 120, sheet: null, editId: null, detailId: null, catQ: '', cat: 'oil', brands: [], wheel: null, wheelL: 0.60 };
+function paintSetCat(cat){ const keepBrands = (cat === 'price' || PAINTUI.cat === 'price'); PAINTUI.cat = cat; PAINTUI.hues = []; PAINTUI.transs = []; PAINTUI.covers = []; PAINTUI.blends = []; if(!keepBrands) PAINTUI.brands = []; PAINTUI.wheel = null; PAINTUI.limit = 120; renderPaints(); }
 /* v5.82.449: brand tabs (his order 2026-12-30 「それぞれブランド
    ごとにタブ作って入れといて」). Brands present in the current
    category, most-owned first; 全部 = no brand filter. */
@@ -32427,7 +32471,7 @@ function gazaiBrandChipsHTML(list, showCount){
 /* 色・透明度は複数選択。全部外した状態が全部表示（本人 2026-12-30）。 */
 function paintToggleHue(h){ const i = PAINTUI.hues.indexOf(h); if(i >= 0) PAINTUI.hues.splice(i, 1); else PAINTUI.hues.push(h); PAINTUI.limit = 120; renderPaints(); }
 function paintToggleTrans(t){ const i = PAINTUI.transs.indexOf(t); if(i >= 0) PAINTUI.transs.splice(i, 1); else PAINTUI.transs.push(t); PAINTUI.limit = 120; renderPaints(); }
-function paintToggleEvenFilter(v){ const i = PAINTUI.evens.indexOf(v); if(i >= 0) PAINTUI.evens.splice(i, 1); else PAINTUI.evens.push(v); PAINTUI.limit = 120; renderPaints(); }
+function paintToggleAxisFilter(axis, v){ const arr = axis === 'cover'? PAINTUI.covers: PAINTUI.blends; const i = arr.indexOf(v); if(i >= 0) arr.splice(i, 1); else arr.push(v); PAINTUI.limit = 120; renderPaints(); }
 function paintsKey(){ return isFriendMode()? 'zukan.paints.friend': 'zukan.paints'; }
 function paintNow(){ return new Date().toISOString(); }
 function paintId(){ return 'pt' + Date.now().toString(36) + Math.floor(Math.random()*1e9).toString(36); }
@@ -32591,7 +32635,8 @@ function paintFiltered(){
   if(PAINTUI.owns.length) list = list.filter(p => PAINTUI.owns.indexOf(p.owned? 'owned': 'not') >= 0);
   if(PAINTUI.hues.length) list = list.filter(p => PAINTUI.hues.indexOf(gazaiHueOf(p)) >= 0);
   if(PAINTUI.transs.length) list = list.filter(p => PAINTUI.transs.indexOf(gazaiTransOf(p)) >= 0);
-  if(PAINTUI.evens.length) list = list.filter(p => PAINTUI.evens.indexOf(gazaiEvenOf(p)) >= 0);
+  if(PAINTUI.covers.length) list = list.filter(p => PAINTUI.covers.indexOf(gazaiAxisOf(p, 'cover')) >= 0);
+  if(PAINTUI.blends.length) list = list.filter(p => PAINTUI.blends.indexOf(gazaiAxisOf(p, 'blend')) >= 0);
   let qScore = null;
   if(q){
     qScore = new Map();
@@ -32658,10 +32703,14 @@ function paintListHTML(){
   return h;
 }
 function paintMemoClean(p){
+  /* 出典・照合の作業メモは表示しない（本人 2026-12-31）。
+     本人が書いたメモは残す。 */
   let m = String(p.memo || '');
-  if(p.maker === 'クサカベ' && p.code && GAZAI_PROPS[p.code]){
-    m = m.replace(/^性質：[^。]*。/, '').replace(/クサカベ公式チャート由来カタログ171色と照合（[^）]*）/, '').trim();
-  }
+  m = m.replace(/^性質：[^。]*。/, '')
+    .replace(/[^。]*公式チャート由来[^。]*。?/g, '')
+    .replace(/[^。]*カタログ\d+色と照合[^。]*。?/g, '')
+    .replace(/[^。]*照合済み[^。]*。?/g, '')
+    .replace(/\s+/g, ' ').trim();
   return m;
 }
 function gazaiPricesHTML(p){
@@ -32743,8 +32792,16 @@ function pigBarHTML(level, max){
 }
 function paintOpenPigment(code, paintId){
   const e = pigEntry(code);
+  /* 戻るボタンは置かない（本人 2026-12-31「下にスライドしたら
+     絵の具に戻って欲しい」）。開く前のシートを積んでおき、
+     引っ張り閉じ・背景タップでそこへ戻る。顔料表から開いた
+     場合は積むものが無いので閉じて顔料表に戻る。 */
+  if(PAINTUI.sheet && PAINTUI.sheet !== 'pigment'){
+    (PAINTUI.sheetStack = PAINTUI.sheetStack || []).push(
+      { sheet: PAINTUI.sheet, detailId: PAINTUI.detailId });
+  }
   PAINTUI.sheet = 'pigment';
-  const back = paintId? '<button type="button" class="pigback" onclick="paintOpenDetail(\'' + escA(paintId) + '\')">‹ 絵の具に戻る</button>': '';
+  const back = '';
   if(!e){
     paintShowSheet(back + '<div class="cmpdhead"><b>' + esc(code) + '</b></div>'
       + pigCodeDiagramHTML(code)
@@ -32872,28 +32929,41 @@ function paintTriviaHTML(p){
     + (hit[1]? '（ヒューは代替顔料で作った色）': '') + '</div>'
     + '<div class="pintriviah">豆知識</div><div>' + esc(e[1]) + '</div></div>';
 }
-function paintOpenDetail(id){
+function paintOpenDetail(id, keepStack){
   const p = gazaiFindItem(id); if(!p) return;
+  if(!keepStack) PAINTUI.sheetStack = [];
   PAINTUI.sheet = 'detail'; PAINTUI.detailId = id;
   gazaiEnsureSwatches();
   const isPaint = gazaiIsPaintCat(gazaiCatOf(p));
-  const meta = [p.maker, p.line, p.type, p.code? '品番' + p.code: ''].filter(Boolean).join(' ・ ');
+  const transLabel = gazaiTransOf(p);
+  const meta = isPaint
+    ? [p.maker, p.code? '品番' + p.code: '', transLabel? transLabel + '色': ''].filter(Boolean).join(' ・ ')
+    : [p.maker, (p.line && p.line !== '油絵具' && p.line !== '油彩')? p.line: '',
+       (p.type && p.type !== '油絵具' && p.type !== '油彩')? p.type: '',
+       p.code? '品番' + p.code: ''].filter(Boolean).join(' ・ ');
   const starRow = v => (v == null || v === '' || v === 0)? '未確認'
     : (typeof v === 'number'? '★'.repeat(Math.max(0, Math.min(5, v))) + '☆'.repeat(Math.max(0, 5 - v)): esc(String(v)));
   const firmRow = v => (v == null || v === '' || v === 0)? '未確認'
     : (typeof v === 'number'? '☆'.repeat(v): esc(String(v)));
-  const evenUser = gazaiEvenUserOf(p);
-  const evenEst = (()=>{ const q = Object.assign({}, p); delete q.evenUser; delete q.hidingUser; return gazaiEvenEstOf(q); })();
-  const evenShown = evenUser != null? evenUser: evenEst;
-  const evenStars = '<span class="pinvhidestars" role="radiogroup" aria-label="均一さ（隠蔽力・濁りにくさ）の星（3段階、押して評価、同じ星で外す）">'
-    + [1,2,3].map(n => '<button type="button" class="' + (evenShown != null && evenShown >= n? 'on': '')
-      + '" aria-label="均一さ 星' + n + '" aria-pressed="' + (evenUser === n)
-      + '" onclick="paintSetEven(\'' + escA(p.id) + '\',' + n + ')">★</button>').join('')
-    + '</span>';
+  const axisBox = (axis, label) => {
+    const user = gazaiAxisUserOf(p, axis);
+    const est = (()=>{ const q = Object.assign({}, p);
+      delete q.coverUser; delete q.blendUser; delete q.evenUser; delete q.hidingUser;
+      return gazaiAxisEstOf(q, axis); })();
+    const inh = gazaiAxisInheritedOf(p, axis);
+    const shown = user != null? user: (inh != null? inh: est);
+    const stars = '<span class="pinvhidestars" data-axis="' + axis + '" role="radiogroup" aria-label="'
+      + label + 'の星（3段階、押して評価、同じ星で外す）">'
+      + [1,2,3].map(n => '<button type="button" class="' + (shown != null && shown >= n? 'on': '')
+        + '" aria-label="' + label + ' 星' + n + '" aria-pressed="' + (user === n)
+        + '" onclick="paintSetAxis(\'' + escA(p.id) + '\',\'' + axis + '\',' + n + ')">★</button>').join('')
+      + '</span>';
+    return '<div class="pinvprop"><small>' + label + '</small>' + stars
+      + '<span class="pinvpropdef pinvaxisdef" data-axis="' + axis + '">' + (user == null? '目安': '') + '</span></div>';
+  };
   const props = isPaint? '<div class="pinvprops">'
-    + '<div class="pinvprop"><small>透明性</small><b>' + esc(gazaiTransOf(p) || '未確認') + '</b></div>'
-    + '<div class="pinvprop"><small class="pinvevenlab">均一さ（隠蔽力・濁りにくさ）</small>' + evenStars
-    + (evenUser == null? '<span class="pinvpropdef pinvevendef">目安</span>': '') + '</div>'
+    + axisBox('cover', '隠蔽力')
+    + axisBox('blend', '濁りにくさ')
     + '<div class="pinvprop"><small>耐光性</small><b>' + starRow(p.lightfast) + '</b></div>'
     + '<div class="pinvprop"><small>堅牢性</small><b>' + firmRow(p.firmness) + '</b></div>'
     + '<div class="pinvprop"><small>乾燥日数</small><b>' + (p.drying? esc(String(p.drying)) + '日': '未確認') + '</b></div>'
@@ -33025,8 +33095,11 @@ function renderPaints(){
     + ['透明','半透明','不透明'].filter(t => all.some(p => gazaiTransOf(p) === t))
       .map(t => '<button type="button" aria-pressed="' + (PAINTUI.transs.indexOf(t) >= 0) + '" class="' + (PAINTUI.transs.indexOf(t) >= 0? 'on': '') + '" onclick="paintToggleTrans(\'' + t + '\')">' + t + ' ' + all.filter(p => gazaiTransOf(p) === t).length + '</button>').join('')
     + '</div>'
-    + '<div class="pinvfilters" role="group" aria-label="均一さ（隠蔽力・濁りにくさ）で選ぶ（複数選択）"><span class="pinvflab">均一さ</span>'
-    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.evens.indexOf(v) >= 0) + '" aria-label="均一さ 星' + v + '" class="' + (PAINTUI.evens.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleEvenFilter(' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiEvenOf(p) === v).length + '</button>').join('')
+    + '<div class="pinvfilters" role="group" aria-label="隠蔽力で選ぶ（複数選択）"><span class="pinvflab">隠蔽力</span>'
+    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.covers.indexOf(v) >= 0) + '" aria-label="隠蔽力 星' + v + '" class="' + (PAINTUI.covers.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleAxisFilter(\'cover\',' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiAxisOf(p, 'cover') === v).length + '</button>').join('')
+    + '</div>'
+    + '<div class="pinvfilters" role="group" aria-label="濁りにくさで選ぶ（複数選択）"><span class="pinvflab">濁りにくさ</span>'
+    + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.blends.indexOf(v) >= 0) + '" aria-label="濁りにくさ 星' + v + '" class="' + (PAINTUI.blends.indexOf(v) >= 0? 'on': '') + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '☆'.repeat(v) + ' ' + all.filter(p => gazaiAxisOf(p, 'blend') === v).length + '</button>').join('')
     + '</div>': '';
   const catRow = '<div class="pinvcats" id="pinvcats" role="tablist" aria-label="画材の種類">'
     + GAZAI_CATS.map(c => '<button role="tab" aria-selected="' + (PAINTUI.cat === c[0]) + '" class="' + (PAINTUI.cat === c[0]? 'on': '') + '" onclick="paintSetCat(\'' + c[0] + '\')">' + esc(c[1]) + ' ' + items.filter(p => gazaiCatOf(p) === c[0]).length + '</button>').join('')
@@ -33165,10 +33238,16 @@ function paintSheetEl(){
   return z;
 }
 function paintCloseSheet(){
+  const stack = PAINTUI.sheetStack || [];
+  if(stack.length){
+    const prev = stack.pop();
+    if(prev.sheet === 'detail' && prev.detailId){ paintOpenDetail(prev.detailId, true); return; }
+  }
   const z = document.getElementById('paintsheet');
   if(z) z.style.display = 'none';
   document.body.style.overflow = '';
   PAINTUI.sheet = null; PAINTUI.editId = null; PAINTUI.detailId = null;
+  PAINTUI.sheetStack = [];
 }
 function paintShowSheet(html){
   const z = paintSheetEl();
@@ -40016,7 +40095,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.477'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.478'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -40046,7 +40125,7 @@ function captureUpdateRestore(){
       paint: (typeof PAINTUI !== 'undefined')? {
         cat: PAINTUI.cat, q: PAINTUI.q || '', brands: PAINTUI.brands || [],
         owns: PAINTUI.owns || [], hues: PAINTUI.hues || [],
-        transs: PAINTUI.transs || [], evens: PAINTUI.evens || [],
+        transs: PAINTUI.transs || [], covers: PAINTUI.covers || [], blends: PAINTUI.blends || [],
         pigQ: PAINTUI.pigQ || '', pigFam: PAINTUI.pigFam || '',
         sheet: PAINTUI.sheet || null, detailId: PAINTUI.detailId || null
       }: null,
@@ -40099,7 +40178,8 @@ function applyUpdateRestore(){
       PAINTUI.owns = Array.isArray(snap.paint.owns)? snap.paint.owns.filter(x => x === 'owned' || x === 'not'): [];
       PAINTUI.hues = Array.isArray(snap.paint.hues)? snap.paint.hues.filter(x => typeof x === 'string').slice(0, 16): [];
       PAINTUI.transs = Array.isArray(snap.paint.transs)? snap.paint.transs.filter(x => ['透明','半透明','不透明'].indexOf(x) >= 0): [];
-      PAINTUI.evens = Array.isArray(snap.paint.evens)? snap.paint.evens.filter(x => [1,2,3].indexOf(x) >= 0): [];
+      PAINTUI.covers = Array.isArray(snap.paint.covers)? snap.paint.covers.filter(x => [1,2,3].indexOf(x) >= 0): [];
+      PAINTUI.blends = Array.isArray(snap.paint.blends)? snap.paint.blends.filter(x => [1,2,3].indexOf(x) >= 0): [];
       PAINTUI.pigQ = String(snap.paint.pigQ || '');
       PAINTUI.pigFam = String(snap.paint.pigFam || '');
     }
