@@ -171,7 +171,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "004",
@@ -246,7 +247,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "007",
@@ -710,7 +712,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "033",
@@ -837,7 +840,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "038",
@@ -917,7 +921,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "041",
@@ -3322,7 +3327,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "185",
@@ -3347,7 +3353,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "186",
@@ -3370,7 +3377,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "187",
@@ -3395,7 +3403,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "188",
@@ -3420,7 +3429,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "201",
@@ -4474,7 +4484,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "331",
@@ -4497,7 +4508,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "332",
@@ -4520,7 +4532,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   },
   {
    "code": "335",
@@ -4543,7 +4556,8 @@
     "dryingDays": "公式チャート詳細表の乾燥日数欄(0.2mm厚・室温・指触乾燥の平均日数)をbbox.xml座標で対応付け",
     "pigment": "公式チャート詳細表の使用顔料名(C.I.Name)欄",
     "hidingTinting": "推定値。透明性基準値+顔料種別補正(estimateBasis参照)。実測ではない"
-   }
+   },
+   "pigmentNote": "メラミン系顔料を含む。C.I.Nameは公式にN/A（2026-12-31点検）。"
   }
  ],
  "pigments": {
