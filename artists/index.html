@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.485">
+<meta name="app-version" content="5.82.486">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4187,6 +4187,10 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .pinvplus{flex:none; width:44px; min-height:44px; font-size:22px; font-weight:700; line-height:1; border-radius:10px; border:1px solid var(--lineStrong,var(--line)); color:var(--bg,#241610); background:var(--accent); cursor:pointer; -webkit-touch-callout:none; user-select:none}
 .pinvaddrow{display:block; width:100%; text-align:left; padding:3px 3px; margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font-size:15px; font-weight:700; font-family:inherit; cursor:pointer}
 .pinvprop small{display:block; font-size:11px; letter-spacing:.06em; color:var(--muted)}
+.pinvaxislab{cursor:pointer; -webkit-touch-callout:none; user-select:none}
+.pinvaxislab span{color:var(--accent); font-weight:700}
+.pinvaxisnote{font-size:13.5px; line-height:1.65; margin-top:6px}
+.pinvaxisnote b{color:var(--accent)}
 .pinvprop b{font-size:15px}
 .pinvhidestars{display:flex; gap:1px; align-items:center}
 .pinvhidestars button{flex:none; width:36px; height:27px; padding:0; border:none; background:transparent; color:var(--muted); font-size:21px; line-height:1; cursor:pointer; -webkit-touch-callout:none; user-select:none}
@@ -33096,7 +33100,7 @@ function paintOpenDetail(id, keepStack){
         + '" aria-label="' + label + ' 星' + n + '" aria-pressed="' + (user === n)
         + '" onclick="paintSetAxis(\'' + escA(p.id) + '\',\'' + axis + '\',' + n + ')">★</button>').join('')
       + '</span>';
-    return '<div class="pinvprop"><small>' + label + '</small>' + stars
+    return '<div class="pinvprop"><small class="pinvaxislab" role="button" tabindex="0" aria-label="' + label + 'の評価基準" onclick="paintAxisCriteria(\'' + axis + '\')">' + label + ' <span aria-hidden="true">›</span></small>' + stars
       + '<span class="pinvpropdef pinvaxisdef" data-axis="' + axis + '">'
       + (user != null? '': (shown == null? '未確認': '目安')) + '</span></div>';
   };
@@ -33455,6 +33459,28 @@ function paintZoomSwatch(id){
     gazaiLoadSwatch('matsuda-' + p.code, d => paintZoomImage(d, p.name)); return;
   }
   paintZoomImage(p.swatchUrl, p.name);
+}
+/* 隠蔽力・着色力の評価基準（本人 2026-12-31「押したら評価の
+   基準とか書いといてやっぱ」）。下スライドで詳細に戻る。 */
+function paintAxisCriteria(axis){
+  if(PAINTUI.sheet && PAINTUI.sheet !== 'criteria'){
+    (PAINTUI.sheetStack = PAINTUI.sheetStack || []).push(
+      { sheet: PAINTUI.sheet, detailId: PAINTUI.detailId });
+  }
+  PAINTUI.sheet = 'criteria';
+  const body = axis === 'cover'
+    ? '<div class="pinvaxisnote">下の色をどれだけ隠すか。</div>'
+      + '<div class="pinvaxisnote"><b>☆☆☆</b> 一筆で下が消える（オキサイドグリーン、ベネチアンレッド）</div>'
+      + '<div class="pinvaxisnote"><b>☆☆</b> 薄く透ける</div>'
+      + '<div class="pinvaxisnote"><b>☆</b> 下がかなり見える（ネイプルスイエロー）</div>'
+      + '<div class="pinvaxisnote">透明色でも暗い寒色は面を閉められる（プルシャンブルー）。</div>'
+    : '<div class="pinvaxisnote">少量でどれだけ色が強く出て押し切るか。白と混ぜた時に少量で色が付くかで判断。</div>'
+      + '<div class="pinvaxisnote"><b>☆☆☆</b> 少量で押し切る（プルシャンブルー、オリエンタルブルー、パープルレーキ）</div>'
+      + '<div class="pinvaxisnote"><b>☆☆</b> 普通に入れれば出るが、少量だと負ける</div>'
+      + '<div class="pinvaxisnote"><b>☆</b> たくさん入れても淡い（ネイプルスイエロー、白入り・淡い色）</div>';
+  paintShowSheet('<div class="cmpdhead"><b>' + (axis === 'cover'? '隠蔽力': '着色力') + 'の基準</b></div>'
+    + body
+    + '<div class="pinvaxisnote" style="color:var(--muted)">「目安」は推定。星を押して付けた自分の評価が優先される。</div>');
 }
 function paintShowSheet(html, fit){
   const z = paintSheetEl();
@@ -40302,7 +40328,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.485'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.486'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
