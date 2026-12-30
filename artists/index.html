@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.469">
+<meta name="app-version" content="5.82.470">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -32668,7 +32668,7 @@ function pigEntry(tok){ return PIGMENT_DICT[pigNorm(tok)] || null; }
 function pigIsWhite(tok){ return /^PW/.test(pigNorm(tok)); }
 function pigChipsHTML(p){
   const toks = pigTokens(p.pigment);
-  if(!toks.length) return '<div class="pigread">顔料：未記載（カタログに記号が無い色）</div>';
+  if(!toks.length) return '<div class="pigread">顔料：未記載</div>';
   return '<div class="pigchips" role="group" aria-label="顔料辞書">'
     + toks.map(t => { const e = pigEntry(t);
         return '<button type="button" class="pigchip" onclick="paintOpenPigment(\'' + pigNorm(t) + '\',\'' + escA(p.id) + '\')">'
@@ -32686,12 +32686,12 @@ function pigReadingHTML(p, toks){
   const strong = toks.filter(t => { const e = pigEntry(t); return e && e[3] === '透明' && e[4] === '強'; });
   const weakPale = toks.filter(t => { const e = pigEntry(t); return e && e[4] === '弱'; });
   let guess = '';
-  if(whites.length && weakPale.length) guess = '白と淡い顔料が混ざるので、濡れた下色と混ざると粉っぽく濁りやすい組み合わせ。';
-  else if(whites.length) guess = '白入りなので、混色では灰色に寄りやすい。';
-  else if(strong.length === toks.length) guess = '透明で着色力の強い顔料だけ。濡れた下色と混ざっても濁りにくく、面が均一になりやすい組み合わせ。';
-  else if(strong.length) guess = '透明で強い顔料を含む。白が無い分、混ざっても濁りにくい側。';
-  else if(toks.length >= 3) guess = '顔料の種類が多いので、混ざった時の色は読みにくく、濁りやすい側。';
-  return '<div class="pigread">この絵の具の読み：' + parts.join(' ・ ')
+  if(whites.length && weakPale.length) guess = '濁りやすい。';
+  else if(whites.length) guess = '灰色に寄りやすい。';
+  else if(strong.length === toks.length) guess = '濁りにくい。';
+  else if(strong.length) guess = '濁りにくい側。';
+  else if(toks.length >= 3) guess = '濁りやすい側。';
+  return '<div class="pigread">' + parts.join(' ・ ')
     + (guess? '<br>' + guess: '') + '</div>';
 }
 function pigCodeDiagramHTML(code){
@@ -32718,7 +32718,7 @@ function paintOpenPigment(code, paintId){
   if(!e){
     paintShowSheet(back + '<div class="cmpdhead"><b>' + esc(code) + '</b></div>'
       + pigCodeDiagramHTML(code)
-      + '<div class="pignote">この顔料は辞書に未収録です。記号の読み方だけ出しています。</div>'
+      + '<div class="pignote">辞書に未収録。</div>'
       + pigFamilyHTML(code)
     + '<button type="button" class="pinvaddrow" style="margin-top:8px" onclick="paintPigToPaints(\'' + escA(code) + '\')">この顔料の絵の具を見る</button>');
     return;
@@ -39973,7 +39973,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.469'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.470'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
