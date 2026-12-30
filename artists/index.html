@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.82.472">
+<meta name="app-version" content="5.82.473">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4170,7 +4170,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 .gazaiwheel svg{width:100%; height:auto; display:block; touch-action:manipulation}
 .gazaiwheel path,.gazaiwheel circle{cursor:pointer; stroke:var(--card2,#33261b); stroke-width:1.2}
 .gazaiwheel path:active,.gazaiwheel circle:active{opacity:.75}
-.gazaiwheel path.sel,.gazaiwheel circle.sel{stroke:var(--accent); stroke-width:3.2}
+.gazaiwheel path.sel,.gazaiwheel circle.sel{stroke:var(--accent); stroke-width:2.6}
 .gazaiwheellab{font-size:12px; color:var(--muted); text-align:center; margin-top:1px}
 .gazaiwheellight{display:flex; align-items:center; gap:8px; max-width:350px; margin:0 auto; font-size:12px; color:var(--muted)}
 .gazaiwheellight input{flex:1 1 auto; min-width:0; -webkit-appearance:none; appearance:none; height:36px; background:transparent; cursor:pointer}
@@ -31896,12 +31896,23 @@ function gazaiWheelSVG(L, sel){
       const a0 = (hi * 15 - 90 - 7.5) * Math.PI / 180, a1 = (hi * 15 - 90 + 7.5) * Math.PI / 180;
       const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
       const cell = gazaiWheelCell(hi, ri, L);
-      out += '<path' + (sel && sel.hi === hi && sel.ri === ri? ' class="sel"': '') + ' data-hi="' + hi + '" data-ri="' + ri + '" d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
+      out += '<path data-hi="' + hi + '" data-ri="' + ri + '" d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
         + ' L' + pt(r1, a1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + pt(r1, a0) + ' Z" fill="' + cell.css
         + '" onclick="paintPickWheel(' + hi + ',' + ri + ')"><title>この色の絵の具</title></path>';
     }
   }
-  out += '<circle' + (sel && sel.hi === -1? ' class="sel"': '') + ' cx="100" cy="100" r="' + rHole + '" fill="oklch(' + L.toFixed(2) + ' 0 0)" onclick="paintPickWheelGrey()"><title>灰色・黒・白の絵の具</title></circle>';
+  out += '<circle cx="100" cy="100" r="' + rHole + '" fill="oklch(' + L.toFixed(2) + ' 0 0)" onclick="paintPickWheelGrey()"><title>灰色・黒・白の絵の具</title></circle>';
+  if(sel && sel.hi >= 0){
+    const r1 = rHole + ringW * sel.ri + 1.3, r2 = rHole + ringW * (sel.ri + 1) - 1.3;
+    const mid = (sel.hi * 15 - 90) * Math.PI / 180;
+    const inset = Math.atan2(1.3, (r1 + r2) / 2);
+    const a0 = mid - 7.5 * Math.PI / 180 + inset, a1 = mid + 7.5 * Math.PI / 180 - inset;
+    const pt = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    out += '<path class="sel" pointer-events="none" d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
+      + ' L' + pt(r1, a1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + pt(r1, a0) + ' Z" fill="none"/>';
+  }else if(sel && sel.hi === -1){
+    out += '<circle class="sel" pointer-events="none" cx="100" cy="100" r="' + (rHole - 1.3) + '" fill="none"/>';
+  }
   return out + '</svg>';
 }
 function paintOpenWheel(){
@@ -39989,7 +40000,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.82.472'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.82.473'; /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
