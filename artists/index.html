@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.83.2">
+<meta name="app-version" content="5.83.3">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -2787,7 +2787,7 @@ button.blockbtn:disabled{opacity:.4;}
 /* v5.82.291: friend mode (his order 2026-12-17).
    Friend mode strips the app to the encyclopedia itself:
    no materials/designers/makers nav, no bell, no Instagram. */
-body.friendmode #pnDesigners, body.friendmode #pnMakers, body.friendmode #pnMaterials,
+body.friendmode #pnPaints, body.friendmode #pnCroquis, body.friendmode #pnMaterials,
 body.friendmode #pnHub,
 body.friendmode #navBell, body.friendmode #navData, body.friendmode #navInsta{display:none !important;}
 body.friendmode #pillnav{width:calc(100vw - 110px); max-width:340px;}
@@ -4949,6 +4949,63 @@ body .toolbar.lsopen .lscluster,#szhang.open,
 .mixbadge{display:inline-block;font-size:10.5px;border:1px solid var(--fab);color:var(--fab);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .mixbadge.part{border-color:var(--line);color:var(--mut)}
 .mixempty{margin:24px 2px;color:var(--mut);font-size:14px}
+/* v5.83.3: 作家/デザイナー/立役者の切り替え（地球アイコンの左。
+   登録順・年代別の列の空きに収め、今の列を崩さない） */
+.dsswbtn{margin-left:auto;flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--text);
+  padding:0 9px;min-height:34px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.dsswbtn .gcaret{opacity:.7;font-size:10px}
+:root[data-win="1"] .dsswbtn{background:var(--winface);box-shadow:var(--winraise);border:none;border-radius:0;
+  min-height:26px;height:26px;padding:0 7px;font-size:13px;letter-spacing:.02em}
+body.friendmode .dsswbtn{display:none !important}
+.matheadseg{margin-left:auto}
+body #pillnav #pnPaints svg{width:24px;height:24px}
+/* v5.83.3: カラーパレット（混色の定石から作れる色を色見本カードで） */
+.ppalnote{margin:0 2px 8px;color:var(--mut);font-size:12px}
+.ppalgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-bottom:132px}
+.ppalcard{min-width:0;box-sizing:border-box;text-align:left;font-family:inherit;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;
+  -webkit-touch-callout:none}
+.ppalchip{display:block;height:62px;border-bottom:1px solid var(--line)}
+.ppalchip.nohex{background:repeating-linear-gradient(45deg,var(--card2) 0 8px,var(--card) 8px 16px)}
+.ppalbody{display:block;padding:6px 8px 8px}
+.ppalresult{display:block;font-size:12.5px;font-weight:700;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ppalcombo{display:block;font-size:10.5px;color:var(--mut);line-height:1.45;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ppalbadge{display:inline-block;font-size:10px;border:1px solid var(--fab);color:var(--fab);
+  border-radius:999px;padding:0 6px;margin-top:4px;white-space:nowrap}
+.ppalbadge.part{border-color:var(--line);color:var(--mut)}
+/* v5.83.3: 自分のパレット（色相環で色を集めて保存） */
+.mypalhead{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.mypalhead b{font-size:15px}
+.mypalnew{margin-left:auto;background:var(--accent);color:var(--bg,#241610);border:none;border-radius:999px;
+  padding:6px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;-webkit-touch-callout:none}
+.mypalgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:14px}
+.mypalcard{min-width:0;box-sizing:border-box;text-align:left;font-family:inherit;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer}
+.mypalstrip{display:flex;height:44px;border-bottom:1px solid var(--line)}
+.mypalstrip i{flex:1 1 0}
+.mypalstrip.empty{background:repeating-linear-gradient(45deg,var(--card2) 0 8px,var(--card) 8px 16px)}
+.mypalmeta{display:block;padding:6px 9px 8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mypalmeta small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.mypalempty{margin:0 2px 14px;color:var(--mut);font-size:13px}
+#mypaledit{position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#mypaledit .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:10px 18px max(28px, calc(12px + env(safe-area-inset-bottom,0px)));box-sizing:border-box;animation:cmpdUp .24s ease-out}
+.mypalname{width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-size:16px;font-family:inherit;padding:9px 12px;margin:4px 0 10px}
+.mypalcolors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mypalcolors button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);cursor:pointer;padding:0;position:relative}
+.mypalcolors button span{position:absolute;right:-4px;top:-7px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;width:16px;height:16px;font-size:11px;line-height:15px;color:var(--mut)}
+.mypaladdrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.mypalsel{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
+.mypaladd{flex:1;background:var(--accent);color:var(--bg,#241610);border:none;border-radius:999px;
+  padding:11px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.mypaladd:disabled{opacity:.4}
+.mypaldel{margin-top:16px;background:none;border:none;color:var(--mut);font-size:13px;font-family:inherit;cursor:pointer;padding:6px 0}
+.ppalhead{font-size:15px;margin:4px 0 8px}
 #mixdetail{position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 #mixdetail .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:10px 18px max(28px, calc(12px + env(safe-area-inset-bottom,0px)));box-sizing:border-box;animation:cmpdUp .24s ease-out}
 .mixdcombo{font-size:18px;font-weight:700;line-height:1.5;margin:4px 0 2px}
@@ -5012,6 +5069,7 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
         <button data-lm="era" onclick="setListMode('era')">年代別</button>
         <button data-lm="clk" class="clkbtn" onclick="toggleListClock()" aria-label="古い順／新しい順を切り替える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.1"/></svg><span class="clkdir" id="listClkDir">▲</span></button>
       </span>
+      <button type="button" class="dsswbtn" id="dsSwBtn" onclick="dsSwitchOpen()" aria-haspopup="dialog" aria-label="作家・デザイナー・立役者を切り替える"><span id="dsSwLabel">作家</span><span class="gcaret">▾</span></button>
       <div class="regseg" id="regSeg" role="group" aria-label="表示する地域">
         <button data-r="all" onclick="setListRegion('all')" aria-label="全部（海外と日本を一緒に表示）" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17M5 7.2h14M5 16.8h14"/></svg></button>
         <button data-r="jp" onclick="setListRegion('jp')" aria-pressed="false">日本</button>
@@ -5141,9 +5199,9 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
   <button id="pnEx" onclick="openExhibitions()" aria-label="展示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 20.5h15"/><path d="M6 20.5v-8M10 20.5v-8M14 20.5v-8M18 20.5v-8"/><path d="M3.5 12.5h17"/></svg></button>
   <button id="pnMedia" onclick="openMedia()" aria-label="メディア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h13v13H6.5A2.5 2.5 0 0 1 4 16z"/><path d="M17 9h2.5v7.5a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.5h7M7 16h4.5"/></svg></button>
   <button id="pnArtists" class="on" onclick="switchDataset('artists')" aria-label="作家"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.7 0-.7-.5-1.1-.5-1.8 0-.8.7-1.5 1.6-1.5H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.9 17.2 3.5 12 3.5z"/><circle cx="7.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10" r="1.15" fill="currentColor" stroke="none"/></svg></button>
-  <button id="pnDesigners" onclick="switchDataset('designers')" aria-label="デザイナー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg></button>
-  <button id="pnMakers" onclick="showView('makers')" aria-label="立役者"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c.8-3.4 3.6-5.2 7-5.2s6.2 1.8 7 5.2"/></svg></button>
-  <button id="pnMaterials" onclick="openMaterials()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21"/><path d="M9 7L15 7"/><path d="M6.5 15L19 15"/><path d="M6.5 18L19 18"/><path d="M6.5 21L19 21"/><path d="M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15"/><path d="M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18"/></svg></button>
+  <button id="pnPaints" onclick="openMatTab('paints')" aria-label="絵の具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5v3h-5z"/><path d="M9.5 6 7 9v9.5A1.5 1.5 0 0 0 8.5 20h7A1.5 1.5 0 0 0 17 18.5V9L14.5 6"/><path d="M7 13h10"/></svg></button>
+  <button id="pnCroquis" onclick="openMatTab('drawtrain')" aria-label="クロッキー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1.2-4.2L16.6 4.4a2.05 2.05 0 012.9 0l.1.1a2.05 2.05 0 010 2.9L8.7 18.3l-4.2 1.2z"/><path d="M14.8 6.2l2.9 2.9"/></svg></button>
+  <button id="pnMaterials" onclick="openMatGrid()" aria-label="資料"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21"/><path d="M9 7L15 7"/><path d="M6.5 15L19 15"/><path d="M6.5 18L19 18"/><path d="M6.5 21L19 21"/><path d="M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15"/><path d="M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18"/></svg></button>
   <button id="pnTimeline" onclick="openTimeline()" aria-label="年表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h17"/><circle cx="7.5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12.3" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="17.1" cy="12" r="1.9" fill="currentColor" stroke="none"/></svg></button>
   <button id="pnSize" onclick="openSizeView()" aria-label="展示シミュレーター"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="12.5" height="10" rx="1"/><rect x="8.5" y="9.5" width="12.5" height="10" rx="1"/></svg></button>
   <button id="pnHub" onclick="openHub()" aria-label="メニュー（アートビジネス・制作ガイド・年表・系譜・作家の言葉・展示シミュレーター）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg></button>
@@ -15946,11 +16004,14 @@ refreshBizBtn(); refreshGuideBtn(); refreshTlBtn();
    作家 — carries the active state. */
 $('pnEx').classList.toggle('on', view==='ex' || view==='news' || view==='cal');
 const _pnMd = $('pnMedia'); if(_pnMd) _pnMd.classList.toggle('on', view==='media'); /* v5.82.311 */
-$('pnArtists').classList.toggle('on', DS==='artists' && view!=='settings' && view!=='ex' && view!=='media' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials' && !(isFriendMode() && (view==='timeline' || view==='size'))); /* v5.82.292 */
-$('pnDesigners').classList.toggle('on', DS==='designers' && view!=='settings' && view!=='ex' && view!=='media' && view!=='news' && view!=='cal' && view!=='makers' && view!=='makerdetail' && view!=='materials');
-const _pnMk = $('pnMakers'); if(_pnMk) _pnMk.classList.toggle('on', view==='makers' || view==='makerdetail');
+/* v5.83.3: 作家・デザイナー・立役者は下ピル1つに統合（切り替えは
+   一覧の地球アイコンの左）。空いた枠に絵の具とクロッキー。 */
+$('pnArtists').classList.toggle('on', ['list','detail','era','makers','makerdetail'].indexOf(view) >= 0);
+const _pnPaints = $('pnPaints'); if(_pnPaints) _pnPaints.classList.toggle('on', view==='materials' && typeof matInPaintGroup === 'function' && matInPaintGroup());
+const _pnCro = $('pnCroquis'); if(_pnCro) _pnCro.classList.toggle('on', view==='materials' && typeof MAT !== 'undefined' && MAT.tab==='drawtrain');
 $('navGear').classList.toggle('on', view==='settings');
-const _pnMat = $('pnMaterials'); if(_pnMat) _pnMat.classList.toggle('on', view==='materials');
+const _pnMat = $('pnMaterials'); if(_pnMat) _pnMat.classList.toggle('on', view==='materials' && !(_pnPaints && _pnPaints.classList.contains('on')) && !(_pnCro && _pnCro.classList.contains('on')));
+if(typeof syncDsSwitch === 'function') syncDsSwitch();
 const _pnTl = $('pnTimeline'); if(_pnTl) _pnTl.classList.toggle('on', view==='timeline'); /* v5.82.292 */
 const _pnSz = $('pnSize'); if(_pnSz) _pnSz.classList.toggle('on', view==='size'); /* v5.82.292 */
 }
@@ -18082,6 +18143,57 @@ stashCtx();
 DS = kind; bindCtx();
 editWorks = [];
 updateHeader(); updatePill(); renderSyncStatus();
+}
+/* v5.83.3: 作家／デザイナー／立役者の切り替え（本人 2026-12-31
+   「このタブにさデザイナーとか立役者とか切り替えれるボタンが
+   あれば下のピルタブ一つにまとめれるよね」「cありだな。地球の
+   左ってことでしょ？」「今のやつ崩したくないからいい感じに
+   収めたい」）。ボタンは登録順・年代別の列で地球アイコンの左、
+   列の空きに収める。押すと下シート（横3列・引っ張って閉じる）。 */
+function dsSwitchCurrent(){
+  if(view==='makers' || view==='makerdetail') return 'makers';
+  return DS==='designers'? 'designers': 'artists';
+}
+function syncDsSwitch(){
+  const label = { artists:'作家', designers:'デザイナー', makers:'立役者' }[dsSwitchCurrent()];
+  ['dsSwLabel','mkDsSwLabel'].forEach(id=>{ const el = $(id); if(el) el.textContent = label; });
+}
+function dsSwitchClose(){ const z = document.getElementById('dsswitch'); if(z) z.style.display = 'none'; document.body.style.overflow = ''; }
+function dsSwitchOpen(){
+  if(isFriendMode()) return;
+  let z = document.getElementById('dsswitch');
+  if(!z){ z = document.createElement('div'); z.id = 'dsswitch'; document.body.appendChild(z);
+    z.addEventListener('click', e => { if(e.target === z) dsSwitchClose(); }); }
+  const cur = dsSwitchCurrent();
+  const items = [['artists','作家'],['designers','デザイナー'],['makers','立役者']];
+  z.innerHTML = '<div class="cmpdsheet" role="dialog" aria-label="作家・デザイナー・立役者を切り替える"><div class="cmpdgrab"></div>'
+    + '<div class="cmpdhead"><b>切り替え</b></div>'
+    + '<div class="matgrid3">' + items.map(it =>
+        '<button class="' + (cur===it[0]? 'on': '') + '" aria-pressed="' + (cur===it[0]) + '" onclick="dsSwitchPick(\'' + it[0] + '\')">' + it[1] + '</button>').join('')
+    + '</div></div>';
+  z.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  const sheet = z.querySelector('.cmpdsheet');
+  sheet.style.transform = ''; sheet.style.transition = '';
+  sheet._mixToken = (sheet._mixToken || 0) + 1;
+  if(typeof mixBindDrag === 'function') mixBindDrag(z, sheet, dsSwitchClose);
+}
+function dsSwitchPick(kind){
+  dsSwitchClose();
+  if(isFriendMode()) return;
+  if(kind === 'makers'){ showView('makers'); return; }
+  if(kind === DS){ showView('list'); return; }
+  switchDataset(kind);
+}
+/* v5.83.3: 下ピルの絵の具／クロッキーから資料の該当タブへ直接入る */
+function openMatGrid(){
+  if(view !== 'materials') showView('materials');
+  matTabWheel();
+}
+function openMatTab(t){
+  if(t === 'drawtrain' && typeof DT !== 'undefined') DT.browse = false;
+  if(view === 'materials'){ matSetTab(t); updatePill(); return; }
+  MAT.tab = t;
+  showView('materials');
 }
 /* v32.5.0: the display modes and their labels live in ONE place.
    MODES is the stop order (wide -> micro); MODE_LABELS is the
@@ -28445,15 +28557,31 @@ function matList(){
    and ランダム (the random-photo draw, moved in from its own
    view at his call). One shared header builder keeps the three
    tabs on the same scaffold. */
-const MAT_TABS = [['photos','写真'],['textures','絵肌'],['colors','色'],['paints','画材'],['mixing','混色'],['drawtrain','クロッキー'],['viewpoint','視点'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品']];
+/* v5.83.3: 色・混色は絵の具の中に統合（本人 2026-12-31「画材の
+   中に色と混色は統合したいな」「名前を画材じゃなくて絵の具に
+   すればいいかな」）。資料の入口は「絵の具」1つで、中の小タブで
+   絵の具／色／混色／カラーパレットを切り替える。 */
+/* v5.83.3: 写真・絵肌・視点は「画像」タブに統合（本人 2026-12-31
+   「資料の中の写真と絵肌は統合してタブは画像って名前にして」
+   「視点もいれてね」）。中身は画像タブの中の小タブで切り替える。 */
+const MAT_TABS = [['photos','画像'],['paints','絵の具'],['drawtrain','クロッキー'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品']];
+/* v5.83.3: 混色はパレットに統合（本人 2026-12-31「混色は
+   パレットと統合したい」）。絵の具の中は絵の具／色／パレットの
+   3つで、ドロップダウンを押すとその3つの切り替えが出る。 */
+const MAT_PAINT_GROUP = [['paints','絵の具'],['colors','色'],['paintpalette','パレット']];
+function matInPaintGroup(){
+  return MAT.tab === 'mixing' /* 旧混色タブはパレットへ */
+    || MAT_PAINT_GROUP.some(t => t[0] === MAT.tab)
+    || (typeof MAT_COLOR_GROUP !== 'undefined' && MAT_COLOR_GROUP.some(t => t[0] === MAT.tab));
+}
 /* v5.82.456: 絵画と彫刻のある空間とランダムジェネレーターは
    資料トップの独立タブをやめ、写真タブの中の切替へ合併
    （本人 2026-12-30「写真の中にタブとして合併しよう」）。
    中身・データ・履歴・保存はそのまま、入口だけ移す。 */
-const MAT_PHOTO_GROUP=[['photos','写真'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']];
+const MAT_PHOTO_GROUP=[['photos','写真'],['textures','絵肌'],['viewpoint','視点'],['rooms','絵画と彫刻のある空間'],['random','ランダムジェネレーター']];
 function matPhotoSubHTML(){
   if(!MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)) return '';
-  return '<div class="gwfilter" role="tablist" aria-label="写真の種類">'+MAT_PHOTO_GROUP.map(t=>'<button role="tab" aria-selected="'+(MAT.tab===t[0])+'" class="'+(MAT.tab===t[0]?'on':'')+'" onclick="matSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+  return '<div class="gwfilter" role="tablist" aria-label="画像の種類">'+MAT_PHOTO_GROUP.map(t=>'<button role="tab" aria-selected="'+(MAT.tab===t[0])+'" class="'+(MAT.tab===t[0]?'on':'')+'" onclick="matSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
 } /* v5.82.419: 今ここタブ削除（写真は写真タブの#今ここタグへ、言葉カード削除）、色彩トレーニングは色タブへ統合 */
 const MAT_COLOR_GROUP=[['colors','色'],['colorsearch','色から探す'],['gradmap','グラデーション'],['palette','パレット'],['hadairo','色彩トレーニング'],['structural','構造色']];
 function matColorSubHTML(){
@@ -28461,19 +28589,38 @@ function matColorSubHTML(){
   return '<div class="gwfilter" role="tablist" aria-label="色の種類">'+MAT_COLOR_GROUP.map(t=>'<button role="tab" aria-selected="'+(MAT.tab===t[0])+'" class="'+(MAT.tab===t[0]?'on':'')+'" onclick="matSetTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
 }
 function matHeadHTML(segHTML, rightHTML){
-  const cur = MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab)? ['colors','色']
-    : MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)? ['photos','写真']
+  /* v5.83.3: 資料の左上タイトルは消して上に詰める（本人
+     2026-12-31「資料っていう左上のタイトルが意味なくなるから
+     消して上に詰めてね」）。ドロップダウンは、絵の具の中では
+     絵の具／色／パレットの切り替え、それ以外では資料の種類。 */
+  const cur = MAT.tab === 'paints'? ['paints','絵の具']
+    : MAT.tab === 'paintpalette' || MAT.tab === 'mixing'? ['paintpalette','パレット']
+    : (typeof MAT_COLOR_GROUP !== 'undefined' && MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab))? ['colors','色']
+    : MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)? ['photos','画像']
     : (MAT_TABS.find(t => t[0] === MAT.tab) || MAT_TABS[0]);
-  /* v5.82.465: 「資料」タイトルの右に種類ドロップダウンを入れて
-     1行にし、縦幅を節約する（本人 2026-12-31「資料：画材ってやつ
-     資料ってタイトルの右に入れられない？そしたら縦幅節約できる」）。
-     ドロップダウンの表示は「画材 ▾」に短縮。画材では同じ行の右に
-     チューブ2つ・価格表・顔料表が並ぶ。 */
-  return '<div class="mathead"><div class="tlhead"><h2>資料</h2>'
-    + '<span class="topsp"></span>' + (segHTML || '') + '</div>'
-    + '<div class="matheadrow"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="資料の種類を選ぶ（現在：' + cur[1] + '）" onclick="matTabWheel()"><b>' + cur[1] + '</b><span class="gcaret">▾</span></button>'
+  return '<div class="mathead">'
+    + '<div class="matheadrow"><button type="button" class="mattabbtn" aria-haspopup="dialog" aria-label="'
+    + (matInPaintGroup()? '絵の具・色・パレットを選ぶ（現在：' + cur[1] + '）'
+       : '資料の種類を選ぶ（現在：' + cur[1] + '）')
+    + '" onclick="matHeadPick()"><b>' + cur[1] + '</b><span class="gcaret">▾</span></button>'
+    + (segHTML? '<span class="matheadseg">' + segHTML + '</span>': '')
     + (rightHTML || '') + '</div>'
     + matColorSubHTML() + matPhotoSubHTML() + '</div>';
+}
+function matHeadPick(){
+  if(!matInPaintGroup()){ matTabWheel(); return; }
+  let z = document.getElementById('matgrid');
+  if(!z){ z = document.createElement('div'); z.id = 'matgrid'; document.body.appendChild(z);
+    z.addEventListener('click', e => { if(e.target === z) matGridClose(); }); }
+  const cur = MAT.tab === 'paints'? 'paints'
+    : (MAT.tab === 'paintpalette' || MAT.tab === 'mixing')? 'paintpalette': 'colors';
+  z.innerHTML = '<div class="cmpdsheet" role="dialog" aria-label="絵の具・色・パレットを選ぶ"><div class="cmpdgrab"></div>'
+    + '<div class="cmpdhead"><b>絵の具</b></div>'
+    + '<div class="matgrid3">' + MAT_PAINT_GROUP.map(t =>
+        '<button class="' + (cur === t[0]? 'on': '') + '" aria-pressed="' + (cur === t[0])
+        + '" onclick="matGridPick(\'' + t[0] + '\')">' + t[1] + '</button>').join('')
+    + '</div></div>';
+  z.style.display = 'flex'; document.body.style.overflow = 'hidden';
 }
 /* v5.82.398: 資料タブはホイールで選ぶ（14タブの横スクロール帯は
    画面を占めて探しにくい。回して中央が選択中、右上完了、背景取消）。 */
@@ -28484,12 +28631,13 @@ function matTabWheel(){
     z.addEventListener('click',e=>{ if(e.target===z) matGridClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="資料の種類を選ぶ"><div class="cmpdgrab"></div>'
     +'<div class="cmpdhead"><b>資料</b></div>'
-    +'<div class="matgrid3">'+MAT_TABS.map(t=>'<button class="'+(MAT.tab===t[0]?'on':'')+'" aria-pressed="'+(MAT.tab===t[0])+'" onclick="matGridPick(\''+t[0]+'\')">'+esc(t[1])+(t[0]==='paintsim'?' ↗':'')+'</button>').join('')+'</div></div>';
+    +'<div class="matgrid3">'+MAT_TABS.map(t=>{ const on = MAT.tab===t[0] || (t[0]==='paints' && matInPaintGroup()) || (t[0]==='photos' && MAT_PHOTO_GROUP.some(q=>q[0]===MAT.tab));
+      return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="matGridPick(\''+t[0]+'\')">'+esc(t[1])+(t[0]==='paintsim'?' ↗':'')+'</button>'; }).join('')+'</div></div>';
   z.style.display='flex'; document.body.style.overflow='hidden';
 }
 function matGridClose(){ const z=document.getElementById('matgrid'); if(z) z.style.display='none'; document.body.style.overflow=''; }
 function matGridPick(t){ matGridClose(); matSetTab(t); }
-function matSetTab(t){ if(t==='paintsim'){ location.href='paint-trial.html?v='+APP_VERSION; return; } if(t==='drawtrain') DT.browse=false; MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); }
+function matSetTab(t){ if(t==='mixing') t='paintpalette'; if(t==='paintsim'){ location.href='paint-trial.html?v='+APP_VERSION; return; } if(t==='drawtrain') DT.browse=false; MAT.tab = t; window.scrollTo(0, 0); renderMaterials(); updatePill(); }
 function matTagSet(t){ MAT.tag = t; renderMaterials(); }
 function matTagWheel(){
   /* v5.82.418: タグもホイール廃止、全表示・横3列コンパクトグリッド（本人指定。全表示はいつもまず横3列） */
@@ -31971,7 +32119,7 @@ function gazaiWheelDist(p, w){
   const a = w.C * Math.cos(w.h * Math.PI / 180), b = w.C * Math.sin(w.h * Math.PI / 180);
   return Math.hypot(lab[0] - w.L, lab[1] - a, lab[2] - b);
 }
-function gazaiWheelSVG(L, sel){
+function gazaiWheelSVG(L, sel, pickFn){ pickFn = pickFn || 'paintPickWheel';
   const cx = 100, cy = 100, rOut = 97, rHole = 16, ringW = (rOut - rHole) / 10;
   let out = '<svg viewBox="0 0 200 200" role="group" aria-label="色相環（中心ほど灰色、外ほど鮮やか）">';
   for(let ri = 9; ri >= 0; ri--){
@@ -31982,10 +32130,10 @@ function gazaiWheelSVG(L, sel){
       const cell = gazaiWheelCell(hi, ri, L);
       out += '<path data-hi="' + hi + '" data-ri="' + ri + '" d="M' + pt(r1, a0) + ' L' + pt(r2, a0) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + pt(r2, a1)
         + ' L' + pt(r1, a1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + pt(r1, a0) + ' Z" fill="' + cell.css
-        + '" onclick="paintPickWheel(' + hi + ',' + ri + ')"><title>この色の絵の具</title></path>';
+        + '" onclick="' + pickFn + '(' + hi + ',' + ri + ')"><title>この色</title></path>';
     }
   }
-  out += '<circle cx="100" cy="100" r="' + rHole + '" fill="oklch(' + L.toFixed(2) + ' 0 0)" onclick="paintPickWheelGrey()"><title>灰色・黒・白の絵の具</title></circle>';
+  out += '<circle cx="100" cy="100" r="' + rHole + '" fill="oklch(' + L.toFixed(2) + ' 0 0)" onclick="' + pickFn + 'Grey()"><title>灰色・黒・白</title></circle>';
   if(sel && sel.hi >= 0){
     const r1 = rHole + ringW * sel.ri + 1.3, r2 = rHole + ringW * (sel.ri + 1) - 1.3;
     const mid = (sel.hi * 15 - 90) * Math.PI / 180;
@@ -34195,55 +34343,227 @@ function mixEnsureData(){
   MIX_STATE = 'loading';
   const sc = document.createElement('script');
   sc.src = 'mixing-knowledge.js?v=' + APP_VERSION;
-  sc.onload = () => { MIX_STATE = 'ready'; if(typeof MAT !== 'undefined' && MAT.tab === 'mixing') renderMixing(); };
-  sc.onerror = () => { MIX_STATE = 'error'; if(typeof MAT !== 'undefined' && MAT.tab === 'mixing') renderMixing(); };
+  sc.onload = () => { MIX_STATE = 'ready'; if(typeof MAT !== 'undefined' && (MAT.tab === 'mixing' || MAT.tab === 'paintpalette')) renderPaintPalette(); };
+  sc.onerror = () => { MIX_STATE = 'error'; if(typeof MAT !== 'undefined' && (MAT.tab === 'mixing' || MAT.tab === 'paintpalette')) renderPaintPalette(); };
   document.head.appendChild(sc);
 }
 function mixItems(){ return (typeof window !== 'undefined' && Array.isArray(window.MIXING_KNOWLEDGE))? window.MIXING_KNOWLEDGE: []; }
 function mixSetLane(l){ MAT.mixLane = (MAT.mixLane === l? 'all': l); pillKeepRender(); }
-function mixToggleMakeable(){ MAT.mixMakeable = !MAT.mixMakeable; pillKeepRender(); }
 function mixStripHTML(x){ const hx = (x.hex || []).filter(h => /^#[0-9a-fA-F]{6}$/.test(h)); if(!hx.length) return ''; const rgb = hx.map(h => [1,3,5].map(i => parseInt(h.substr(i,2),16))); const avg = [0,1,2].map(i => Math.round(rgb.reduce((a,c) => a + c[i], 0) / rgb.length)); const res = 'rgb(' + avg.join(',') + ')'; return '<span class="mixstrip" aria-hidden="true">' + hx.map(h => '<i style="background:' + h + '"></i>').join('') + '<i class="res" style="background:linear-gradient(90deg,' + hx[hx.length-1] + ',' + res + ')"></i></span>'; }
-function mixSetQuery(q){ MAT.mixQ = q; renderMixing(); const el = document.getElementById('mixq'); if(el){ el.focus(); const n = el.value.length; try{ el.setSelectionRange(n, n); }catch(e){} } }
-function mixClearQuery(){ MAT.mixQ = ''; renderMixing(); }
-function mixFiltered(){
-  const lane = MAT.mixLane || 'all';
-  const q = String(MAT.mixQ || '').trim().toLowerCase();
-  return mixItems().filter(x => {
-    if(MAT.mixMakeable && !x.mk) return false;
-    if(lane !== 'all' && x.lane !== lane) return false;
-    if(q && (x.combo + ' ' + x.result + ' ' + x.speaker + ' ' + x.cat + ' ' + x.use).toLowerCase().indexOf(q) < 0) return false;
-    return true;
-  });
+function mixSetQuery(q){ MAT.mixQ = q; renderPaintPalette(); const el = document.getElementById('mixq'); if(el){ el.focus(); const n = el.value.length; try{ el.setSelectionRange(n, n); }catch(e){} } }
+function mixClearQuery(){ MAT.mixQ = ''; renderPaintPalette(); }
+/* v5.83.3: カラーパレット（本人 2026-12-31「持ってる絵の具で
+   作れるカラーパレットのタブを作りたい」「持ってないやつも
+   見れるように」）。混色の定石246件を色見本カードで並べる。
+   色見本は材料色の平均の目安（混色タブの色帯と同じ計算）で、
+   実物の色そのものではない。持ってない色で作れる分も
+   絞り込みで見られる。カードを押すと混色の詳細シートが開く。 */
+function ppalAvgRGB(x){
+  const hx = (x.hex || []).filter(h => /^#[0-9a-fA-F]{6}$/.test(h));
+  if(!hx.length) return null;
+  const rgb = hx.map(h => [1,3,5].map(i => parseInt(h.substr(i,2),16)));
+  return [0,1,2].map(i => Math.round(rgb.reduce((a,c) => a + c[i], 0) / rgb.length));
 }
-function renderMixing(){
+function ppalSortKey(x){
+  const rgb = ppalAvgRGB(x);
+  if(!rgb) return [3, 0, 0];
+  const r = rgb[0]/255, g = rgb[1]/255, b = rgb[2]/255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn;
+  const l = (mx + mn) / 2;
+  const sat = d === 0? 0: d / (1 - Math.abs(2*l - 1) || 1);
+  if(sat < 0.10) return [2, -l, 0]; /* 無彩色は後ろ、明るい順 */
+  let h = 0;
+  if(mx === r) h = ((g - b) / d) % 6;
+  else if(mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  return [1, h, -l];
+}
+/* v5.83.3: 自分で色を集めてパレットを作る（本人 2026-12-31
+   「今、自分で色集めてカラーパレット作れる機能あるっけ？」「作って」
+   「色選びはこれがいいな」＝既存の色相環）。色相環＋明度
+   スライダーで選んで集め、名前を付けて端末に保存する。 */
+const MYPAL_KEY = 'zukan.myPalettes.v1';
+function myPalLoad(){
+  try{ const a = JSON.parse(localStorage.getItem(MYPAL_KEY) || '[]');
+    return Array.isArray(a)? a.filter(p => p && p.id && Array.isArray(p.colors)): [];
+  }catch(e){ return []; }
+}
+function myPalSave(list){
+  try{ localStorage.setItem(MYPAL_KEY, JSON.stringify(list)); }catch(e){}
+}
+function myPalSectionHTML(){
+  const list = myPalLoad();
+  let h = '<div class="mypalhead"><b>自分のパレット</b>'
+    + '<button class="mypalnew" onclick="myPalNew()">＋ 作る</button></div>';
+  if(list.length) h += '<div class="mypalgrid">' + list.map(p =>
+      '<button class="mypalcard" onclick="myPalOpen(\'' + escA(p.id) + '\')">'
+      + (p.colors.length
+          ? '<span class="mypalstrip">' + p.colors.map(c => '<i style="background:' + escA(c) + '"></i>').join('') + '</span>'
+          : '<span class="mypalstrip empty"></span>')
+      + '<span class="mypalmeta">' + esc(p.name || '名前なし')
+      + '<small>' + p.colors.length + '色</small></span></button>').join('') + '</div>';
+  return h;
+}
+function myPalNew(){
+  const list = myPalLoad();
+  const p = { id: 'mp' + Date.now().toString(36), name: 'パレット' + (list.length + 1), colors: [] };
+  list.unshift(p); myPalSave(list);
+  myPalOpen(p.id);
+}
+function myPalCurrent(){
+  return myPalLoad().find(p => p.id === MAT.myPalEditId) || null;
+}
+function myPalOpen(id){
+  MAT.myPalEditId = id;
+  if(typeof MAT.myPalL !== 'number') MAT.myPalL = 0.60;
+  MAT.myPalSel = null;
+  myPalRenderEditor();
+}
+function myPalClose(){
+  const z = document.getElementById('mypaledit');
+  if(z) z.style.display = 'none';
+  document.body.style.overflow = '';
+  if(MAT.tab === 'paintpalette') renderPaintPalette();
+}
+function myPalRenderEditor(){
+  const p = myPalCurrent(); if(!p) return;
+  let z = document.getElementById('mypaledit');
+  if(!z){ z = document.createElement('div'); z.id = 'mypaledit'; document.body.appendChild(z);
+    z.addEventListener('click', e => { if(e.target === z) myPalClose(); }); }
+  const L = MAT.myPalL, sel = MAT.myPalSel;
+  z.innerHTML = '<div class="cmpdsheet" role="dialog" aria-label="パレットを作る"><div class="cmpdgrab"></div>'
+    + '<div class="cmpdhead"><b>パレットを作る</b></div>'
+    + '<input class="mypalname" type="text" autocomplete="off" aria-label="パレットの名前" value="' + escA(p.name || '') + '" oninput="myPalRename(this.value)">'
+    + (p.colors.length
+        ? '<div class="mypalcolors">' + p.colors.map((c, i) =>
+            '<button style="background:' + escA(c) + '" aria-label="この色を外す" onclick="myPalRemoveColor(' + i + ')"><span>×</span></button>').join('') + '</div>'
+        : '<p class="mypalempty">下の色相環で色を選んで「追加」を押すと集まります。</p>')
+    + '<div class="gazaiwheelwrap"><div class="gazaiwheel" id="mypalwheelbox">'
+    + gazaiWheelSVG(L, sel, 'myPalPick') + '</div>'
+    + '<div class="gazaiwheellight"><span>暗い</span>'
+    + '<input type="range" min="10" max="95" step="1" value="' + Math.round(L * 100) + '" aria-label="明度" oninput="myPalLight(this.value)">'
+    + '<span>明るい</span></div>'
+    + '<div class="gazaiwheellab">中心ほど灰色、外ほど鮮やか</div></div>'
+    + '<div class="mypaladdrow"><span class="mypalsel" style="background:' + (sel? escA(sel.css): 'transparent') + '"></span>'
+    + '<button class="mypaladd" ' + (sel? '': 'disabled') + ' onclick="myPalAddColor()">この色を追加</button></div>'
+    + '<button class="mypaladd" style="width:100%;margin-top:10px" onclick="myPalClose()">完了</button>'
+    + '<button class="mypaldel" onclick="myPalDelete()">このパレットを削除</button>'
+    + '</div>';
+  z.style.display = 'flex'; document.body.style.overflow = 'hidden';
+  const sheet = z.querySelector('.cmpdsheet');
+  sheet.style.transform = ''; sheet.style.transition = '';
+  sheet._mixToken = (sheet._mixToken || 0) + 1;
+  if(typeof mixBindDrag === 'function') mixBindDrag(z, sheet, myPalClose);
+}
+function myPalPick(hi, ri){
+  const cell = gazaiWheelCell(hi, ri, MAT.myPalL);
+  MAT.myPalSel = { hi: hi, ri: ri, L: cell.L, C: cell.C, h: cell.h, css: cell.css };
+  myPalRenderEditor();
+}
+function myPalPickGrey(){
+  MAT.myPalSel = { hi: -1, ri: -1, L: MAT.myPalL, C: 0, h: 0, css: 'oklch(' + MAT.myPalL.toFixed(2) + ' 0 0)' };
+  myPalRenderEditor();
+}
+function myPalLight(v){
+  MAT.myPalL = Math.min(0.95, Math.max(0.10, Number(v) / 100));
+  if(MAT.myPalSel){
+    const sel = MAT.myPalSel;
+    MAT.myPalSel = sel.hi >= 0
+      ? Object.assign({}, sel, gazaiWheelCell(sel.hi, sel.ri, MAT.myPalL))
+      : Object.assign({}, sel, { L: MAT.myPalL, css: 'oklch(' + MAT.myPalL.toFixed(2) + ' 0 0)' });
+  }
+  const box = document.getElementById('mypalwheelbox');
+  if(box) box.innerHTML = gazaiWheelSVG(MAT.myPalL, MAT.myPalSel, 'myPalPick');
+  const chip = document.querySelector('#mypaledit .mypalsel');
+  if(chip && MAT.myPalSel) chip.style.background = MAT.myPalSel.css;
+}
+function myPalAddColor(){
+  if(!MAT.myPalSel) return;
+  const list = myPalLoad();
+  const p = list.find(q => q.id === MAT.myPalEditId); if(!p) return;
+  p.colors.push(MAT.myPalSel.css);
+  myPalSave(list);
+  myPalRenderEditor();
+}
+function myPalRemoveColor(i){
+  const list = myPalLoad();
+  const p = list.find(q => q.id === MAT.myPalEditId); if(!p) return;
+  p.colors.splice(i, 1);
+  myPalSave(list);
+  myPalRenderEditor();
+}
+function myPalRename(v){
+  const list = myPalLoad();
+  const p = list.find(q => q.id === MAT.myPalEditId); if(!p) return;
+  p.name = v;
+  myPalSave(list);
+}
+function myPalDelete(){
+  myPalSave(myPalLoad().filter(p => p.id !== MAT.myPalEditId));
+  MAT.myPalEditId = null;
+  myPalClose();
+}
+function ppalSetFilter(f){ MAT.palFilter = f; renderPaintPalette(); }
+function renderPaintPalette(){
   const v = $('viewMaterials'); if(!v) return;
   mixEnsureData();
   const items = mixItems();
+  const f = MAT.palFilter || 'mk';
+  const counts = { all: items.length,
+    mk: items.filter(x => x.mk).length,
+    part: items.filter(x => !x.mk && x.part).length,
+    not: items.filter(x => !x.mk && !x.part).length };
   const lane = MAT.mixLane || 'all';
   const lanes = [];
   items.forEach(x => { if(x.lane && lanes.indexOf(x.lane) < 0) lanes.push(x.lane); });
-  const laneLabel = l => l;
-  const laneCount = l => items.filter(x => x.lane === l).length;
-  const shown = mixFiltered();
-  let h = matHeadHTML()
+  const q = String(MAT.mixQ || '').trim().toLowerCase();
+  const shown = items.filter(x =>
+    (f === 'all'? true:
+    f === 'mk'? !!x.mk:
+    f === 'part'? (!x.mk && !!x.part):
+    (!x.mk && !x.part))
+    && (lane === 'all' || x.lane === lane)
+    && (!q || (x.combo + ' ' + x.result + ' ' + x.speaker + ' ' + x.cat + ' ' + x.use).toLowerCase().indexOf(q) >= 0))
+    .slice().sort((a,b) => {
+      const ka = ppalSortKey(a), kb = ppalSortKey(b);
+      return ka[0]-kb[0] || ka[1]-kb[1] || ka[2]-kb[2];
+    });
+  const chip = (key, label) => '<button role="tab" aria-selected="' + (f === key) + '" class="'
+    + (f === key? 'on': '') + '" onclick="ppalSetFilter(\'' + key + '\')">'
+    + label + ' ' + counts[key] + '</button>';
+  let h = matHeadHTML() + myPalSectionHTML()
+    + '<div class="ppalhead"><b>混色で作れる色</b></div>'
     + '<div class="mixsearchrow"><div class="mixsearch">'
     + '<input id="mixq" type="search" autocomplete="off" placeholder="色名・できる色・発言者で検索" value="' + escA(MAT.mixQ || '') + '" oninput="mixSetQuery(this.value)">'
     + (MAT.mixQ? '<button class="mixclear" aria-label="検索を消す" onclick="mixClearQuery()">×</button>': '')
     + '</div></div>'
-    + '<div class="gwfilter" role="tablist" aria-label="混色の種類">'
-    + '<button aria-pressed="' + !!MAT.mixMakeable + '" class="' + (MAT.mixMakeable? 'on': '') + '" onclick="mixToggleMakeable()">手持ちで作れる ' + items.filter(x => x.mk).length + '</button>'
-    + lanes.map(l =>
-        '<button role="tab" aria-selected="' + (lane === l) + '" class="' + (lane === l? 'on': '') + '" onclick="mixSetLane(\'' + escA(l) + '\')">' + esc(laneLabel(l)) + ' ' + laneCount(l) + '</button>').join('') + '</div>';
+    + '<div class="gwfilter" role="tablist" aria-label="パレットの種類">'
+    + chip('mk','手持ちで作れる') + chip('part','一部手持ち')
+    + chip('not','持ってない色で作れる') + chip('all','全部') + '</div>'
+    + '<div class="pinvcats" role="tablist" aria-label="出典の種類">'
+    + lanes.map(l => '<button role="tab" aria-selected="' + (lane === l) + '" class="'
+        + (lane === l? 'on': '') + '" onclick="mixSetLane(\'' + escA(l) + '\')">'
+        + esc(l) + ' ' + items.filter(x => x.lane === l).length + '</button>').join('')
+    + '</div>'
+    + '<p class="ppalnote">混色の定石で作れる色。色見本は材料色の平均の目安です。</p>';
   if(MIX_STATE === 'loading' || MIX_STATE === 'idle') h += '<div class="mixempty">読み込み中…</div>';
   else if(MIX_STATE === 'error') h += '<div class="mixempty">混色データを読み込めませんでした。</div>';
-  else if(!shown.length) h += '<div class="mixempty">当てはまる混色はありません。</div>';
-  else h += '<div class="mixlist">' + shown.map(x =>
-      '<button class="mixcard" onclick="mixDetail(\'' + escA(x.id) + '\')">'
-      + mixStripHTML(x)
-      + '<span class="mixcombo">' + esc(x.combo) + (x.mk? '<span class="mixbadge">手持ちで作れる</span>': x.part? '<span class="mixbadge part">一部手持ち</span>': '') + '</span>'
-      + '<span class="mixresult">→ ' + esc(x.result) + '</span>'
-      + '<span class="mixmeta">' + esc(x.lane) + (x.cat? ' ・ ' + esc(x.cat): '') + '</span>'
-      + '</button>').join('') + '</div>';
+  else if(!shown.length) h += '<div class="mixempty">当てはまる色はありません。</div>';
+  else h += '<div class="ppalgrid">' + shown.map(x => {
+      const rgb = ppalAvgRGB(x);
+      const hx = (x.hex || []).filter(q => /^#[0-9a-fA-F]{6}$/.test(q));
+      const chipBg = rgb ? 'background:rgb(' + rgb.join(',') + ')' : '';
+      return '<button class="ppalcard" onclick="mixDetail(\'' + escA(x.id) + '\')">'
+        + '<span class="ppalchip' + (rgb? '': ' nohex') + '"' + (chipBg? ' style="' + chipBg + '"': '') + '></span>'
+        + '<span class="ppalbody"><span class="ppalresult">' + esc(x.result) + '</span>'
+        + '<span class="ppalcombo">' + esc(x.combo) + '</span>'
+        + (f !== 'all'? ''
+          : x.mk? '<span class="ppalbadge">手持ちで作れる</span>'
+          : x.part? '<span class="ppalbadge part">一部手持ち</span>'
+          : '<span class="ppalbadge part">持ってない色</span>')
+        + '</span></button>';
+    }).join('') + '</div>';
   v.innerHTML = h;
 }
 function mixDetailClose(){
@@ -34275,7 +34595,7 @@ function mixDetail(id){
   sheet._mixToken = (sheet._mixToken || 0) + 1;
   mixBindDrag(z, sheet);
 }
-function mixBindDrag(z, sheet){
+function mixBindDrag(z, sheet, closeFn){
   let y0 = null, x0 = 0, dy = 0, active = false, t0 = 0;
   const begin = (cx, cy, target) => {
     if(target.closest && target.closest('a,input,button')) return false;
@@ -34305,7 +34625,7 @@ function mixBindDrag(z, sheet){
     if(!cancelled && was && (d > 70 || (d > 36 && vel > 0.45))){
       sheet.style.transform = 'translateY(110%)';
       const token = sheet._mixToken = (sheet._mixToken || 0) + 1;
-      setTimeout(() => { if(sheet._mixToken === token) mixDetailClose(); }, 220);
+      setTimeout(() => { if(sheet._mixToken === token) (closeFn || mixDetailClose)(); }, 220);
     } else {
       sheet.style.transform = '';
       setTimeout(() => { sheet.style.transition = ''; }, 240);
@@ -34331,7 +34651,8 @@ function renderMaterials(){
   if(MAT.tab === 'rooms'){ renderRooms(); return; }
   if(MAT.tab === 'colors'){ renderColors(); return; }
   if(MAT.tab === 'paints'){ renderPaints(); return; }
-  if(MAT.tab === 'mixing'){ renderMixing(); return; }
+  if(MAT.tab === 'mixing'){ renderPaintPalette(); return; }
+  if(MAT.tab === 'paintpalette'){ renderPaintPalette(); return; }
   if(MAT.tab === 'colorsearch'){ renderColorSearch(); return; }
   if(MAT.tab === 'hadairo'){ renderHadairo(); return; }
   if(MAT.tab === 'structural'){ renderStructural(); return; }
@@ -40937,7 +41258,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.83.2'; /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.83.3'; /* v5.83.3: 下ピルタブ再編（本人 2026-12-31）。作家・デザイナー・立役者は登録順/年代別の列・地球アイコンの左の切り替えボタンにまとめ、下ピルには絵の具とクロッキーを入れた。色・混色・カラーパレットは絵の具の中に統合 */ /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -41010,7 +41331,7 @@ function applyUpdateRestore(){
   }
   try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
   if(snap.view === 'materials'){
-    const tabs = MAT_TABS.map(t => t[0]).concat(MAT_PHOTO_GROUP.map(t => t[0]), MAT_COLOR_GROUP.map(t => t[0]));
+    const tabs = MAT_TABS.map(t => t[0]).concat(MAT_PHOTO_GROUP.map(t => t[0]), MAT_COLOR_GROUP.map(t => t[0]), MAT_PAINT_GROUP.map(t => t[0]));
     if(snap.matTab && tabs.indexOf(snap.matTab) >= 0) MAT.tab = snap.matTab;
     if(snap.paint && typeof PAINTUI !== 'undefined'){
       const cats = ['oil','water','brush','knife','other','price','pigments'];
@@ -41321,7 +41642,7 @@ function arcIcon(name, size){
   return '<img class="pxicon arcicon" data-arcicon="'+name+'" style="width:'+size+'px;height:'+size+'px" src="data:image/png;base64,'+ARC_ICON_PNG[name]+'" alt="" aria-hidden="true" draggable="false">';
 }
 const ARC_ICON_MAP = {pnEx:['museum',32],pnMedia:['newspaper',32],pnArtists:['palette',32],
-  pnDesigners:['pencil',32],pnMakers:['charm',32],pnMaterials:['files',32],
+  pnCroquis:['pencil',32],pnMaterials:['files',32],
   pnTimeline:['timeline',32],pnSize:['frame',32],navBell:['bell',24],navGear:['gear',24],
   slimSearch:['search',22]}; /* v5.82.332: カメラも元の形へ戻す（テーマONはDamplowのカメラ、通常は線画） */
 function applyArcIcons(){
@@ -41362,8 +41683,8 @@ const WIN_PIX = {
   pnEx:[".......##.......","......####......",".....######.....","....########....","...##########...","..############..",".##############.","..##..##..##....","..##..##..##....","..##..##..##....","..##..##..##....","..##..##..##....",".##############.",".##############.","................","................"],
   pnMedia:[".############...",".#..........#.#.",".#.########.#.#.",".#..........#.#.",".#.######...#.#.",".#..........#.#.",".#.########.#.#.",".#..........#.#.",".#.####.....#.#.",".#..........#.#.",".############.#.","..############..","................","................","................","................"],
   pnArtists:[".....######.....","...##......##...","..#..##..##..#..",".#............#.","#..............#","#...##.........A","#..............#",".#............#.","..#..........#..","...##......##...",".....######.....","................","................","................","................","................"],
-  pnDesigners:["............##..","...........#..#.","..........#..##.",".........#..#...","........#..#....",".......#..#.....","......#..#......",".....#..#.......","....#..#........","...#..#.........","..#..#..........",".#..#...........","##..............","#...............","................","................"],
-  pnMakers:["......####......",".....#....#.....",".....#....#.....","......####......",".......##.......","....########....","...#........#...","..#..........#..","..#..........#..",".#............#.",".#............#.","................","................","................","................","................"],
+  pnCroquis:["............##..","...........#..#.","..........#..##.",".........#..#...","........#..#....",".......#..#.....","......#..#......",".....#..#.......","....#..#........","...#..#.........","..#..#..........",".#..#...........","##..............","#...............","................","................"],
+  pnPaints:["......####......","......#..#......",".....######.....","....#......#....","...#........#...","...#..RRRR..#...","...#..RRRR..#...","...#........#...","...#........#...","....#......#....","....########....",".....#....#.....","................","................","................","................"],
   pnMaterials:["..############..","..#..........#..","..#.########.#..","..#..........#..","..#.########.#..","..#..........#..","..#.########.#..","..#..........#..","..#.######...#..","..#..........#..","..############..","................","................","................","................","................"],
   pnTimeline:["................","................","................","................","................","................","..##....##....##",".####..####..###","..##....##....##","................","################","................","................","................","................","................"],
   pnSize:[".##############.",".#............#.",".#..##....##..#.",".#............#.",".#............#.",".#....####....#.",".#............#.",".#............#.",".##############.","......####......",".....######.....","....########....","................","................","................","................"]
@@ -42441,7 +42762,8 @@ function buildMakersView(d){
     + '<button data-mkm="reg" onclick="setMakerSort(\'reg\')">登録順</button>'
     + '<button data-mkm="era" onclick="setMakerSort(\'era\')">年代別</button>'
     + '<button data-mkm="clk" class="clkbtn" onclick="toggleMakerClock()" aria-label="古い順／新しい順を切り替える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.1"/></svg><span class="clkdir" id="mkClkDir">▲</span></button>'
-    + '</span><div class="regseg" id="mkRegSeg" role="group" aria-label="表示する地域">'
+    + '</span><button type="button" class="dsswbtn" id="mkDsSwBtn" onclick="dsSwitchOpen()" aria-haspopup="dialog" aria-label="作家・デザイナー・立役者を切り替える"><span id="mkDsSwLabel">立役者</span><span class="gcaret">▾</span></button>'
+    + '<div class="regseg" id="mkRegSeg" role="group" aria-label="表示する地域">'
     + '<button data-mr="all" onclick="setMakerRegion(\'all\')" aria-label="全部（海外と日本を一緒に表示）" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17M5 7.2h14M5 16.8h14"/></svg></button>'
     + '<button data-mr="jp" onclick="setMakerRegion(\'jp\')" aria-pressed="false">日本</button>'
     + '<button data-mr="west" onclick="setMakerRegion(\'west\')" aria-pressed="false">海外</button></div></div></div>'
