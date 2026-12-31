@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.83.1">
+<meta name="app-version" content="5.83.2">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4162,6 +4162,7 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
    写す切り取りに変え、キャップに上5px・下7pxの余白を残して
    インセットを枠外へ出す。 */
 .pinvdtube.cropinset{width:322.6%; height:125.8%; max-width:none; object-fit:fill; position:relative; left:-109.7%; top:-4.4%}
+.pinvselcount{flex:none; margin-left:auto; font-size:12.5px; color:var(--muted); padding-left:8px}
 .pinvmore{display:block; width:100%; margin-top:6px; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); font-size:14px; font-weight:700; font-family:inherit; cursor:pointer}
 .pinvdseries{flex:0 0 auto; min-width:20px; text-align:center; font-size:12px; font-weight:700; color:var(--text); border:1.5px solid currentColor; padding:1px 4px; line-height:1.35; margin-top:1px}
 .pinvdstar{flex:0 0 auto; margin-left:auto; font-size:22px; line-height:1; padding:0 2px; border:none; background:transparent; color:var(--muted); cursor:pointer}
@@ -31889,8 +31890,15 @@ function gazaiHueOf(p){
     const ex = {'008':'pink','009':'pink','010':'violet','012':'brown','111':'orange','118':'orange','122':'orange','126':'orange','131':'pink','134':'white','136':'orange','137':'brown','138':'pink','139':'brown','140':'brown','141':'brown','142':'brown','143':'brown','144':'orange','165':'orange','168':'orange','178':'brown','179':'orange','181':'orange','182':'pink','183':'pink','184':'pink','185':'pink','186':'orange','187':'pink','188':'pink','201':'red','202':'brown','203':'red','214':'orange','215':'brown','216':'brown','261':'black','262':'black','263':'black','264':'black','271':'white','272':'white','274':'white','275':'white','277':'white','278':'white','279':'white','280':'white','322':'green','331':'orange','332':'yellow','335':'yellow'};
     if(ex[code]) return ex[code];
   }
+  /* v5.83.2: 「レッドシェード」等の寄せ言葉は色の本体ではない
+     （フタロブルーレッドシェードが赤に落ちていた）。シェード／
+     イッシュの色言葉を外してから判定する。「グレイン」の
+     「グレイ」誤判定も防ぐ（ブラウンスティルドグレイン）。 */
+  const baseName = name.replace(/(レッド|ブルー|グリーン|イエロー|イエロ|バイオレット|オレンジ)(シェード|イッシュ|ウィッシュ)/g, '');
   const rules = [
-    [/グレー|グレイ/, 'grey'], [/ホワイト/, 'white'], [/ブラック/, 'black'],
+    [/モノクローム.*クール/, 'grey'],
+    [/グレー|グレイ(?!ン)/, 'grey'], [/ホワイト/, 'white'], [/ブラック/, 'black'],
+    [/^シルバー$|パールシルバー/, 'grey'], [/パープルマダー/, 'violet'],
     [/ブラウンピンク|ブラウンマダー/, 'brown'], [/ピンクベージュ/, 'pink'],
     [/ベージュ/, 'brown'], [/ピンク|マゼンタ|オペラ/, 'pink'],
     [/ガーネット/, 'red'], [/ローズド/, 'pink'],
@@ -31898,10 +31906,10 @@ function gazaiHueOf(p){
     [/インディアンイエロー/, 'orange'], [/オレンジ/, 'orange'],
     [/イエロー|オーレオリン|ジョンブリアン/, 'yellow'],
     [/ブラウン|アンバー|シェンナ|セピア|テラローザ|バンダイク/, 'brown'],
-    [/レッド|バーミリオン|スカーレット|クリムゾン|マルーン|ローズマダー|アリザリン/, 'red'],
+    [/レッド|バーミリオン|スカーレット|クリムゾン|マルーン|ローズマダー|アリザリン|カーマイン/, 'red'],
     [/バイオレット|モーブ|パープル/, 'violet'],
     [/ブルー|インジゴ|インディゴ|シアニン|ウルトラマリン/, 'blue']];
-  for(const r of rules) if(r[0].test(name)) return r[1];
+  for(const r of rules) if(r[0].test(baseName)) return r[1];
   const m = /^#([0-9a-fA-F]{6})$/.exec((p && p.hex) || '');
   if(!m) return 'grey';
   const n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
@@ -32442,12 +32450,40 @@ function gazaiBrandRank(m){
   const i = order.indexOf(m || '');
   return i >= 0? i: 50;
 }
-function gazaiItemSort(a, b){
-  return ((b.owned?1:0)-(a.owned?1:0)) || gazaiBrandRank(a.maker) - gazaiBrandRank(b.maker)
+/* v5.83.2: 画材一覧は色別に並べる（本人 2026-12-31「白が先頭なのは
+   別にいいんだけど、色別で並んでた方が見やすいかな」）。閲覧は
+   色が最優先で白→赤・橙・黄・緑・青・紫・桃・茶・灰・黒（色丸の
+   順、白だけ先頭へ）、同色内は持ってる先→ブランド順→ライン→
+   品番→名前。持ってる優先を最優先にすると色の並びが2周して
+   境目で混乱するため（辛口批評 2026-12-31）。検索の同点内だけは
+   従来通り持ってる先（gazaiItemSort）。その他画材・筆・ナイフは
+   持ってる優先のまま色別（メディウムは末尾、筆・ナイフは色で
+   並べない）。 */
+const GAZAI_HUE_SORT = ['white','red','orange','yellow','green','blue','violet','pink','brown','grey','black'];
+function gazaiHueRank(p){
+  const cat = gazaiCatOf(p);
+  if(cat === 'brush' || cat === 'knife') return 0;
+  if(/メディウム|メジウム/i.test(String((p && p.name) || ''))) return 99;
+  const i = GAZAI_HUE_SORT.indexOf(gazaiHueOf(p));
+  return i >= 0? i: GAZAI_HUE_SORT.length;
+}
+function gazaiItemTailSort(a, b){
+  return gazaiBrandRank(a.maker) - gazaiBrandRank(b.maker)
     || String(a.maker || '').localeCompare(String(b.maker || ''), 'ja')
     || String(a.line || '').localeCompare(String(b.line || ''), 'ja')
     || String(a.code || '9999').localeCompare(String(b.code || '9999'), 'ja', { numeric: true })
     || String(a.name).localeCompare(String(b.name), 'ja');
+}
+function gazaiItemSort(a, b){
+  return ((b.owned?1:0)-(a.owned?1:0)) || gazaiHueRank(a) - gazaiHueRank(b)
+    || gazaiItemTailSort(a, b);
+}
+function gazaiBrowseSort(a, b){
+  const cat = gazaiCatOf(a);
+  if(cat === 'oil' || cat === 'water')
+    return gazaiHueRank(a) - gazaiHueRank(b)
+      || ((b.owned?1:0)-(a.owned?1:0)) || gazaiItemTailSort(a, b);
+  return gazaiItemSort(a, b);
 }
 function paintToggleOwn(v){
   if(!gazaiIsPaintCat(PAINTUI.cat)) PAINTUI.cat = 'oil';
@@ -32899,7 +32935,7 @@ function paintFiltered(){
     list = (near.length >= 3? near.slice(0, 12): scored.slice(0, 6)).map(x => x[1]);
     return list;
   }
-  list.sort(gazaiItemSort);
+  list.sort(q? gazaiItemSort: gazaiBrowseSort);
   if(qScore) list.sort((a, b) => (qScore.get(b) || 0) - (qScore.get(a) || 0));
   return list;
 }
@@ -32930,10 +32966,21 @@ function paintCardHTML(p){
     + '" onclick="event.stopPropagation();paintToggleFav(\'' + escA(p.id) + '\')">' + (p.fav? '★': '☆') + '</button>'
     + '</div>';
 }
+function paintFilterIsActive(){
+  return !!((PAINTUI.q || '').trim() || PAINTUI.hues.length || PAINTUI.transs.length
+    || PAINTUI.covers.length || PAINTUI.blends.length || PAINTUI.series.length
+    || PAINTUI.brands.length || PAINTUI.owns.length || PAINTUI.wheel);
+}
 function paintListHTML(){
   const list = paintFiltered();
   if(!list.length) return '<div class="mtmsg">この条件の' + esc(gazaiCatLabel(PAINTUI.cat)) + 'はありません。</div>';
-  const shown = list.slice(0, PAINTUI.limit || 120);
+  /* v5.83.2: 絞ったら全部出る（本人 2026-12-31「ちゃんと絞ったら
+     全部出るようにしてね」）。上限120件で赤121色・隠蔽★★★194色
+     などが「もっと見る」の向こうに隠れていた。絞り込み中は600件
+     まで全部出し、件数も出す。全表示（870色）と持ってないだけ
+     （751色）は従来通り少しずつ出す。 */
+  const filtered = paintFilterIsActive();
+  const shown = (filtered && list.length <= 600)? list: list.slice(0, PAINTUI.limit || 120);
   let h = '<div class="pinvgrid">' + shown.map(paintCardHTML).join('') + '</div>';
   if(list.length > shown.length)
     h += '<button type="button" class="pinvmore" onclick="paintMore()">もっと見る（あと' + (list.length - shown.length) + '色）</button>';
@@ -33584,13 +33631,13 @@ function gazaiFilterSheetHTML(){
     h += sec('隠蔽力', '<div class="pinvfilters" role="group" aria-label="隠蔽力で選ぶ（複数選択）">'
       + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.covers.indexOf(v) >= 0)
         + '" aria-label="隠蔽力 星' + v + '" class="' + (PAINTUI.covers.indexOf(v) >= 0? 'on': '')
-        + '" onclick="paintToggleAxisFilter(\'cover\',' + v + ')">' + '☆'.repeat(v) + ' '
+        + '" onclick="paintToggleAxisFilter(\'cover\',' + v + ')">' + '★'.repeat(v) + ' '
         + all.filter(p => gazaiAxisOf(p, 'cover') === v).length + '</button>').join('')
       + '</div>');
     h += sec('着色力', '<div class="pinvfilters" role="group" aria-label="着色力で選ぶ（複数選択）">'
       + [1,2,3].map(v => '<button type="button" aria-pressed="' + (PAINTUI.blends.indexOf(v) >= 0)
         + '" aria-label="着色力 星' + v + '" class="' + (PAINTUI.blends.indexOf(v) >= 0? 'on': '')
-        + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '☆'.repeat(v) + ' '
+        + '" onclick="paintToggleAxisFilter(\'blend\',' + v + ')">' + '★'.repeat(v) + ' '
         + all.filter(p => gazaiAxisOf(p, 'blend') === v).length + '</button>').join('')
       + '</div>');
     h += sec('シリーズ', gazaiSeriesChipsHTML(all));
@@ -33614,13 +33661,18 @@ function gazaiSelectedFilterHTML(){
   });
   if(PAINTUI.wheel) chips.push(['色相環', 'paintClearWheel()']);
   PAINTUI.transs.forEach(t => chips.push([t, "paintToggleTrans('" + escA(t) + "')"]));
-  PAINTUI.covers.forEach(v => chips.push(['隠蔽' + '☆'.repeat(v), "paintToggleAxisFilter('cover'," + v + ')']));
-  PAINTUI.blends.forEach(v => chips.push(['着色' + '☆'.repeat(v), "paintToggleAxisFilter('blend'," + v + ')']));
+  PAINTUI.covers.forEach(v => chips.push(['隠蔽' + '★'.repeat(v), "paintToggleAxisFilter('cover'," + v + ')']));
+  PAINTUI.blends.forEach(v => chips.push(['着色' + '★'.repeat(v), "paintToggleAxisFilter('blend'," + v + ')']));
   PAINTUI.series.forEach(v => chips.push(['シリーズ' + v, "paintToggleSeries('" + escA(v) + "')"]));
-  if(!chips.length) return '';
+  if(!paintFilterIsActive()) return '';
+  /* v5.83.2: ヒット件数は色丸の下の条件チップ列の一番右
+     （本人 2026-12-31「色のやつの下の隠蔽力×とか書いてある
+     列の一番右で」）。検索だけ・持ってるだけの時も列を出して
+     件数だけ右に置く。 */
   return '<div class="pinvselchips" role="group" aria-label="選択中の絞り込み（押すと外れる）">'
     + chips.map(c => '<button type="button" aria-label="' + escA(c[0])
       + 'の絞り込みを外す" onclick="' + c[1] + '">' + esc(c[0]) + ' ×</button>').join('')
+    + '<span class="pinvselcount">' + paintFiltered().length + '色</span>'
     + '</div>';
 }
 function renderPaints(){
@@ -40885,7 +40937,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.83.1'; /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.83.2'; /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
