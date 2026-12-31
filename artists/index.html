@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.83.0">
+<meta name="app-version" content="5.83.1">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -32614,6 +32614,20 @@ function paintsSave(arr){
   try{ localStorage.setItem(paintsKey(), JSON.stringify(arr)); }catch(e){}
   if(!isFriendMode()) flushArtistRequests();
 }
+/* v5.83.1: updated_at は文字列でなく時刻で比べる（本人
+   2026-12-31「なぜか星変えれない」）。正本側の44件に
+   「2026-12-31T12:17:33+09:00」形式の刻印が入っており、
+   文字列比較では端末の新しい刻印「…T05:20:00Z」より常に
+   勝って、星を押して保存した直後に古いレコードで上書き
+   されていた。形式（Z／+09:00）が混ざっても同じ瞬間は
+   同じとして扱う。読めない刻印は作家側 stampGt と同じく
+   文字列比較へ落とす（意味論を1つに寄せる）。 */
+function paintsStampGt(a, b){
+  const sa = a || '', sb = b || '';
+  const ta = Date.parse(sa), tb = Date.parse(sb);
+  if(!isNaN(ta) && !isNaN(tb)) return ta > tb;
+  return sa > sb;
+}
 function paintsMergeInto(local, remote){
   const byId = {};
   (local || []).forEach(p => { if(p && p.id) byId[p.id] = p; });
@@ -32621,7 +32635,7 @@ function paintsMergeInto(local, remote){
   (remote || []).forEach(p => {
     if(!p || !p.id || !p.name) return;
     const cur = byId[p.id];
-    if(!cur || String(p.updated_at || '') > String(cur.updated_at || '')){ byId[p.id] = p; changed = true; }
+    if(!cur || paintsStampGt(p.updated_at, cur.updated_at)){ byId[p.id] = p; changed = true; }
   });
   return { items: Object.keys(byId).map(k => byId[k]), changed: changed };
 }
@@ -38664,7 +38678,7 @@ function mergeDataInto(local, incoming, opts){
       if(jx>=0){
         const la0 = local.artists[jx];
         const aliasHit = (ia.aliases||[]).indexOf(la0.name)>=0 || (la0.aliases||[]).indexOf(ia.name)>=0;
-        if(aliasHit || (ia.updated_at||'') >= (la0.updated_at||'')){ ix = jx; idRename = true; }
+        if(aliasHit || !stampGt(la0.updated_at, ia.updated_at)){ ix = jx; idRename = true; }
       }
     }
     if(ix<0) ix = local.artists.findIndex(a=>a.name===ia.name);
@@ -38743,7 +38757,7 @@ function mergeDataInto(local, incoming, opts){
     /* v5.70.0: on an id-matched rename the incoming name is
        the person's name even at equal stamps (the scalar rule
        above needs a strictly newer stamp to move a name). */
-    if(idRename && (ia.updated_at||'') >= (la.updated_at||'')) merged.name = ia.name;
+    if(idRename && !stampGt(la.updated_at, ia.updated_at)) merged.name = ia.name;
     if(ia.tags && ia.tags.length) merged.tags = ia.tags;
     /* v2.65: books are curated wholesale on the Muse side — a
        non-empty incoming set replaces the local one. */
@@ -38777,7 +38791,7 @@ function mergeDataInto(local, incoming, opts){
     /* v5.57.0: work_groups, same wholesale treatment. */
     if(ia.work_groups && ia.work_groups.length) merged.work_groups = ia.work_groups;
     /* thumb_pinned_at: keep the latest pin event from either side */
-    if(ia.thumb_pinned_at && (!la.thumb_pinned_at || ia.thumb_pinned_at > la.thumb_pinned_at)) merged.thumb_pinned_at = ia.thumb_pinned_at;
+    if(ia.thumb_pinned_at && (!la.thumb_pinned_at || stampGt(ia.thumb_pinned_at, la.thumb_pinned_at))) merged.thumb_pinned_at = ia.thumb_pinned_at;
     /* v5.67.0: held （保留）, the record-level holding flag — the
        NEWER record's statement wins (the scalarConverge
        authority above): a data-side set or clear always bumps
@@ -38798,8 +38812,8 @@ function mergeDataInto(local, incoming, opts){
        and the other side's works append — EXCEPT a device-side
        thumbnail pin the remote has not seen yet, which keeps local
        order (the v2.52 pin contract). */
-    const remoteNewer = (ia.updated_at||'') >= (la.updated_at||'');
-    const localPinUnseen = !!(la.thumb_pinned_at && la.thumb_pinned_at !== ia.thumb_pinned_at && (!ia.thumb_pinned_at || la.thumb_pinned_at > ia.thumb_pinned_at));
+    const remoteNewer = !stampGt(la.updated_at, ia.updated_at); /* v5.83.1: 時刻比較（文字列だと+09:00刻印が新しい端末編集に勝つ） */
+    const localPinUnseen = !!(la.thumb_pinned_at && la.thumb_pinned_at !== ia.thumb_pinned_at && (!ia.thumb_pinned_at || stampGt(la.thumb_pinned_at, ia.thumb_pinned_at)));
     const useRemoteBase = remoteNewer && !localPinUnseen;
     const baseWorks = useRemoteBase ? (ia.works||[]) : (la.works||[]);
     const otherWorks = useRemoteBase ? (la.works||[]) : (ia.works||[]);
@@ -38918,7 +38932,7 @@ function convergeDataToServer(local, remoteFull, anchor){
       const k = String(a.id);
       if(seenId.has(k)){
         const ix = seenId.get(k);
-        if((a.updated_at||'') > (kept[ix].updated_at||'')) kept[ix] = a;
+        if(stampGt(a.updated_at, kept[ix].updated_at)) kept[ix] = a;
         deduped++; return;
       }
       seenId.set(k, kept.length); kept.push(a);
@@ -40871,7 +40885,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.83.0'; /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.83.1'; /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
