@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.83.6">
+<meta name="app-version" content="5.83.7">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -598,10 +598,14 @@ html[lang="en"] .sortrow .seg button{font-size:11.5px; padding:5px 10px;} html[l
 #viewer .vbar #vmenubtn{width:52px; height:38px; min-height:38px; padding:0 0 13px; font-size:22px; letter-spacing:0; line-height:1; border-radius:999px;}
 /* v5.82.439 (his call 2026-12-30): heart = liked work,
    star = reference for his own work, hang simulation outside;
-   ... stays rightmost. Rest (bookmark/hires/orig) in the menu. */
+   ... stays rightmost. Rest (bookmark/hires/orig) in the menu.
+   v5.83.7 (his call 2027-01-01): icons swapped only — star =
+   liked work, monochrome pencil (A案, reversed, 15deg) =
+   reference. Data meaning unchanged (favorites.works / .ref). */
 #viewer .vbar .viconbtn{width:44px; height:38px; min-height:38px; padding:0; font-size:21px; line-height:1; display:inline-flex; align-items:center; justify-content:center;}
-#viewer .vbar #vfav.on{color:#e35d6a; border-color:#e35d6a;}
-#viewer .vbar #vref.on{color:#e3a93c; border-color:#e3a93c;}
+#viewer .vbar #vfav.on{color:#e3a93c; border-color:#e3a93c;}
+#viewer .vbar #vref.on{color:#241610; background:#e3a93c; border-color:#e3a93c;}
+#viewer .vbar #vrefIcon{display:inline-block; transform:scaleX(-1) rotate(15deg) translate(1px,1px); font-size:27px;}
 #viewer .vbar #vhang svg{width:23px; height:23px; display:block;}
 #vmenu{position:fixed; inset:0; z-index:160;}
 #vmenu.hidden{display:none;}
@@ -5211,8 +5215,8 @@ try{var r=localStorage.getItem('zukan.settings');if(r){var z=JSON.parse(r);var h
   <div class="vdeep" id="vdeep" hidden></div>
   <div class="vbar">
     <span class="vcount" id="vcount"></span>
-    <button id="vfav" class="viconbtn" onclick="toggleFavWork()" aria-label="好きな作品に保存" aria-pressed="false"><span id="vfavIcon">♡</span></button>
-    <button id="vref" class="viconbtn" onclick="toggleRefWork()" aria-label="参考作品に保存" aria-pressed="false"><span id="vrefIcon">☆</span></button>
+    <button id="vfav" class="viconbtn" onclick="toggleFavWork()" aria-label="好きな作品に保存" aria-pressed="false"><span id="vfavIcon">☆</span></button>
+    <button id="vref" class="viconbtn" onclick="toggleRefWork()" aria-label="参考作品に保存" aria-pressed="false"><span id="vrefIcon">✎︎</span></button>
     <button id="vhang" class="viconbtn" onclick="hangFromViewer()" aria-label="展示シミュレーションで見る" style="display:none"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="11" r="6" fill="currentColor" stroke="none"/><path d="M50 17 L21 34 M50 17 L79 34" stroke-width="5"/><rect x="15" y="32" width="70" height="52" stroke-width="6"/><rect x="26" y="43" width="48" height="30" stroke-width="4"/><path d="M26 73 L40 57 L50 66 L58 59 L74 73" stroke-width="4"/></svg></button>
     <button id="vmenubtn" onclick="openVMenu()" aria-label="メニュー" aria-haspopup="true">…</button>
   </div>
@@ -26497,7 +26501,7 @@ async function toggleRefWork(){
   const ok = await setRefWork(a, w, on);
   syncVRefBtn();
   if(!ok){ toast('保存できませんでした', 2600); return; }
-  toast(on? '参考作品に入れたよ（星）': '参考作品から外したよ', 1800);
+  toast(on? '参考に入れたよ': '参考から外したよ', 1800);
 }
 function syncVRefBtn(){
   const b = $('vref'); if(!b) return;
@@ -26508,7 +26512,7 @@ function syncVRefBtn(){
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on? 'true': 'false');
   b.setAttribute('aria-label', on? '参考作品から外す': '参考作品に保存');
-  const ic = $('vrefIcon'); if(ic) ic.textContent = on? '★': '☆';
+  const ic = $('vrefIcon'); if(ic) ic.textContent = '✎︎'; /* v5.83.7: pencil stays; .on colour shows state */
 }
 function favsMerge(fileFavs){
   if(isFriendMode()) return favsLoad(); /* v5.82.291: his favorites never merge into friend mode */
@@ -26579,7 +26583,7 @@ function favWorksResolved(){
 function favWorksHTML(){
   const list = favWorksResolved();
   FAVWORKS_RENDERED = list;
-  if(!list.length) return '<div class="empty">好きな作品はまだありません。作品を開いて ♡ を押すと、ここに集まります</div>';
+  if(!list.length) return '<div class="empty">好きな作品はまだありません。作品を開いて ☆ を押すと、ここに集まります</div>';
   const tiles = list.map((r, i)=>{
     const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
     const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
@@ -26631,7 +26635,7 @@ function refWorksResolved(){
 function refWorksHTML(){
   const list = refWorksResolved();
   REFWORKS_RENDERED = list;
-  if(!list.length) return '<div class="empty">参考作品はまだありません。作品を開いて ☆ を押すと、自分の作品のための参考としてここに集まります</div>';
+  if(!list.length) return '<div class="empty">参考作品はまだありません。作品を開いて鉛筆アイコンを押すと、自分の作品のための参考としてここに集まります</div>';
   const tiles = list.map((r, i)=>{
     const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
     const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
@@ -26672,7 +26676,7 @@ function favDrawingsResolved(){
 function favDrawingsHTML(){
   const list = favDrawingsResolved();
   FAVDRAW_RENDERED = list;
-  if(!list.length) return '<div class="empty">好きなドローイングはまだありません。ドローイングを開いて ♡ を押すと、ここに集まります</div>';
+  if(!list.length) return '<div class="empty">好きなドローイングはまだありません。ドローイングを開いて ☆ を押すと、ここに集まります</div>';
   const tiles = list.map((r, i)=>{
     const url = (r.w && r.w.img && r.w.img.url)? String(r.w.img.url): '';
     const src = url? (directThumbUrlFromUrl(url, 600) || url): '';
@@ -26752,7 +26756,7 @@ async function toggleFavWork(){
     const okSaveD = await setFavDrawing(a, w, !isFavDrawing(a, w));
     syncVFavBtn();
     if(!okSaveD){ toast('お気に入りを保存できませんでした', 2600); return; }
-    toast(isFavDrawing(a, w)? '好きな作品に入れたよ（ハート）': '好きな作品から外したよ', 1600);
+    toast(isFavDrawing(a, w)? '好きに入れたよ': '好きから外したよ', 1600);
     return;
   }
   const okSave = await setFavWork(a, w, !isFavWork(DS, a.id, w.caption||''));
@@ -26760,7 +26764,7 @@ async function toggleFavWork(){
   /* v27.4→27.6: same honesty rule as the person star (see toggleFavPerson). */
   if(!okSave){ toast('お気に入りを保存できませんでした', 2600); return; }
   const favOn=isFavWork(DS, a.id, w.caption||'');
-  toast(favOn? '好きな作品に入れたよ（ハート）': '好きな作品から外したよ', 2000);
+  toast(favOn? '好きに入れたよ': '好きから外したよ', 2000);
 }
 function syncVFavBtn(){
   const b = $('vfav'); if(!b) return;
@@ -26774,7 +26778,7 @@ function syncVFavBtn(){
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on? 'true': 'false');
   b.setAttribute('aria-label', on? '好きな作品から外す': '好きな作品に保存');
-  const ic = $('vfavIcon'); if(ic) ic.textContent = on? '♥': '♡';
+  const ic = $('vfavIcon'); if(ic) ic.textContent = on? '★': '☆';
 }
 /* v27.4: the history list is COMPACT — version + date (+ NEW)
    per row; the notes live behind a tap (single-open accordion)
@@ -41558,7 +41562,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.83.6'; /* v5.83.6: 図鑑切り替えをロール式に（本人 2026-12-31「これはロールでいいと思う」）＋デザイナー切り替えで絵の具に飛ぶ不具合修正（共通画面をCTX.lastViewに記録しない） */ /* v5.83.5: 下ピルの絵の具チューブアイコンをGPT生成A案（赤帯、本人 2026-12-31「こっちかな」「向き反転できる？」で左右反転）に差し替え。他の下ピル完成アイコンと同じARC_ICON_PNG方式 */ /* v5.83.4: 資料グリッドから絵の具・クロッキーを外す（本人 2026-12-31「資料から絵の具無くしていいよ」「くろっきーも」下ピルと重複）＋図鑑切り替えボタンが押せない不具合修正（#dsswitch の覆いCSSが無く、シートが画面外の本文末尾に出ていた） */ /* v5.83.3: 下ピルタブ再編（本人 2026-12-31）。作家・デザイナー・立役者は登録順/年代別の列・地球アイコンの左の切り替えボタンにまとめ、下ピルには絵の具とクロッキーを入れた。色・混色・カラーパレットは絵の具の中に統合 */ /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.83.7'; /* v5.83.6: 図鑑切り替えをロール式に（本人 2026-12-31「これはロールでいいと思う」）＋デザイナー切り替えで絵の具に飛ぶ不具合修正（共通画面をCTX.lastViewに記録しない） */ /* v5.83.5: 下ピルの絵の具チューブアイコンをGPT生成A案（赤帯、本人 2026-12-31「こっちかな」「向き反転できる？」で左右反転）に差し替え。他の下ピル完成アイコンと同じARC_ICON_PNG方式 */ /* v5.83.4: 資料グリッドから絵の具・クロッキーを外す（本人 2026-12-31「資料から絵の具無くしていいよ」「くろっきーも」下ピルと重複）＋図鑑切り替えボタンが押せない不具合修正（#dsswitch の覆いCSSが無く、シートが画面外の本文末尾に出ていた） */ /* v5.83.3: 下ピルタブ再編（本人 2026-12-31）。作家・デザイナー・立役者は登録順/年代別の列・地球アイコンの左の切り替えボタンにまとめ、下ピルには絵の具とクロッキーを入れた。色・混色・カラーパレットは絵の具の中に統合 */ /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
