@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#241610">
 <style id="bandpaint">html,body{background:#241610 !important}</style>
 <script>try{var __z=JSON.parse(localStorage.getItem('zukan.settings')||'null');var __bgMap={'wood-wenge':'#100d0a','wood-teak':'#110d09','wood-walnut-smoke':'#150f0a','wood-sugi':'#160f07','wood-hinoki':'#140f0b'};var __bg=(__z&&__z.win)?'#241610':(__bgMap[__z&&__z.theme]||'#100d0a');document.getElementById('bandpaint').textContent='html,body{background:'+__bg+' !important}';document.documentElement.style.background=__bg;}catch(e){}</script>
-<meta name="app-version" content="5.83.3">
+<meta name="app-version" content="5.83.4">
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w512">
 <link rel="apple-touch-startup-image" href="startup-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/18Mk63oYBEy-usgJQm48myoFeltFrqbsa=w180">
@@ -4060,11 +4060,14 @@ body .mathead .mattabs{flex:1 1 100%;margin:0}
 /* v5.82.415: クロッキー categories */
 .dtcats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dtcats::-webkit-scrollbar{display:none}.dtcats button{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:14.5px;font-family:inherit;cursor:pointer;white-space:nowrap}.dtcats button.on{background:var(--fab);color:var(--fabink);font-weight:700;border-color:transparent}.dtcats button small{opacity:.75;font-size:12px;margin-left:4px}
 /* v5.82.415: 資料選択は全部表示・横3列グリッド（ホイール廃止、本人指定）。v5.82.418: 箱がデカすぎ（本人）→コンパクト化（高さ56→38px・文字14→12.5px・隙間9→6px）。選択グリッドの箱はコンパクトに（恒常ルール） */
-#matgrid{position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
-#matgrid .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:6px 12px max(36px, calc(12px + env(safe-area-inset-bottom,0px)));box-sizing:border-box;animation:cmpdUp .24s ease-out}
-#matgrid .cmpdgrab{margin:0 auto 6px}
-#matgrid .cmpdhead b{font-size:16px}
+/* v5.83.4: #dsswitch にも同じ覆いを付ける（付け忘れで切り替えシートが画面外に出て「押せない」状態だった、本人の報告 2026-12-31） */
+#matgrid,#dsswitch{position:fixed;inset:0;z-index:215;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#matgrid .cmpdsheet,#dsswitch .cmpdsheet{background:var(--card,#4a3421);color:var(--text,#e9dcc2);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:6px 12px max(20px, calc(12px + env(safe-area-inset-bottom,0px)));box-sizing:border-box;animation:cmpdUp .24s ease-out}
+#matgrid .cmpdgrab,#dsswitch .cmpdgrab{margin:0 auto 6px}
+#matgrid .cmpdhead b,#dsswitch .cmpdhead b{font-size:16px}
 .matgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+/* v5.83.4: 資料グリッドは4項目なので2列×2段（3列だと1つだけ孤立して欠けに見える、辛口批評） */
+.matgrid3.matgrid2{grid-template-columns:repeat(2,1fr)}
 /* v5.82.443: 画材カード作り直し（本人「これじゃだめ」2026-12-30）。
    大きな横カード＋平たい色四角＋性質の文章＋残量スライダーを廃止。
    公式カラーチャートの色見本写真（グラデーション）を主役に、
@@ -28564,7 +28567,10 @@ function matList(){
 /* v5.83.3: 写真・絵肌・視点は「画像」タブに統合（本人 2026-12-31
    「資料の中の写真と絵肌は統合してタブは画像って名前にして」
    「視点もいれてね」）。中身は画像タブの中の小タブで切り替える。 */
-const MAT_TABS = [['photos','画像'],['paints','絵の具'],['drawtrain','クロッキー'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品']];
+/* v5.83.4: 資料グリッドから絵の具・クロッキーを外す（本人
+   2026-12-31「資料から絵の具無くしていいよ」「くろっきーも」
+   下ピルにあるので重複）。入口だけ外し、中身・保存はそのまま。 */
+const MAT_TABS = [['photos','画像'],['paintsim','絵の具試作'],['studiovids','制作動画'],['goukaku','合格作品']];
 /* v5.83.3: 混色はパレットに統合（本人 2026-12-31「混色は
    パレットと統合したい」）。絵の具の中は絵の具／色／パレットの
    3つで、ドロップダウンを押すとその3つの切り替えが出る。 */
@@ -28593,7 +28599,8 @@ function matHeadHTML(segHTML, rightHTML){
      2026-12-31「資料っていう左上のタイトルが意味なくなるから
      消して上に詰めてね」）。ドロップダウンは、絵の具の中では
      絵の具／色／パレットの切り替え、それ以外では資料の種類。 */
-  const cur = MAT.tab === 'paints'? ['paints','絵の具']
+  const cur = MAT.tab === 'drawtrain'? ['drawtrain','クロッキー']
+    : MAT.tab === 'paints'? ['paints','絵の具']
     : MAT.tab === 'paintpalette' || MAT.tab === 'mixing'? ['paintpalette','パレット']
     : (typeof MAT_COLOR_GROUP !== 'undefined' && MAT_COLOR_GROUP.some(t=>t[0]===MAT.tab))? ['colors','色']
     : MAT_PHOTO_GROUP.some(t=>t[0]===MAT.tab)? ['photos','画像']
@@ -28631,7 +28638,7 @@ function matTabWheel(){
     z.addEventListener('click',e=>{ if(e.target===z) matGridClose(); }); }
   z.innerHTML='<div class="cmpdsheet" role="dialog" aria-label="資料の種類を選ぶ"><div class="cmpdgrab"></div>'
     +'<div class="cmpdhead"><b>資料</b></div>'
-    +'<div class="matgrid3">'+MAT_TABS.map(t=>{ const on = MAT.tab===t[0] || (t[0]==='paints' && matInPaintGroup()) || (t[0]==='photos' && MAT_PHOTO_GROUP.some(q=>q[0]===MAT.tab));
+    +'<div class="matgrid3'+(MAT_TABS.length===4?' matgrid2':'')+'">'+MAT_TABS.map(t=>{ const on = MAT.tab===t[0] || (t[0]==='photos' && MAT_PHOTO_GROUP.some(q=>q[0]===MAT.tab));
       return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="matGridPick(\''+t[0]+'\')">'+esc(t[1])+(t[0]==='paintsim'?' ↗':'')+'</button>'; }).join('')+'</div></div>';
   z.style.display='flex'; document.body.style.overflow='hidden';
 }
@@ -41258,7 +41265,7 @@ window.addEventListener('hashchange', ()=>{
 });
 
 /* ================= self update ================= */
-const APP_VERSION = '5.83.3'; /* v5.83.3: 下ピルタブ再編（本人 2026-12-31）。作家・デザイナー・立役者は登録順/年代別の列・地球アイコンの左の切り替えボタンにまとめ、下ピルには絵の具とクロッキーを入れた。色・混色・カラーパレットは絵の具の中に統合 */ /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
+const APP_VERSION = '5.83.4'; /* v5.83.4: 資料グリッドから絵の具・クロッキーを外す（本人 2026-12-31「資料から絵の具無くしていいよ」「くろっきーも」下ピルと重複）＋図鑑切り替えボタンが押せない不具合修正（#dsswitch の覆いCSSが無く、シートが画面外の本文末尾に出ていた） */ /* v5.83.3: 下ピルタブ再編（本人 2026-12-31）。作家・デザイナー・立役者は登録順/年代別の列・地球アイコンの左の切り替えボタンにまとめ、下ピルには絵の具とクロッキーを入れた。色・混色・カラーパレットは絵の具の中に統合 */ /* v5.83.0: 版表記の刻み方を変更（本人 2026-12-31「三つ目の文字が3桁いってると野暮い」）。三つ目は最大99、次は真ん中を上げて三つ目を0に戻す（真ん中が100に達したら頭を上げる） */ /* v5.82.282: サンプルボタンを再生アイコンだけの小さい丸ボタンに（「▶ サンプル」の文字が幅を取り、横の品番が切れていた） */ /* v5.82.254: 女優の詳細でジャンルタブにその人の作品数を併記（例：上司（12）） */ /* v5.82.253: モノクロタブを廃止し、お気に入りに「ドローイング」区分を追加（ドローイングの☆が効くように） */ /* v5.82.252: モノクロタブをチャコールと鉛筆だけに絞る（本人の定義） */ /* v5.82.251: トップにモノクロのドローイングだけを見るタブを追加 */ /* v5.82.250: 資料に「色」タブを追加＋写真の比率を端末に覚えて並べ直し（ガタガタ）を抑える */ /* v5.82.249: 資料の拡大表示を段階表示に（小さい画像を即表示し、高解像度に差し替え） */ /* v5.82.248: 写真グリッドの枠を廃止＋大きい作家は60点ずつ読み込み（クラッシュ・ブラックアウト対策）＋今ここの見出しを他タブと統一 */
 /* v5.82.425: CSSに加えた二重の止め。iOSが選択を始めようとした時点で
    操作UI／ビューア内なら止める。入力欄と読み物は素通り。 */
 document.addEventListener('selectstart', e=>{
@@ -41331,7 +41338,7 @@ function applyUpdateRestore(){
   }
   try{ localStorage.removeItem(UPD_RESTORE_KEY); }catch(e){}
   if(snap.view === 'materials'){
-    const tabs = MAT_TABS.map(t => t[0]).concat(MAT_PHOTO_GROUP.map(t => t[0]), MAT_COLOR_GROUP.map(t => t[0]), MAT_PAINT_GROUP.map(t => t[0]));
+    const tabs = MAT_TABS.map(t => t[0]).concat(['drawtrain'], MAT_PHOTO_GROUP.map(t => t[0]), MAT_COLOR_GROUP.map(t => t[0]), MAT_PAINT_GROUP.map(t => t[0]));
     if(snap.matTab && tabs.indexOf(snap.matTab) >= 0) MAT.tab = snap.matTab;
     if(snap.paint && typeof PAINTUI !== 'undefined'){
       const cats = ['oil','water','brush','knife','other','price','pigments'];
